@@ -1,7 +1,9 @@
-import { mkdir } from "node:fs/promises";
+import { copyFile, mkdir } from "node:fs/promises";
 import { build } from "esbuild";
 
 await mkdir("plugins/search-channels/dist", { recursive: true });
+await mkdir("plugins/search-channels/ui", { recursive: true });
+await copyFile("ui/search-console.html", "plugins/search-channels/ui/search-console.html");
 
 await build({
   entryPoints: ["src/index.ts"],

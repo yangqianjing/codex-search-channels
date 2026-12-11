@@ -1,0 +1,2248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Search Channels Console</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --bg: #f4f3ee;
+      --surface: #fffefa;
+      --surface-raised: #ffffff;
+      --surface-subtle: #ecebe5;
+      --surface-hover: #f6f5f0;
+      --text: #181a18;
+      --muted: #666b64;
+      --faint: #858b82;
+      --border: rgba(24, 26, 24, 0.11);
+      --border-strong: rgba(24, 26, 24, 0.2);
+      --accent: #215dff;
+      --accent-strong: #1648d4;
+      --accent-soft: #e9efff;
+      --accent-contrast: #ffffff;
+      --success: #087a55;
+      --success-soft: #e2f5ec;
+      --warning: #9a5a07;
+      --warning-soft: #fff2d8;
+      --danger: #b33131;
+      --danger-soft: #ffeded;
+      --exa: #3867ff;
+      --exa-soft: #edf1ff;
+      --keenable: #c76708;
+      --keenable-soft: #fff1df;
+      --shadow-sm: 0 1px 2px rgba(15, 18, 14, 0.04), 0 8px 22px rgba(15, 18, 14, 0.04);
+      --shadow-lg: 0 18px 50px rgba(15, 18, 14, 0.1);
+      --radius-sm: 10px;
+      --radius-md: 15px;
+      --radius-lg: 22px;
+      --focus: 0 0 0 3px rgba(33, 93, 255, 0.22);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #101210;
+        --surface: #171a17;
+        --surface-raised: #1c201c;
+        --surface-subtle: #222722;
+        --surface-hover: #212621;
+        --text: #f1f4ee;
+        --muted: #a0a79e;
+        --faint: #7e877c;
+        --border: rgba(235, 245, 231, 0.1);
+        --border-strong: rgba(235, 245, 231, 0.19);
+        --accent: #7da1ff;
+        --accent-strong: #9bb6ff;
+        --accent-soft: rgba(80, 119, 255, 0.16);
+        --accent-contrast: #0d1739;
+        --success: #66d6aa;
+        --success-soft: rgba(38, 165, 118, 0.14);
+        --warning: #f0b65d;
+        --warning-soft: rgba(203, 129, 24, 0.14);
+        --danger: #ff8f8f;
+        --danger-soft: rgba(202, 65, 65, 0.14);
+        --exa: #8da8ff;
+        --exa-soft: rgba(72, 105, 255, 0.15);
+        --keenable: #ffb05e;
+        --keenable-soft: rgba(211, 112, 17, 0.15);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.16), 0 10px 28px rgba(0, 0, 0, 0.14);
+        --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.28);
+        --focus: 0 0 0 3px rgba(125, 161, 255, 0.27);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #101210;
+      --surface: #171a17;
+      --surface-raised: #1c201c;
+      --surface-subtle: #222722;
+      --surface-hover: #212621;
+      --text: #f1f4ee;
+      --muted: #a0a79e;
+      --faint: #7e877c;
+      --border: rgba(235, 245, 231, 0.1);
+      --border-strong: rgba(235, 245, 231, 0.19);
+      --accent: #7da1ff;
+      --accent-strong: #9bb6ff;
+      --accent-soft: rgba(80, 119, 255, 0.16);
+      --accent-contrast: #0d1739;
+      --success: #66d6aa;
+      --success-soft: rgba(38, 165, 118, 0.14);
+      --warning: #f0b65d;
+      --warning-soft: rgba(203, 129, 24, 0.14);
+      --danger: #ff8f8f;
+      --danger-soft: rgba(202, 65, 65, 0.14);
+      --exa: #8da8ff;
+      --exa-soft: rgba(72, 105, 255, 0.15);
+      --keenable: #ffb05e;
+      --keenable-soft: rgba(211, 112, 17, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.16), 0 10px 28px rgba(0, 0, 0, 0.14);
+      --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.28);
+      --focus: 0 0 0 3px rgba(125, 161, 255, 0.27);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      min-width: 280px;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% -8%, rgba(55, 101, 255, 0.12), transparent 31rem),
+        radial-gradient(circle at 96% 3%, rgba(203, 111, 17, 0.09), transparent 27rem),
+        var(--bg);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button, summary, input[type="checkbox"], input[type="radio"], input[type="range"] { cursor: pointer; }
+    button:disabled, input:disabled { cursor: not-allowed; }
+    a { color: var(--accent); }
+    ::selection { color: var(--text); background: var(--accent-soft); }
+    :focus-visible { outline: none; box-shadow: var(--focus); }
+    [hidden] { display: none !important; }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    .app-frame {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: clamp(18px, 3.2vw, 38px) clamp(14px, 3vw, 30px) 30px;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      flex: 0 0 auto;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), transparent 48%), linear-gradient(135deg, #275fff, #1744c7);
+      border: 1px solid rgba(255, 255, 255, 0.23);
+      border-radius: 15px;
+      box-shadow: 0 10px 24px rgba(32, 81, 221, 0.25);
+    }
+
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-copy { min-width: 0; }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 2px;
+      color: var(--faint);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-line { width: 15px; height: 1px; background: var(--border-strong); }
+    h1, h2, h3, h4, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 0;
+      overflow: hidden;
+      font-size: clamp(20px, 3vw, 29px);
+      font-weight: 760;
+      letter-spacing: -0.045em;
+      line-height: 1.15;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    h1 span { color: var(--muted); font-weight: 540; }
+    .header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 9px; }
+
+    .connection-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 7px 10px;
+      color: var(--muted);
+      background: color-mix(in srgb, var(--surface) 84%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+      backdrop-filter: blur(12px);
+    }
+
+    .connection-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--faint);
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--faint) 14%, transparent);
+    }
+
+    .connection-chip[data-state="connected"] .connection-dot {
+      background: var(--success);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 16%, transparent);
+    }
+
+    .connection-chip[data-state="connecting"] .connection-dot { background: var(--warning); animation: pulse-dot 1.35s ease-in-out infinite; }
+    .connection-chip[data-state="preview"] .connection-dot, .connection-chip[data-state="offline"] .connection-dot { background: var(--faint); }
+
+    .version-label {
+      padding-left: 7px;
+      color: var(--faint);
+      border-left: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .icon-button, .primary-button, .small-button, .history-action, .history-rerun {
+      border: 0;
+      transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+    }
+
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 8px 11px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .icon-button:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+    .icon-button:disabled { opacity: 0.52; }
+    .icon-button svg, .primary-button svg { width: 15px; height: 15px; flex: 0 0 auto; }
+
+    .refresh-spinner {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 1.7px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .host-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin-bottom: 18px;
+      padding: 13px 15px;
+      color: var(--text);
+      background: color-mix(in srgb, var(--warning-soft) 70%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--warning) 24%, var(--border));
+      border-radius: var(--radius-md);
+    }
+
+    .host-banner[data-state="offline"] { background: color-mix(in srgb, var(--danger-soft) 72%, var(--surface)); border-color: color-mix(in srgb, var(--danger) 26%, var(--border)); }
+
+    .host-banner-icon {
+      display: grid;
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      color: var(--warning);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .host-banner strong { display: block; margin-bottom: 1px; font-size: 12px; }
+    .host-banner p { margin-bottom: 0; color: var(--muted); font-size: 12px; }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(330px, 0.85fr);
+      gap: clamp(20px, 4vw, 52px);
+      align-items: end;
+      margin-bottom: 26px;
+      padding: clamp(21px, 3.4vw, 34px);
+      overflow: hidden;
+      background: linear-gradient(115deg, color-mix(in srgb, var(--surface) 96%, var(--accent) 4%), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero::after {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 38%;
+      pointer-events: none;
+      content: "";
+      opacity: 0.36;
+      background-image: linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: linear-gradient(to right, transparent, black);
+    }
+
+    .hero-copy, .hero-stats { position: relative; z-index: 1; }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .hero-kicker-icon { display: inline-block; width: 17px; height: 17px; border: 1px solid currentColor; border-radius: 50%; }
+    .hero h2 { max-width: 650px; margin-bottom: 9px; font-size: clamp(24px, 4.3vw, 43px); font-weight: 770; letter-spacing: -0.055em; line-height: 1.04; }
+    .hero p { max-width: 620px; margin-bottom: 0; color: var(--muted); font-size: clamp(12px, 1.4vw, 14px); }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .hero-stat { min-width: 0; padding: 13px 12px; background: color-mix(in srgb, var(--surface) 93%, transparent); }
+    .hero-stat-label { display: block; margin-bottom: 3px; color: var(--faint); font-size: 9px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase; }
+    .hero-stat strong { display: block; overflow: hidden; font-size: 12px; font-weight: 720; text-overflow: ellipsis; white-space: nowrap; }
+
+    .content-section { margin-bottom: 26px; }
+    .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 12px; }
+    .section-heading h2, .panel-title { margin-bottom: 1px; font-size: 15px; font-weight: 740; letter-spacing: -0.025em; }
+    .section-heading p, .panel-subtitle { margin-bottom: 0; color: var(--muted); font-size: 11px; }
+    .snapshot-time { flex: 0 0 auto; color: var(--faint); font-family: var(--font-mono); font-size: 9px; text-align: right; }
+
+    .channel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .channel-card {
+      --channel-color: var(--accent);
+      --channel-soft: var(--accent-soft);
+      position: relative;
+      min-width: 0;
+      padding: 18px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .channel-card::before { position: absolute; inset: 0 0 auto; height: 2px; content: ""; background: linear-gradient(90deg, var(--channel-color), transparent 76%); }
+    .channel-card[data-channel="exa"] { --channel-color: var(--exa); --channel-soft: var(--exa-soft); }
+    .channel-card[data-channel="keenable"] { --channel-color: var(--keenable); --channel-soft: var(--keenable-soft); }
+    .channel-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+    .channel-identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .channel-monogram {
+      display: grid;
+      flex: 0 0 auto;
+      width: 35px;
+      height: 35px;
+      place-items: center;
+      color: var(--channel-color);
+      background: var(--channel-soft);
+      border: 1px solid color-mix(in srgb, var(--channel-color) 20%, transparent);
+      border-radius: 11px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .channel-name { margin-bottom: 0; font-size: 15px; font-weight: 740; letter-spacing: -0.02em; }
+    .channel-kind { margin: 1px 0 0; color: var(--faint); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .status-badge, .result-state, .provenance-badge, .mini-badge { display: inline-flex; align-items: center; gap: 5px; width: fit-content; border-radius: 999px; white-space: nowrap; }
+    .status-badge { padding: 4px 8px; color: var(--muted); background: var(--surface-subtle); font-size: 9px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+    .status-badge[data-state="available"] { color: var(--success); background: var(--success-soft); }
+    .status-badge[data-state="warning"] { color: var(--warning); background: var(--warning-soft); }
+    .status-badge[data-state="unavailable"] { color: var(--danger); background: var(--danger-soft); }
+
+    .channel-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; margin-bottom: 15px; }
+    .fact-box { min-width: 0; padding: 10px; background: var(--surface-hover); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .fact-label { display: block; margin-bottom: 2px; color: var(--faint); font-size: 8px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+    .fact-value { display: block; overflow: hidden; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .strategy-block { margin-bottom: 14px; }
+    .block-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; color: var(--faint); font-size: 8px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+    .strategy-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .strategy-item { min-width: 0; padding: 8px; background: var(--surface-hover); border: 1px solid var(--border); border-radius: 9px; }
+    .strategy-item span { display: block; margin-bottom: 2px; color: var(--faint); font-size: 8px; font-weight: 700; text-transform: capitalize; }
+    .strategy-item code { display: block; overflow: hidden; color: var(--channel-color); font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .limitations { min-height: 43px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .limitations ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .limitations li { position: relative; padding-left: 11px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .limitations li::before { position: absolute; top: 0.55em; left: 0; width: 4px; height: 4px; content: ""; background: color-mix(in srgb, var(--channel-color) 65%, var(--faint)); border-radius: 50%; }
+    .channel-callout { margin: 11px 0 0; padding: 8px 9px; color: var(--warning); background: var(--warning-soft); border-radius: 8px; font-size: 9px; line-height: 1.45; }
+
+    .guidance-panel { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; padding: 13px 15px; background: color-mix(in srgb, var(--surface) 72%, transparent); border: 1px solid var(--border); border-radius: var(--radius-md); }
+    .guidance-icon { display: grid; flex: 0 0 auto; width: 27px; height: 27px; place-items: center; color: var(--accent); background: var(--accent-soft); border-radius: 9px; font-size: 12px; font-weight: 850; }
+    .guidance-panel h3 { margin-bottom: 4px; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+    .guidance-list { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
+    .guidance-list li { position: relative; padding-left: 10px; color: var(--muted); font-size: 10px; }
+    .guidance-list li::before { position: absolute; top: 0.58em; left: 0; width: 4px; height: 4px; content: ""; background: var(--accent); border-radius: 50%; }
+
+    .workbench-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(265px, 0.75fr); gap: 12px; align-items: start; margin-bottom: 12px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+    .search-panel { padding: clamp(17px, 2.8vw, 25px); }
+    .panel-header, .results-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .panel-heading-group { min-width: 0; }
+    .panel-index { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 4px; color: var(--accent); font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.08em; }
+    .panel-index::before { width: 13px; height: 1px; content: ""; background: currentColor; }
+    .field-group { margin-bottom: 17px; }
+    .label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
+    .field-label, fieldset legend { color: var(--text); font-size: 10px; font-weight: 750; letter-spacing: 0.015em; }
+    .field-meta { color: var(--faint); font-family: var(--font-mono); font-size: 9px; }
+
+    .textarea, .text-input, .date-input, .select-input {
+      width: 100%;
+      color: var(--text);
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .textarea { min-height: 100px; padding: 12px 13px; resize: vertical; }
+    .textarea.query-input { min-height: 105px; font-size: 15px; line-height: 1.55; }
+    .text-input, .date-input, .select-input { height: 39px; padding: 8px 10px; }
+    .textarea::placeholder, .text-input::placeholder { color: var(--faint); }
+    .textarea:hover, .text-input:hover, .date-input:hover, .select-input:hover { border-color: var(--border-strong); }
+    .textarea:focus, .text-input:focus, .date-input:focus, .select-input:focus { background: var(--surface); border-color: var(--accent); box-shadow: var(--focus); outline: none; }
+    .fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .fieldset + .fieldset { margin-top: 0; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-bottom: 17px; }
+
+    .channel-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 7px; }
+    .channel-check { position: relative; display: block; min-width: 0; }
+    .channel-check input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+    .channel-check-inner {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 57px;
+      padding: 9px 10px;
+      color: var(--muted);
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+    }
+
+    .channel-check:hover .channel-check-inner { border-color: var(--border-strong); }
+    .channel-check input:focus-visible + .channel-check-inner { box-shadow: var(--focus); }
+    .channel-check input:checked + .channel-check-inner { color: var(--text); background: color-mix(in srgb, var(--channel-soft, var(--accent-soft)) 66%, var(--surface)); border-color: color-mix(in srgb, var(--channel-color, var(--accent)) 34%, var(--border)); }
+    .channel-check[data-channel="exa"] { --channel-color: var(--exa); --channel-soft: var(--exa-soft); }
+    .channel-check[data-channel="keenable"] { --channel-color: var(--keenable); --channel-soft: var(--keenable-soft); }
+
+    .check-box {
+      display: grid;
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      place-items: center;
+      color: transparent;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 900;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .channel-check input:checked + .channel-check-inner .check-box { color: #fff; background: var(--channel-color); border-color: var(--channel-color); }
+    .channel-option-copy { min-width: 0; }
+    .channel-option-name { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-size: 11px; font-weight: 700; }
+    .channel-option-copy small { display: block; overflow: hidden; color: var(--faint); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .option-state { overflow: hidden; padding: 2px 5px; color: var(--faint); background: color-mix(in srgb, var(--surface-subtle) 80%, transparent); border-radius: 999px; font-size: 7px; font-weight: 800; letter-spacing: 0.04em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+    .option-state[data-state="available"] { color: var(--success); background: var(--success-soft); }
+    .option-state[data-state="unavailable"] { color: var(--danger); background: var(--danger-soft); }
+
+    .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 7px; padding: 4px; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 12px; }
+    .segmented label { position: relative; min-width: 0; }
+    .segmented input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .segmented span { display: flex; min-height: 39px; flex-direction: column; align-items: center; justify-content: center; padding: 5px; color: var(--muted); border: 1px solid transparent; border-radius: 8px; font-size: 10px; font-weight: 700; line-height: 1.2; text-align: center; transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
+    .segmented small { margin-top: 2px; color: var(--faint); font-size: 8px; font-weight: 550; }
+    .segmented input:focus-visible + span { box-shadow: var(--focus); }
+    .segmented input:checked + span { color: var(--text); background: var(--surface); box-shadow: 0 1px 4px rgba(15, 18, 14, 0.08); }
+    .mode-note, .strategy-note { min-height: 27px; margin: 7px 0 0; color: var(--faint); font-size: 9px; line-height: 1.5; }
+    .max-results-control { display: flex; align-items: center; gap: 10px; height: 39px; margin-top: 7px; padding: 0 11px; background: var(--surface-hover); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .range-input { width: 100%; height: 16px; margin: 0; accent-color: var(--accent); }
+    .range-output { display: grid; flex: 0 0 auto; width: 25px; height: 25px; place-items: center; color: var(--accent); background: var(--accent-soft); border-radius: 7px; font-family: var(--font-mono); font-size: 10px; font-weight: 700; }
+
+    .advanced-panel { margin: 4px 0 18px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+    .advanced-panel summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 13px; color: var(--muted); background: var(--surface-hover); font-size: 10px; font-weight: 700; list-style: none; transition: background-color 160ms ease, color 160ms ease; }
+    .advanced-panel summary::-webkit-details-marker { display: none; }
+    .advanced-panel summary:hover { color: var(--text); background: var(--surface-subtle); }
+    .summary-left { display: inline-flex; align-items: center; gap: 8px; }
+    .summary-chevron { display: inline-block; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 160ms ease; }
+    .advanced-panel[open] .summary-chevron { transform: rotate(225deg) translate(-2px, -2px); }
+    .filter-count { padding: 2px 6px; color: var(--accent); background: var(--accent-soft); border-radius: 999px; font-family: var(--font-mono); font-size: 8px; }
+    .advanced-content { display: grid; gap: 13px; padding: 14px; border-top: 1px solid var(--border); }
+    .advanced-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field-help { margin: 5px 0 0; color: var(--faint); font-size: 8px; }
+    .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 15px; border-top: 1px solid var(--border); }
+    .form-validation { min-width: 0; color: var(--danger); font-size: 10px; font-weight: 600; }
+    .form-validation:empty::before { color: var(--faint); font-weight: 500; content: "Select at least one channel."; visibility: hidden; }
+    .search-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; }
+    .key-note { display: inline-flex; align-items: center; gap: 5px; color: var(--faint); font-size: 8px; white-space: nowrap; }
+    .key-note svg { width: 11px; height: 11px; }
+
+    .primary-button {
+      display: inline-flex;
+      min-height: 41px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 15px;
+      color: var(--accent-contrast);
+      background: var(--accent);
+      border-radius: 11px;
+      box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 22%, transparent);
+      font-size: 10px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .primary-button:hover:not(:disabled) { background: var(--accent-strong); transform: translateY(-1px); }
+    .primary-button:disabled { box-shadow: none; opacity: 0.5; }
+    .button-spinner { display: inline-block; width: 13px; height: 13px; border: 1.7px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.75s linear infinite; }
+
+    .history-panel { position: sticky; top: 12px; padding: 17px; }
+    .history-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .history-count { color: var(--faint); font-family: var(--font-mono); font-size: 8px; }
+    .text-button { padding: 0; color: var(--faint); background: transparent; border: 0; font-size: 9px; font-weight: 650; }
+    .text-button:hover:not(:disabled) { color: var(--danger); }
+    .text-button:disabled { opacity: 0.35; }
+    .history-list { display: grid; gap: 7px; }
+    .history-empty { padding: 23px 13px; color: var(--faint); background: var(--surface-hover); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); font-size: 10px; text-align: center; }
+    .history-empty strong { display: block; margin-bottom: 3px; color: var(--muted); font-size: 10px; }
+    .history-item { padding: 10px; background: var(--surface-hover); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .history-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 7px; margin-bottom: 5px; }
+    .history-query { display: -webkit-box; overflow: hidden; margin: 0; font-size: 10px; font-weight: 650; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .history-time { flex: 0 0 auto; color: var(--faint); font-family: var(--font-mono); font-size: 8px; }
+    .history-meta { margin-bottom: 7px; color: var(--faint); font-size: 8px; line-height: 1.45; }
+    .history-actions { display: flex; gap: 5px; }
+    .history-action, .history-rerun { flex: 1; padding: 5px 6px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; font-size: 8px; font-weight: 700; }
+    .history-action:hover, .history-rerun:hover { color: var(--text); border-color: var(--border-strong); }
+    .history-rerun { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+
+    .results-panel { padding: clamp(17px, 2.8vw, 25px); }
+    .result-state { padding: 5px 9px; color: var(--muted); background: var(--surface-subtle); font-family: var(--font-mono); font-size: 8px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .result-state[data-tone="complete"] { color: var(--success); background: var(--success-soft); }
+    .result-state[data-tone="partial"] { color: var(--warning); background: var(--warning-soft); }
+    .result-state[data-tone="error"] { color: var(--danger); background: var(--danger-soft); }
+    .result-state[data-tone="loading"] { color: var(--accent); background: var(--accent-soft); }
+    .result-state[data-tone="loading"]::before { width: 5px; height: 5px; content: ""; background: currentColor; border-radius: 50%; animation: pulse-dot 1.2s ease-in-out infinite; }
+    .results-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: -4px 0 15px; }
+    .meta-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; color: var(--muted); background: var(--surface-hover); border: 1px solid var(--border); border-radius: 7px; font-size: 9px; }
+    .meta-chip strong { color: var(--text); font-weight: 700; }
+    .results-area { min-height: 160px; }
+    .empty-state, .loading-state, .error-state { display: grid; min-height: 230px; place-items: center; padding: 26px 20px; text-align: center; }
+    .empty-state-inner, .loading-state-inner, .error-state-inner { max-width: 430px; }
+    .radar { position: relative; display: grid; width: 76px; height: 76px; margin: 0 auto 15px; place-items: center; border: 1px solid var(--border); border-radius: 50%; }
+    .radar::before, .radar::after { position: absolute; content: ""; border: 1px solid var(--border); border-radius: 50%; }
+    .radar::before { inset: 10px; }
+    .radar::after { inset: 22px; }
+    .radar-center { position: relative; z-index: 1; display: grid; width: 28px; height: 28px; place-items: center; color: var(--accent); background: var(--accent-soft); border-radius: 50%; font-size: 13px; font-weight: 800; }
+    .radar-sweep { position: absolute; inset: 1px; overflow: hidden; border-radius: 50%; animation: radar-turn 4.5s linear infinite; }
+    .radar-sweep::after { position: absolute; top: 50%; left: 50%; width: 50%; height: 50%; content: ""; background: conic-gradient(from 0deg, transparent 0deg, color-mix(in srgb, var(--accent) 22%, transparent) 54deg, transparent 55deg); transform-origin: 0 0; }
+    .empty-state h3, .loading-state h3, .error-state h3 { margin-bottom: 5px; font-size: 14px; font-weight: 730; letter-spacing: -0.02em; }
+    .empty-state p, .loading-state p, .error-state p { margin-bottom: 0; color: var(--muted); font-size: 10px; }
+    .loading-bar { width: 170px; height: 3px; margin: 17px auto 0; overflow: hidden; background: var(--surface-subtle); border-radius: 999px; }
+    .loading-bar::after { display: block; width: 45%; height: 100%; content: ""; background: var(--accent); border-radius: inherit; animation: loading-slide 1.15s ease-in-out infinite; }
+    .skeleton-list { display: grid; gap: 8px; margin-top: 18px; text-align: left; }
+    .skeleton-card { height: 61px; background: linear-gradient(90deg, var(--surface-hover) 20%, var(--surface-subtle) 45%, var(--surface-hover) 70%); background-size: 220% 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); animation: shimmer 1.6s linear infinite; }
+
+    .issue-stack { display: grid; gap: 7px; margin-bottom: 12px; }
+    .issue-banner { display: flex; align-items: flex-start; gap: 9px; padding: 10px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .issue-banner[data-kind="error"] { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 20%, var(--border)); }
+    .issue-banner[data-kind="warning"] { color: var(--warning); background: var(--warning-soft); border-color: color-mix(in srgb, var(--warning) 20%, var(--border)); }
+    .issue-icon { display: grid; flex: 0 0 auto; width: 18px; height: 18px; place-items: center; background: color-mix(in srgb, currentColor 9%, transparent); border-radius: 6px; font-size: 9px; font-weight: 850; }
+    .issue-copy { min-width: 0; }
+    .issue-title { margin: 0 0 2px; color: currentColor; font-size: 9px; font-weight: 760; }
+    .issue-detail { margin: 0; color: var(--muted); font-size: 9px; overflow-wrap: anywhere; }
+    .result-list { display: grid; gap: 8px; }
+    .result-card { position: relative; padding: 14px 15px 14px 18px; overflow: hidden; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-md); transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease; }
+    .result-card::before { position: absolute; inset: 0 auto 0 0; width: 3px; content: ""; background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 18%, transparent)); }
+    .result-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+    .result-topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .result-rank { color: var(--faint); font-family: var(--font-mono); font-size: 9px; font-weight: 700; }
+    .provenance { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+    .provenance-badge { padding: 3px 6px; color: var(--muted); background: var(--surface-subtle); font-family: var(--font-mono); font-size: 7px; font-weight: 750; letter-spacing: 0.03em; text-transform: uppercase; }
+    .provenance-badge[data-channel="exa"] { color: var(--exa); background: var(--exa-soft); }
+    .provenance-badge[data-channel="keenable"] { color: var(--keenable); background: var(--keenable-soft); }
+    .result-title { margin: 0 0 4px; font-size: 14px; font-weight: 720; letter-spacing: -0.018em; line-height: 1.35; }
+    .result-title a { color: var(--text); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .result-title a:hover { color: var(--accent); }
+    .result-url-line { display: flex; align-items: center; gap: 6px; min-width: 0; margin-bottom: 8px; }
+    .link-mark { flex: 0 0 auto; color: var(--faint); font-size: 9px; }
+    .result-url { overflow: hidden; color: var(--faint); font-family: var(--font-mono); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+    a.result-url:hover { color: var(--accent); }
+    .result-snippet { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.58; }
+    .result-extra-meta { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 8px; color: var(--faint); font-size: 8px; }
+    .result-extra-meta span { display: inline-flex; align-items: center; gap: 4px; }
+    .mini-badge { padding: 2px 5px; color: var(--warning); background: var(--warning-soft); font-size: 7px; font-weight: 750; }
+    .error-message { margin-top: 10px; padding: 10px; color: var(--danger); background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 18%, var(--border)); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 9px; overflow-wrap: anywhere; text-align: left; white-space: pre-wrap; }
+    .app-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 15px 2px 0; color: var(--faint); font-size: 8px; }
+    .app-footer code { font-family: var(--font-mono); }
+    .toast { position: fixed; z-index: 20; right: 16px; bottom: 16px; max-width: min(360px, calc(100vw - 32px)); padding: 10px 12px; color: var(--text); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-lg); font-size: 10px; animation: toast-in 180ms ease-out; }
+    .toast[data-kind="error"] { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 28%, var(--border)); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse-dot { 0%, 100% { opacity: 0.48; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.08); } }
+    @keyframes radar-turn { to { transform: rotate(360deg); } }
+    @keyframes loading-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(330%); } }
+    @keyframes shimmer { to { background-position: -220% 0; } }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 940px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-stats { max-width: 520px; }
+      .workbench-grid { grid-template-columns: 1fr; }
+      .history-panel { position: static; }
+    }
+
+    @media (max-width: 700px) {
+      .app-header, .section-heading, .form-footer, .app-footer { align-items: flex-start; flex-direction: column; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .channel-grid, .field-grid, .advanced-grid { grid-template-columns: 1fr; }
+      .form-footer { gap: 11px; }
+      .search-actions { width: 100%; justify-content: space-between; }
+      .primary-button { margin-left: auto; }
+      .snapshot-time { text-align: left; }
+    }
+
+    @media (max-width: 480px) {
+      .app-frame { padding: 14px 10px 22px; }
+      .brand-mark { width: 40px; height: 40px; border-radius: 13px; }
+      .version-label { display: none; }
+      .connection-chip { min-height: 34px; }
+      .hero { padding: 18px; border-radius: 18px; }
+      .hero-stats { grid-template-columns: 1fr; }
+      .hero-stat { padding: 9px 11px; }
+      .channel-options, .strategy-list { grid-template-columns: 1fr; }
+      .channel-facts { grid-template-columns: 1fr; }
+      .channel-top { align-items: center; }
+      .search-actions { align-items: stretch; flex-direction: column; }
+      .key-note { white-space: normal; }
+      .primary-button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10.7" cy="10.7" r="6.3"></circle>
+            <path d="m15.4 15.4 4.5 4.5"></path>
+            <path d="M8.3 10.7h4.8M10.7 8.3v4.8"></path>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span>Search infrastructure</div>
+          <h1>Search Channels <span>Console</span></h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="connection-chip" id="connection-chip" data-state="connecting" role="status" aria-live="polite">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span id="connection-status">Connecting</span>
+          <span class="version-label" id="version-label">v0.3.0</span>
+        </div>
+        <button class="icon-button" id="refresh-button" type="button" disabled>
+          <span class="refresh-spinner" id="refresh-spinner" hidden aria-hidden="true"></span>
+          <svg id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.3 6.3"></path>
+            <path d="M20 4v7h-7"></path>
+          </svg>
+          <span id="refresh-label">Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="host-banner" id="host-banner" data-state="preview" role="status" hidden>
+      <span class="host-banner-icon" aria-hidden="true">!</span>
+      <div>
+        <strong id="host-banner-title">Preview mode</strong>
+        <p id="host-banner-text">Open this console from Codex to load live channel status and run searches.</p>
+      </div>
+    </div>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="hero-kicker"><span class="hero-kicker-icon" aria-hidden="true"></span>Two channels. One evidence set.</div>
+        <h2 id="hero-title">Search wider.<br>Keep every source visible.</h2>
+        <p>Query Exa and Keenable together, deduplicate overlapping URLs, and review one provenance-rich result set without leaving Codex.</p>
+      </div>
+      <div class="hero-stats" aria-label="Routing defaults">
+        <div class="hero-stat"><span class="hero-stat-label">Default routing</span><strong>Exa + Keenable</strong></div>
+        <div class="hero-stat"><span class="hero-stat-label">Fallback</span><strong>Strict</strong></div>
+        <div class="hero-stat"><span class="hero-stat-label">Output</span><strong>Merged &amp; cited</strong></div>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="channels-heading">
+      <div class="section-heading">
+        <div>
+          <h2 id="channels-heading">Channel health</h2>
+          <p>Authentication and provider-specific search modes.</p>
+        </div>
+        <div class="snapshot-time" id="snapshot-time">Waiting for host snapshot</div>
+      </div>
+      <div class="channel-grid" id="channel-grid" aria-live="polite"></div>
+      <div class="guidance-panel" id="guidance-panel" hidden>
+        <div class="guidance-icon" aria-hidden="true">i</div>
+        <div>
+          <h3>Routing notes</h3>
+          <ul class="guidance-list" id="guidance-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="workbench-grid">
+      <section class="panel search-panel" aria-labelledby="search-heading">
+        <div class="panel-header">
+          <div class="panel-heading-group">
+            <div class="panel-index">NEW SEARCH</div>
+            <h2 class="panel-title" id="search-heading">Build your query</h2>
+            <p class="panel-subtitle">Choose channels, depth, and optional evidence filters.</p>
+          </div>
+        </div>
+
+        <form id="search-form" novalidate>
+          <div class="field-group">
+            <div class="label-row">
+              <label class="field-label" for="search-query">Query</label>
+              <span class="field-meta" id="query-count">0 / 4000</span>
+            </div>
+            <textarea class="textarea query-input" id="search-query" name="query" maxlength="4000" rows="4" placeholder="Describe the facts, pages, or comparison you need. For example: Compare the latest battery recycling regulations in the EU and California." aria-describedby="form-validation"></textarea>
+          </div>
+
+          <div class="field-grid">
+            <fieldset class="fieldset">
+              <legend>Channels</legend>
+              <div class="channel-options">
+                <label class="channel-check" data-channel="exa">
+                  <input id="channel-exa" name="channels" type="checkbox" value="exa" checked>
+                  <span class="channel-check-inner">
+                    <span class="check-box" aria-hidden="true">✓</span>
+                    <span class="channel-option-copy">
+                      <span class="channel-option-name">Exa <span class="option-state" id="channel-state-exa">Checking</span></span>
+                      <small>Semantic web index</small>
+                    </span>
+                  </span>
+                </label>
+                <label class="channel-check" data-channel="keenable">
+                  <input id="channel-keenable" name="channels" type="checkbox" value="keenable" checked>
+                  <span class="channel-check-inner">
+                    <span class="check-box" aria-hidden="true">✓</span>
+                    <span class="channel-option-copy">
+                      <span class="channel-option-name">Keenable <span class="option-state" id="channel-state-keenable">Checking</span></span>
+                      <small>Web + realtime index</small>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="fieldset">
+              <legend>Channel mode</legend>
+              <div class="segmented" role="radiogroup" aria-label="Channel mode">
+                <label>
+                  <input id="mode-strict" name="channel-mode" type="radio" value="strict" checked>
+                  <span>Strict<small>Exact selection</small></span>
+                </label>
+                <label>
+                  <input id="mode-preferred" name="channel-mode" type="radio" value="preferred">
+                  <span>Preferred<small>Allow fallback</small></span>
+                </label>
+              </div>
+              <p class="mode-note" id="mode-note">Only selected channels are queried. Failures are reported, never silently replaced.</p>
+            </fieldset>
+          </div>
+
+          <div class="field-grid">
+            <fieldset class="fieldset">
+              <legend>Search strategy</legend>
+              <div class="segmented" role="radiogroup" aria-label="Search strategy">
+                <label>
+                  <input id="strategy-fast" name="strategy" type="radio" value="fast">
+                  <span>Fast<small>Low latency</small></span>
+                </label>
+                <label>
+                  <input id="strategy-balanced" name="strategy" type="radio" value="balanced" checked>
+                  <span>Balanced<small>Default</small></span>
+                </label>
+                <label>
+                  <input id="strategy-deep" name="strategy" type="radio" value="deep">
+                  <span>Deep<small>Broad research</small></span>
+                </label>
+              </div>
+              <p class="strategy-note" id="strategy-note">Default quality/latency tradeoff for normal web search.</p>
+            </fieldset>
+
+            <fieldset class="fieldset">
+              <legend>Maximum merged results</legend>
+              <div class="max-results-control">
+                <input class="range-input" id="max-results" name="max_results" type="range" min="1" max="20" step="1" value="8" aria-describedby="max-results-help">
+                <output class="range-output" id="max-results-output" for="max-results">8</output>
+              </div>
+              <p class="field-help" id="max-results-help">Applied after URL deduplication across both channels.</p>
+            </fieldset>
+          </div>
+
+          <details class="advanced-panel" id="advanced-panel">
+            <summary>
+              <span class="summary-left"><span class="summary-chevron" aria-hidden="true"></span>Advanced filters</span>
+              <span class="filter-count" id="filter-count" hidden>0 active</span>
+            </summary>
+            <div class="advanced-content">
+              <div class="advanced-grid">
+                <div>
+                  <label class="field-label" for="include-domains">Include domains</label>
+                  <input class="text-input" id="include-domains" name="include_domains" type="text" placeholder="arxiv.org, docs.openai.com">
+                  <p class="field-help">Comma or newline separated. Up to 20 domains or paths.</p>
+                </div>
+                <div>
+                  <label class="field-label" for="exclude-domains">Exclude domains</label>
+                  <input class="text-input" id="exclude-domains" name="exclude_domains" type="text" placeholder="example.com, low-quality-site.net">
+                  <p class="field-help">Comma or newline separated. Exclusions override inclusion.</p>
+                </div>
+              </div>
+              <div class="advanced-grid">
+                <div>
+                  <label class="field-label" for="published-after">Published after</label>
+                  <input class="date-input" id="published-after" name="published_after" type="date">
+                </div>
+                <div>
+                  <label class="field-label" for="published-before">Published before</label>
+                  <input class="date-input" id="published-before" name="published_before" type="date">
+                </div>
+              </div>
+              <div>
+                <div class="label-row">
+                  <label class="field-label" for="objective">Search objective</label>
+                  <span class="field-meta" id="objective-count">0 / 1000</span>
+                </div>
+                <textarea class="textarea" id="objective" name="objective" maxlength="1000" rows="2" placeholder="Optional: what a useful result must establish. Do not include private or personal data."></textarea>
+              </div>
+            </div>
+          </details>
+
+          <div class="form-footer">
+            <div class="form-validation" id="form-validation" role="alert" aria-live="assertive"></div>
+            <div class="search-actions">
+              <span class="key-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                </svg>
+                Credentials stay in the host environment
+              </span>
+              <button class="primary-button" id="search-button" type="submit" disabled>
+                <span class="button-spinner" id="search-spinner" hidden aria-hidden="true"></span>
+                <span id="search-button-text">Connecting…</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h13"></path>
+                  <path d="m14 7 5 5-5 5"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <aside class="panel history-panel" aria-labelledby="history-heading">
+        <div class="history-header">
+          <div>
+            <div class="panel-index">HISTORY</div>
+            <h2 class="panel-title" id="history-heading">Recent searches</h2>
+            <p class="panel-subtitle">Memory only · last <span id="history-count">0 / 6</span></p>
+          </div>
+          <button class="text-button" id="clear-history" type="button" disabled>Clear</button>
+        </div>
+        <div class="history-list" id="history-list"></div>
+      </aside>
+    </div>
+
+    <section class="panel results-panel" aria-labelledby="results-heading">
+      <div class="results-header">
+        <div class="panel-heading-group">
+          <div class="panel-index">EVIDENCE</div>
+          <h2 class="panel-title" id="results-heading">Unified results</h2>
+          <p class="panel-subtitle">Deduplicated by URL with provider provenance preserved.</p>
+        </div>
+        <span class="result-state" id="results-state" data-tone="idle">Ready</span>
+      </div>
+      <div class="results-meta" id="results-meta" hidden>
+        <span class="meta-chip"><strong id="results-summary">0 results</strong></span>
+        <span class="meta-chip" id="results-elapsed">0 ms</span>
+        <span class="meta-chip" id="results-channels">No channels</span>
+      </div>
+      <div class="results-area" id="results-area" aria-live="polite" aria-busy="false">
+        <div class="empty-state" id="initial-results-state">
+          <div class="empty-state-inner">
+            <div class="radar" aria-hidden="true">
+              <span class="radar-sweep"></span>
+              <span class="radar-center">⌕</span>
+            </div>
+            <h3>Your evidence set starts here</h3>
+            <p>Run a search to see a deduplicated result set with channel badges, source URLs, dates, snippets, warnings, and partial-failure details.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span>Search Channels Console · <code id="footer-version">v0.3.0</code></span>
+      <span>No keys are displayed or stored by this interface.</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    "use strict";
+
+    const VISUAL_VERSION = "0.3.0";
+    const CHANNEL_ORDER = ["exa", "keenable"];
+    const MAX_HISTORY = 6;
+    const DEFAULT_CATALOG = {
+      defaults: {
+        channels: ["exa", "keenable"],
+        channel_mode: "strict",
+        strategy: "balanced",
+        max_results: 8
+      },
+      strategies: {
+        fast: "Latency-sensitive lookup, such as current facts or quick documentation checks.",
+        balanced: "Default quality/latency tradeoff for normal web search.",
+        deep: "Broader or more expensive research. Native depth varies by provider."
+      }
+    };
+
+    const PREVIEW_CHANNELS = [
+      {
+        id: "exa",
+        label: "Exa",
+        available: null,
+        configured: null,
+        auth_mode: "api_key",
+        strategies: { fast: "lite", balanced: "auto", deep: "deep" },
+        limitations: ["Requires EXA_API_KEY in the Codex environment."],
+        preview: true
+      },
+      {
+        id: "keenable",
+        label: "Keenable",
+        available: null,
+        configured: null,
+        auth_mode: "public",
+        strategies: { fast: "realtime", balanced: "pro", deep: "pro" },
+        limitations: ["Deep strategy maps to the provider's pro mode.", "Public access may have shared rate limits."],
+        preview: true
+      }
+    ];
+
+    const dom = {
+      connectionChip: document.getElementById("connection-chip"),
+      connectionStatus: document.getElementById("connection-status"),
+      versionLabel: document.getElementById("version-label"),
+      footerVersion: document.getElementById("footer-version"),
+      refreshButton: document.getElementById("refresh-button"),
+      refreshIcon: document.getElementById("refresh-icon"),
+      refreshSpinner: document.getElementById("refresh-spinner"),
+      refreshLabel: document.getElementById("refresh-label"),
+      hostBanner: document.getElementById("host-banner"),
+      hostBannerTitle: document.getElementById("host-banner-title"),
+      hostBannerText: document.getElementById("host-banner-text"),
+      channelGrid: document.getElementById("channel-grid"),
+      guidancePanel: document.getElementById("guidance-panel"),
+      guidanceList: document.getElementById("guidance-list"),
+      snapshotTime: document.getElementById("snapshot-time"),
+      form: document.getElementById("search-form"),
+      query: document.getElementById("search-query"),
+      queryCount: document.getElementById("query-count"),
+      channelExa: document.getElementById("channel-exa"),
+      channelKeenable: document.getElementById("channel-keenable"),
+      channelStateExa: document.getElementById("channel-state-exa"),
+      channelStateKeenable: document.getElementById("channel-state-keenable"),
+      modeStrict: document.getElementById("mode-strict"),
+      modePreferred: document.getElementById("mode-preferred"),
+      strategyFast: document.getElementById("strategy-fast"),
+      strategyBalanced: document.getElementById("strategy-balanced"),
+      strategyDeep: document.getElementById("strategy-deep"),
+      modeNote: document.getElementById("mode-note"),
+      strategyNote: document.getElementById("strategy-note"),
+      maxResults: document.getElementById("max-results"),
+      maxResultsOutput: document.getElementById("max-results-output"),
+      includeDomains: document.getElementById("include-domains"),
+      excludeDomains: document.getElementById("exclude-domains"),
+      publishedAfter: document.getElementById("published-after"),
+      publishedBefore: document.getElementById("published-before"),
+      objective: document.getElementById("objective"),
+      objectiveCount: document.getElementById("objective-count"),
+      advancedPanel: document.getElementById("advanced-panel"),
+      filterCount: document.getElementById("filter-count"),
+      formValidation: document.getElementById("form-validation"),
+      searchButton: document.getElementById("search-button"),
+      searchButtonText: document.getElementById("search-button-text"),
+      searchSpinner: document.getElementById("search-spinner"),
+      resultsState: document.getElementById("results-state"),
+      resultsMeta: document.getElementById("results-meta"),
+      resultsSummary: document.getElementById("results-summary"),
+      resultsElapsed: document.getElementById("results-elapsed"),
+      resultsChannels: document.getElementById("results-channels"),
+      resultsArea: document.getElementById("results-area"),
+      historyList: document.getElementById("history-list"),
+      historyCount: document.getElementById("history-count"),
+      clearHistory: document.getElementById("clear-history"),
+      toast: document.getElementById("toast")
+    };
+
+    const state = {
+      connection: "connecting",
+      initialized: false,
+      catalogLoaded: false,
+      version: VISUAL_VERSION,
+      generatedAt: null,
+      channels: new Map(PREVIEW_CHANNELS.map((channel) => [channel.id, { ...channel }])),
+      defaults: { ...DEFAULT_CATALOG.defaults, channels: [...DEFAULT_CATALOG.defaults.channels] },
+      strategies: { ...DEFAULT_CATALOG.strategies },
+      guidance: [],
+      searchLoading: false,
+      refreshLoading: false,
+      formInteracted: false,
+      history: [],
+      lastResponse: null,
+      toastTimer: 0
+    };
+
+    function createElement(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function clearNode(node) { node.replaceChildren(); }
+    function setHidden(node, hidden) { node.hidden = Boolean(hidden); }
+
+    function channelLabel(id) {
+      const status = state.channels.get(id);
+      if (status && typeof status.label === "string" && status.label.trim()) return status.label.trim();
+      if (id === "exa") return "Exa";
+      if (id === "keenable") return "Keenable";
+      return String(id || "Unknown");
+    }
+
+    function uniqueStrings(values) {
+      return [...new Set(values.map((value) => String(value).trim()).filter(Boolean))];
+    }
+
+    function splitDomains(value) {
+      return uniqueStrings(String(value || "").split(/[\s,;]+/)).slice(0, 20);
+    }
+
+    function formatElapsed(value) {
+      const ms = Number(value);
+      if (!Number.isFinite(ms) || ms < 0) return "Unknown duration";
+      if (ms < 1000) return `${Math.round(ms)} ms`;
+      if (ms < 10000) return `${(ms / 1000).toFixed(2)} s`;
+      return `${(ms / 1000).toFixed(1)} s`;
+    }
+
+    function formatTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(date);
+    }
+
+    function formatShortTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(date);
+    }
+
+    function setVersion(value) {
+      if (typeof value !== "string" || !value.trim()) return;
+      const normalized = value.trim().replace(/^v/i, "");
+      state.version = normalized;
+      const label = `v${normalized}`;
+      dom.versionLabel.textContent = label;
+      dom.footerVersion.textContent = label;
+      dom.versionLabel.title = `Console version ${label}`;
+    }
+
+    function setResultsState(label, tone) {
+      dom.resultsState.textContent = label;
+      dom.resultsState.dataset.tone = tone || "idle";
+    }
+
+    function showToast(message, kind) {
+      window.clearTimeout(state.toastTimer);
+      dom.toast.textContent = String(message || "");
+      dom.toast.dataset.kind = kind || "info";
+      dom.toast.hidden = false;
+      state.toastTimer = window.setTimeout(() => { dom.toast.hidden = true; }, kind === "error" ? 6500 : 3600);
+    }
+
+    function updateHostBanner(mode) {
+      if (mode === "connected" || mode === "connecting") {
+        dom.hostBanner.hidden = true;
+        return;
+      }
+      dom.hostBanner.hidden = false;
+      dom.hostBanner.dataset.state = mode;
+      if (mode === "preview") {
+        dom.hostBannerTitle.textContent = "Preview mode";
+        dom.hostBannerText.textContent = "This console is running without an MCP Apps host. You can inspect the layout, but live channel checks and searches require Codex.";
+      } else {
+        dom.hostBannerTitle.textContent = "MCP host unavailable";
+        dom.hostBannerText.textContent = "The console could not connect to the parent Codex host. Reopen it from Search Channels and try again.";
+      }
+    }
+
+    function setConnection(mode, label) {
+      state.connection = mode;
+      dom.connectionChip.dataset.state = mode;
+      dom.connectionStatus.textContent = label || mode;
+      const canUseTools = mode === "connected";
+      dom.refreshButton.disabled = !canUseTools || state.refreshLoading;
+      updateSearchButton();
+      updateHostBanner(mode);
+    }
+
+    function updateRefreshState() {
+      dom.refreshButton.disabled = state.connection !== "connected" || state.refreshLoading;
+      dom.refreshSpinner.hidden = !state.refreshLoading;
+      dom.refreshIcon.hidden = state.refreshLoading;
+      dom.refreshLabel.textContent = state.refreshLoading ? "Refreshing" : "Refresh";
+    }
+
+    function selectedChannels() {
+      return CHANNEL_ORDER.filter((id) => {
+        const input = id === "exa" ? dom.channelExa : dom.channelKeenable;
+        return Boolean(input && input.checked);
+      });
+    }
+
+    function updateSearchButton() {
+      let label = "Open in Codex to search";
+      if (state.connection === "connected") {
+        const channels = selectedChannels();
+        if (state.searchLoading) label = "Searching…";
+        else if (channels.length === 2) label = "Search both channels";
+        else if (channels.length === 1) label = `Search ${channelLabel(channels[0])}`;
+        else label = "Select a channel";
+      }
+      dom.searchButtonText.textContent = label;
+      dom.searchButton.disabled = state.searchLoading || state.connection !== "connected";
+      dom.searchSpinner.hidden = !state.searchLoading;
+      dom.searchButton.setAttribute("aria-busy", state.searchLoading ? "true" : "false");
+    }
+
+    function setSearchLoading(loading) {
+      state.searchLoading = Boolean(loading);
+      dom.form.setAttribute("aria-busy", state.searchLoading ? "true" : "false");
+      updateSearchButton();
+    }
+
+    function applyHostContext(rawContext) {
+      if (!rawContext || typeof rawContext !== "object") return;
+      const context = rawContext.hostContext || rawContext.host_context || rawContext.context || rawContext;
+      if (!context || typeof context !== "object") return;
+
+      const theme = String(context.theme || context.colorScheme || context.color_scheme || "").toLowerCase();
+      if (theme === "dark" || theme === "light") {
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      }
+
+      const styles = context.styles && typeof context.styles === "object"
+        ? context.styles
+        : context.themeVariables && typeof context.themeVariables === "object"
+          ? context.themeVariables
+          : null;
+      if (!styles) return;
+
+      const mappings = {
+        "--color-background-primary": "--bg",
+        "--color-background-secondary": "--surface-subtle",
+        "--color-text-primary": "--text",
+        "--color-text-secondary": "--muted",
+        "--color-border-primary": "--border",
+        "--color-accent-primary": "--accent"
+      };
+      for (const [hostName, localName] of Object.entries(mappings)) {
+        const value = styles[hostName];
+        if (typeof value === "string" && value.trim()) {
+          document.documentElement.style.setProperty(localName, value.trim());
+        }
+      }
+    }
+
+    const bridge = (() => {
+      const hostAvailable = Boolean(window.parent && window.parent !== window);
+      const pending = new Map();
+      let nextId = 1;
+      let handlers = {
+        onToolResult: () => {},
+        onHostContext: () => {}
+      };
+
+      function post(message) {
+        if (!hostAvailable) return false;
+        window.parent.postMessage(message, "*");
+        return true;
+      }
+
+      function makeError(error) {
+        const message = error && typeof error.message === "string"
+          ? error.message
+          : "The MCP host returned a JSON-RPC error.";
+        const result = new Error(message);
+        result.name = "JsonRpcError";
+        if (error && Number.isFinite(Number(error.code))) result.code = Number(error.code);
+        if (error && error.data !== undefined) result.data = error.data;
+        return result;
+      }
+
+      function request(method, params, timeoutMs) {
+        if (!hostAvailable) return Promise.reject(new Error("No MCP Apps host is available."));
+        const id = nextId++;
+        const timeout = Number.isFinite(timeoutMs) ? timeoutMs : 45000;
+        return new Promise((resolve, reject) => {
+          const timer = window.setTimeout(() => {
+            pending.delete(id);
+            reject(new Error(`The host did not respond to ${method} within ${Math.round(timeout / 1000)} seconds.`));
+          }, timeout);
+          pending.set(id, { resolve, reject, timer, method });
+          try {
+            post({ jsonrpc: "2.0", id, method, params: params || {} });
+          } catch (error) {
+            window.clearTimeout(timer);
+            pending.delete(id);
+            reject(error instanceof Error ? error : new Error(String(error)));
+          }
+        });
+      }
+
+      function notify(method, params) {
+        const message = { jsonrpc: "2.0", method };
+        if (params !== undefined) message.params = params;
+        return post(message);
+      }
+
+      async function initialize() {
+        const result = await request("ui/initialize", {
+          protocolVersion: "2026-01-26",
+          appInfo: { name: "search-channels-console", version: VISUAL_VERSION },
+          appCapabilities: {}
+        }, 12000);
+        notify("ui/notifications/initialized", {});
+        return result;
+      }
+
+      function setHandlers(nextHandlers) {
+        handlers = { ...handlers, ...nextHandlers };
+      }
+
+      window.addEventListener("message", (event) => {
+        if (!hostAvailable || event.source !== window.parent) return;
+        const message = event.data;
+        if (!message || typeof message !== "object" || message.jsonrpc !== "2.0") return;
+
+        if (
+          message.id !== undefined &&
+          !message.method &&
+          (Object.prototype.hasOwnProperty.call(message, "result") || Object.prototype.hasOwnProperty.call(message, "error"))
+        ) {
+          const item = pending.get(message.id);
+          if (!item) return;
+          pending.delete(message.id);
+          window.clearTimeout(item.timer);
+          if (message.error) item.reject(makeError(message.error));
+          else item.resolve(message.result);
+          return;
+        }
+
+        if (message.method === "ui/notifications/tool-result") {
+          handlers.onToolResult(message.params || {});
+          return;
+        }
+        if (message.method === "ui/notifications/host-context-changed") {
+          handlers.onHostContext(message.params || {});
+        }
+      });
+
+      return { hostAvailable, request, notify, initialize, setHandlers };
+    })();
+
+    function normalizeChannel(raw) {
+      if (!raw || typeof raw !== "object" || !CHANNEL_ORDER.includes(raw.id)) return null;
+      const strategies = raw.strategies && typeof raw.strategies === "object" ? raw.strategies : {};
+      return {
+        id: raw.id,
+        label: typeof raw.label === "string" && raw.label.trim() ? raw.label.trim() : raw.id === "exa" ? "Exa" : "Keenable",
+        available: typeof raw.available === "boolean" ? raw.available : null,
+        configured: typeof raw.configured === "boolean" ? raw.configured : null,
+        auth_mode: raw.auth_mode === "public" ? "public" : "api_key",
+        strategies: {
+          fast: typeof strategies.fast === "string" && strategies.fast.trim() ? strategies.fast.trim() : "—",
+          balanced: typeof strategies.balanced === "string" && strategies.balanced.trim() ? strategies.balanced.trim() : "—",
+          deep: typeof strategies.deep === "string" && strategies.deep.trim() ? strategies.deep.trim() : "—"
+        },
+        limitations: Array.isArray(raw.limitations)
+          ? raw.limitations.map((item) => String(item)).filter(Boolean)
+          : raw.limitations ? [String(raw.limitations)] : [],
+        preview: false
+      };
+    }
+
+    function mergeDefaults(nextDefaults) {
+      if (!nextDefaults || typeof nextDefaults !== "object") return;
+      if (Array.isArray(nextDefaults.channels)) {
+        const channels = uniqueStrings(nextDefaults.channels).filter((id) => CHANNEL_ORDER.includes(id));
+        if (channels.length > 0) state.defaults.channels = channels;
+      }
+      if (nextDefaults.channel_mode === "strict" || nextDefaults.channel_mode === "preferred") state.defaults.channel_mode = nextDefaults.channel_mode;
+      if (nextDefaults.strategy === "fast" || nextDefaults.strategy === "balanced" || nextDefaults.strategy === "deep") state.defaults.strategy = nextDefaults.strategy;
+      if (Number.isFinite(Number(nextDefaults.max_results))) state.defaults.max_results = Math.max(1, Math.min(20, Math.trunc(Number(nextDefaults.max_results))));
+    }
+
+    function mergeCatalog(data, options) {
+      const settings = options || {};
+      if (!data || typeof data !== "object") return false;
+      let changed = false;
+
+      if (Array.isArray(data.channels)) {
+        for (const raw of data.channels) {
+          const channel = normalizeChannel(raw);
+          if (channel) {
+            state.channels.set(channel.id, channel);
+            changed = true;
+          }
+        }
+      }
+
+      if (data.defaults && typeof data.defaults === "object") {
+        mergeDefaults(data.defaults);
+        changed = true;
+      }
+      if (Array.isArray(data.default_channels)) {
+        mergeDefaults({ channels: data.default_channels });
+        changed = true;
+      }
+
+      if (data.strategies && typeof data.strategies === "object") {
+        for (const key of ["fast", "balanced", "deep"]) {
+          if (typeof data.strategies[key] === "string" && data.strategies[key].trim()) state.strategies[key] = data.strategies[key].trim();
+        }
+        changed = true;
+      }
+
+      if (Array.isArray(data.guidance)) {
+        state.guidance = data.guidance.map((item) => String(item).trim()).filter(Boolean);
+        changed = true;
+      }
+
+      if (changed) {
+        state.catalogLoaded = true;
+        if (typeof data.generated_at === "string" && data.generated_at.trim()) state.generatedAt = data.generated_at.trim();
+        if (settings.applyDefaults && !state.formInteracted) applyFormDefaults();
+        renderChannels();
+        renderGuidance();
+        renderSnapshotTime();
+      }
+      return changed;
+    }
+
+    function hydrateConsoleData(data) {
+      if (!data || typeof data !== "object") return false;
+      if (typeof data.version === "string") setVersion(data.version);
+      const changed = mergeCatalog(data, { applyDefaults: !state.formInteracted });
+      if (typeof data.generated_at === "string" && data.generated_at.trim()) {
+        state.generatedAt = data.generated_at.trim();
+        renderSnapshotTime();
+      }
+      return changed;
+    }
+
+    function renderSnapshotTime() {
+      if (state.generatedAt) {
+        const formatted = formatTime(state.generatedAt);
+        dom.snapshotTime.textContent = formatted ? `Snapshot updated ${formatted}` : "Host snapshot loaded";
+        dom.snapshotTime.title = state.generatedAt;
+        return;
+      }
+      if (state.catalogLoaded) {
+        dom.snapshotTime.textContent = "Live status loaded";
+        dom.snapshotTime.title = "";
+        return;
+      }
+      dom.snapshotTime.textContent = state.connection === "preview" ? "Preview data" : "Waiting for host snapshot";
+      dom.snapshotTime.title = "";
+    }
+
+    function channelStatusPresentation(channel) {
+      if (channel.available === true) return { label: "Available", state: "available" };
+      if (channel.available === false) {
+        if (channel.auth_mode === "api_key" && channel.configured === false) return { label: "Needs setup", state: "warning" };
+        return { label: "Unavailable", state: "unavailable" };
+      }
+      return { label: "Awaiting host", state: "unknown" };
+    }
+
+    function authPresentation(channel) {
+      if (channel.preview && !state.catalogLoaded) return "Hidden until connected";
+      if (channel.auth_mode === "public") return channel.configured ? "Public endpoint · API key configured" : "Shared public access";
+      return channel.configured ? "API key configured" : "API key not configured";
+    }
+
+    function providerKind(channel) {
+      if (channel.id === "exa") return "Semantic search";
+      if (channel.id === "keenable") return "Web + realtime";
+      return "Search provider";
+    }
+
+    function createChannelCard(channel) {
+      const presentation = channelStatusPresentation(channel);
+      const card = createElement("article", "channel-card");
+      card.dataset.channel = channel.id;
+
+      const top = createElement("div", "channel-top");
+      const identity = createElement("div", "channel-identity");
+      const monogram = createElement("div", "channel-monogram", channel.id === "exa" ? "E" : "K");
+      monogram.setAttribute("aria-hidden", "true");
+      const titleGroup = createElement("div");
+      const title = createElement("h3", "channel-name", channel.label);
+      const kind = createElement("p", "channel-kind", providerKind(channel));
+      titleGroup.append(title, kind);
+      identity.append(monogram, titleGroup);
+      const badge = createElement("span", "status-badge", presentation.label);
+      badge.dataset.state = presentation.state;
+      top.append(identity, badge);
+
+      const facts = createElement("div", "channel-facts");
+      const authFact = createElement("div", "fact-box");
+      authFact.append(createElement("span", "fact-label", "Authentication"), createElement("span", "fact-value", authPresentation(channel)));
+      const modeFact = createElement("div", "fact-box");
+      const requestedDefault = state.defaults.strategy || "balanced";
+      modeFact.append(createElement("span", "fact-label", "Balanced request"), createElement("span", "fact-value", channel.strategies[requestedDefault] || channel.strategies.balanced || "—"));
+      facts.append(authFact, modeFact);
+
+      const strategyBlock = createElement("div", "strategy-block");
+      const strategyLabel = createElement("div", "block-label");
+      strategyLabel.append(createElement("span", "", "Provider strategy mapping"), createElement("span", "", "Console → provider"));
+      const strategyList = createElement("div", "strategy-list");
+      for (const strategy of ["fast", "balanced", "deep"]) {
+        const item = createElement("div", "strategy-item");
+        item.append(createElement("span", "", strategy), createElement("code", "", channel.strategies[strategy] || "—"));
+        strategyList.append(item);
+      }
+      strategyBlock.append(strategyLabel, strategyList);
+
+      const limitations = createElement("div", "limitations");
+      limitations.append(createElement("div", "block-label", "Known limitations"));
+      const list = createElement("ul");
+      const items = channel.limitations.length > 0 ? channel.limitations : ["No limitations reported."];
+      for (const limitation of items) list.append(createElement("li", "", limitation));
+      limitations.append(list);
+
+      card.append(top, facts, strategyBlock, limitations);
+
+      if (channel.available === false && channel.auth_mode === "api_key" && channel.configured === false) {
+        card.append(createElement("p", "channel-callout", `Set ${channel.id === "exa" ? "EXA_API_KEY" : "KEENABLE_API_KEY"} in the Codex host environment, then restart Codex. This console never displays key values.`));
+      } else if (channel.available === null && channel.preview) {
+        card.append(createElement("p", "channel-callout", "Availability will be verified by the MCP server after the console connects to Codex."));
+      }
+      return card;
+    }
+
+    function renderChannels() {
+      clearNode(dom.channelGrid);
+      const fragment = document.createDocumentFragment();
+      for (const id of CHANNEL_ORDER) {
+        const channel = state.channels.get(id) || PREVIEW_CHANNELS.find((item) => item.id === id);
+        if (channel) fragment.append(createChannelCard(channel));
+      }
+      dom.channelGrid.append(fragment);
+      syncChannelOptionStates();
+    }
+
+    function syncChannelOptionStates() {
+      const pairs = [["exa", dom.channelStateExa], ["keenable", dom.channelStateKeenable]];
+      for (const [id, badge] of pairs) {
+        const channel = state.channels.get(id);
+        if (!channel) {
+          badge.textContent = "Unknown";
+          badge.dataset.state = "unknown";
+          continue;
+        }
+        const presentation = channelStatusPresentation(channel);
+        badge.textContent = presentation.label;
+        badge.dataset.state = presentation.state;
+      }
+    }
+
+    function renderGuidance() {
+      clearNode(dom.guidanceList);
+      if (!state.guidance.length) {
+        dom.guidancePanel.hidden = true;
+        return;
+      }
+      const fragment = document.createDocumentFragment();
+      for (const item of state.guidance) fragment.append(createElement("li", "", item));
+      dom.guidanceList.append(fragment);
+      dom.guidancePanel.hidden = false;
+    }
+
+    function setChecked(element, checked) {
+      if (element) element.checked = Boolean(checked);
+    }
+
+    function applyFormDefaults() {
+      const defaults = state.defaults || DEFAULT_CATALOG.defaults;
+      const channels = Array.isArray(defaults.channels) && defaults.channels.length > 0
+        ? defaults.channels.filter((id) => CHANNEL_ORDER.includes(id))
+        : ["exa", "keenable"];
+      setChecked(dom.channelExa, channels.includes("exa"));
+      setChecked(dom.channelKeenable, channels.includes("keenable"));
+      setChecked(dom.modeStrict, defaults.channel_mode !== "preferred");
+      setChecked(dom.modePreferred, defaults.channel_mode === "preferred");
+      setChecked(dom.strategyFast, defaults.strategy === "fast");
+      setChecked(dom.strategyBalanced, defaults.strategy !== "fast" && defaults.strategy !== "deep");
+      setChecked(dom.strategyDeep, defaults.strategy === "deep");
+      dom.maxResults.value = String(Math.max(1, Math.min(20, Number(defaults.max_results) || 8)));
+      dom.maxResultsOutput.textContent = dom.maxResults.value;
+      updateModeNote();
+      updateStrategyNote();
+      updateSearchButton();
+      updateFilterCount();
+    }
+
+    function updateModeNote() {
+      dom.modeNote.textContent = dom.modePreferred.checked
+        ? "Selected channels run first. Another available channel is used only when the selection returns no results."
+        : "Only selected channels are queried. Failures are reported, never silently replaced.";
+    }
+
+    function updateStrategyNote() {
+      const strategy = document.querySelector('input[name="strategy"]:checked')?.value || "balanced";
+      dom.strategyNote.textContent = state.strategies[strategy] || DEFAULT_CATALOG.strategies[strategy];
+    }
+
+    function updateCharacterCounts() {
+      dom.queryCount.textContent = `${dom.query.value.length} / 4000`;
+      dom.objectiveCount.textContent = `${dom.objective.value.length} / 1000`;
+    }
+
+    function updateFilterCount() {
+      const active = [
+        dom.includeDomains.value.trim(),
+        dom.excludeDomains.value.trim(),
+        dom.publishedAfter.value.trim(),
+        dom.publishedBefore.value.trim(),
+        dom.objective.value.trim()
+      ].filter(Boolean).length;
+      dom.filterCount.textContent = `${active} active`;
+      dom.filterCount.hidden = active === 0;
+    }
+
+    function clearValidation() { dom.formValidation.textContent = ""; }
+
+    function validateConfig(config) {
+      if (!config.query) return "Enter a search query before running the search.";
+      if (config.query.length > 4000) return "Keep the query under 4,000 characters.";
+      if (config.channels.length === 0) return "Select Exa, Keenable, or both.";
+      if (config.max_results < 1 || config.max_results > 20) return "Choose between 1 and 20 merged results.";
+      if (config.objective.length > 1000) return "Keep the search objective under 1,000 characters.";
+      if (config.include_domains.length > 20 || config.exclude_domains.length > 20) return "Use no more than 20 include and 20 exclude domains.";
+      return "";
+    }
+
+    function readFormConfig() {
+      const mode = document.querySelector('input[name="channel-mode"]:checked')?.value;
+      const strategy = document.querySelector('input[name="strategy"]:checked')?.value;
+      return {
+        query: dom.query.value.trim(),
+        channels: selectedChannels(),
+        channel_mode: mode === "preferred" ? "preferred" : "strict",
+        strategy: ["fast", "balanced", "deep"].includes(strategy) ? strategy : "balanced",
+        max_results: Math.max(1, Math.min(20, Number(dom.maxResults.value) || 8)),
+        include_domains: splitDomains(dom.includeDomains.value),
+        exclude_domains: splitDomains(dom.excludeDomains.value),
+        published_after: dom.publishedAfter.value.trim(),
+        published_before: dom.publishedBefore.value.trim(),
+        objective: dom.objective.value.trim()
+      };
+    }
+
+    function buildToolInput(config) {
+      const input = {
+        query: config.query,
+        channels: [...config.channels],
+        channel_mode: config.channel_mode,
+        strategy: config.strategy,
+        max_results: config.max_results
+      };
+      if (config.include_domains.length > 0) input.include_domains = [...config.include_domains];
+      if (config.exclude_domains.length > 0) input.exclude_domains = [...config.exclude_domains];
+      if (config.published_after) input.published_after = config.published_after;
+      if (config.published_before) input.published_before = config.published_before;
+      if (config.objective) input.objective = config.objective;
+      return input;
+    }
+
+    function applyConfigToForm(config) {
+      if (!config || typeof config !== "object") return;
+      dom.query.value = typeof config.query === "string" ? config.query : "";
+      const channels = Array.isArray(config.channels) ? config.channels : [];
+      setChecked(dom.channelExa, channels.includes("exa"));
+      setChecked(dom.channelKeenable, channels.includes("keenable"));
+      const preferred = config.channel_mode === "preferred";
+      setChecked(dom.modeStrict, !preferred);
+      setChecked(dom.modePreferred, preferred);
+      const strategy = config.strategy === "fast" || config.strategy === "deep" ? config.strategy : "balanced";
+      setChecked(dom.strategyFast, strategy === "fast");
+      setChecked(dom.strategyBalanced, strategy === "balanced");
+      setChecked(dom.strategyDeep, strategy === "deep");
+      dom.maxResults.value = String(Math.max(1, Math.min(20, Number(config.max_results) || 8)));
+      dom.maxResultsOutput.textContent = dom.maxResults.value;
+      dom.includeDomains.value = Array.isArray(config.include_domains) ? config.include_domains.join(", ") : "";
+      dom.excludeDomains.value = Array.isArray(config.exclude_domains) ? config.exclude_domains.join(", ") : "";
+      dom.publishedAfter.value = typeof config.published_after === "string" ? config.published_after : "";
+      dom.publishedBefore.value = typeof config.published_before === "string" ? config.published_before : "";
+      dom.objective.value = typeof config.objective === "string" ? config.objective : "";
+      const hasAdvanced = Boolean(dom.includeDomains.value || dom.excludeDomains.value || dom.publishedAfter.value || dom.publishedBefore.value || dom.objective.value);
+      dom.advancedPanel.open = hasAdvanced;
+      state.formInteracted = true;
+      clearValidation();
+      updateCharacterCounts();
+      updateFilterCount();
+      updateModeNote();
+      updateStrategyNote();
+      updateSearchButton();
+    }
+
+    function renderInitialResults() {
+      clearNode(dom.resultsArea);
+      dom.resultsMeta.hidden = true;
+      const wrapper = createElement("div", "empty-state");
+      const inner = createElement("div", "empty-state-inner");
+      const radar = createElement("div", "radar");
+      radar.setAttribute("aria-hidden", "true");
+      radar.append(createElement("span", "radar-sweep"), createElement("span", "radar-center", "⌕"));
+      inner.append(
+        radar,
+        createElement("h3", "", "Your evidence set starts here"),
+        createElement("p", "", "Run a search to see a deduplicated result set with channel badges, source URLs, dates, snippets, warnings, and partial-failure details.")
+      );
+      wrapper.append(inner);
+      dom.resultsArea.append(wrapper);
+      setResultsState("Ready", "idle");
+    }
+
+    function renderLoadingResults(config) {
+      dom.resultsMeta.hidden = true;
+      clearNode(dom.resultsArea);
+      const wrapper = createElement("div", "loading-state");
+      const inner = createElement("div", "loading-state-inner");
+      const channelNames = config.channels.map((id) => channelLabel(id)).join(" + ");
+      const spinner = createElement("div", "radar");
+      spinner.setAttribute("aria-hidden", "true");
+      spinner.append(createElement("span", "radar-sweep"), createElement("span", "radar-center", "⌕"));
+      const skeletons = createElement("div", "skeleton-list");
+      for (let index = 0; index < 3; index += 1) skeletons.append(createElement("div", "skeleton-card"));
+      inner.append(
+        spinner,
+        createElement("h3", "", `Searching ${channelNames}…`),
+        createElement("p", "", "Querying both sources, removing duplicate URLs, and assembling provenance.")
+      );
+      wrapper.append(inner, skeletons);
+      dom.resultsArea.append(wrapper);
+      dom.resultsArea.setAttribute("aria-busy", "true");
+      setResultsState("Searching", "loading");
+    }
+
+    function safeHttpUrl(value) {
+      try {
+        const url = new URL(String(value || ""));
+        if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+        return url.href;
+      } catch {
+        return null;
+      }
+    }
+
+    function createIssueBanner(kind, title, detail) {
+      const banner = createElement("div", "issue-banner");
+      banner.dataset.kind = kind;
+      const copy = createElement("div", "issue-copy");
+      copy.append(createElement("p", "issue-title", title), createElement("p", "issue-detail", detail));
+      banner.append(createElement("span", "issue-icon", kind === "error" ? "!" : "i"), copy);
+      return banner;
+    }
+
+    function createResultCard(result, index) {
+      const card = createElement("article", "result-card");
+      const top = createElement("div", "result-topline");
+      const rank = Number.isFinite(Number(result.rank)) ? Number(result.rank) : index + 1;
+      top.append(createElement("span", "result-rank", `#${rank}`));
+
+      const provenance = createElement("div", "provenance");
+      const channelIds = Array.isArray(result.channels) && result.channels.length > 0
+        ? result.channels.filter((id) => CHANNEL_ORDER.includes(id))
+        : CHANNEL_ORDER.includes(result.channel) ? [result.channel] : [];
+      for (const id of channelIds) {
+        const badge = createElement("span", "provenance-badge", channelLabel(id));
+        badge.dataset.channel = id;
+        provenance.append(badge);
+      }
+      if (channelIds.length === 0) provenance.append(createElement("span", "provenance-badge", "Unknown source"));
+      top.append(provenance);
+
+      const safeUrl = safeHttpUrl(result.url);
+      const title = createElement("h3", "result-title");
+      const titleText = typeof result.title === "string" && result.title.trim() ? result.title.trim() : "Untitled result";
+      if (safeUrl) {
+        const link = createElement("a", "", titleText);
+        link.href = safeUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.referrerPolicy = "no-referrer";
+        title.append(link);
+      } else {
+        title.textContent = titleText;
+      }
+
+      const urlLine = createElement("div", "result-url-line");
+      urlLine.append(createElement("span", "link-mark", "↗"));
+      if (safeUrl) {
+        const urlLink = createElement("a", "result-url", safeUrl);
+        urlLink.href = safeUrl;
+        urlLink.target = "_blank";
+        urlLink.rel = "noopener noreferrer";
+        urlLink.referrerPolicy = "no-referrer";
+        urlLine.append(urlLink);
+      } else {
+        urlLine.append(createElement("span", "result-url", typeof result.url === "string" ? result.url : "No valid URL"));
+      }
+
+      const snippet = createElement("p", "result-snippet", typeof result.snippet === "string" && result.snippet.trim() ? result.snippet.trim() : "No snippet was provided for this result.");
+      card.append(top, title, urlLine);
+      if (!safeUrl) card.append(createElement("span", "mini-badge", "Link disabled: only HTTP(S) URLs are allowed"));
+      card.append(snippet);
+
+      const extras = [];
+      if (typeof result.published_at === "string" && result.published_at.trim()) extras.push(`Published ${result.published_at.trim()}`);
+      if (typeof result.author === "string" && result.author.trim()) extras.push(`Author ${result.author.trim()}`);
+      if (Number.isFinite(Number(result.provider_rank))) extras.push(`Provider rank ${Number(result.provider_rank)}`);
+      if (extras.length > 0) {
+        const meta = createElement("div", "result-extra-meta");
+        for (const item of extras) meta.append(createElement("span", "", item));
+        card.append(meta);
+      }
+      return card;
+    }
+
+    function renderSearchResponse(response, options) {
+      const settings = options || {};
+      state.lastResponse = response;
+      dom.resultsArea.setAttribute("aria-busy", "false");
+      dom.resultsMeta.hidden = false;
+
+      const results = Array.isArray(response.results) ? response.results : [];
+      const errors = Array.isArray(response.errors) ? response.errors : [];
+      const warnings = Array.isArray(response.warnings) ? response.warnings : [];
+      const used = Array.isArray(response.channels_used) ? response.channels_used : [];
+      const isError = Boolean(settings.isError);
+
+      const tone = isError && results.length === 0
+        ? "error"
+        : errors.length > 0
+          ? (results.length > 0 ? "partial" : "error")
+          : "complete";
+      const stateLabel = tone === "partial"
+        ? "Partial"
+        : tone === "error"
+          ? "Failed"
+          : results.length === 0 ? "No results" : "Complete";
+      setResultsState(stateLabel, tone);
+
+      dom.resultsSummary.textContent = `${results.length} result${results.length === 1 ? "" : "s"}`;
+      dom.resultsElapsed.textContent = formatElapsed(response.elapsed_ms);
+      dom.resultsChannels.textContent = used.length > 0 ? `via ${used.map((id) => channelLabel(id)).join(" + ")}` : "No channel completed";
+
+      clearNode(dom.resultsArea);
+      const issues = createElement("div", "issue-stack");
+      if (tone === "partial") {
+        issues.append(createIssueBanner("warning", "Partial results", `${errors.length} channel error${errors.length === 1 ? "" : "s"} occurred. Results from the remaining channel are still shown below.`));
+      }
+      for (const error of errors) {
+        const channel = CHANNEL_ORDER.includes(error.channel) ? channelLabel(error.channel) : "Channel";
+        const code = typeof error.code === "string" ? ` (${error.code})` : "";
+        const retry = error.retryable ? " Retry may succeed." : "";
+        issues.append(createIssueBanner("error", `${channel} failed${code}`, `${String(error.message || "Unexpected provider error.")}${retry}`));
+      }
+      for (const warning of warnings) {
+        const channel = CHANNEL_ORDER.includes(warning.channel) ? `${channelLabel(warning.channel)} · ` : "";
+        issues.append(createIssueBanner("warning", `${channel}Warning`, String(warning.message || "Provider warning.")));
+      }
+      if (isError && errors.length === 0 && results.length === 0) {
+        issues.append(createIssueBanner("error", "Search failed", "The MCP server marked this search as an error without returning channel details."));
+      }
+      if (issues.childElementCount > 0) dom.resultsArea.append(issues);
+
+      if (results.length === 0) {
+        const wrapper = createElement("div", "empty-state");
+        const inner = createElement("div", "empty-state-inner");
+        const radar = createElement("div", "radar");
+        radar.setAttribute("aria-hidden", "true");
+        radar.append(createElement("span", "radar-center", "∅"));
+        inner.append(
+          radar,
+          createElement("h3", "", tone === "error" ? "No usable results" : "No results matched this query"),
+          createElement("p", "", tone === "error"
+            ? "Review the channel errors above, verify authentication, and try again."
+            : "Try broader wording, remove date or domain filters, or switch to the deep strategy.")
+        );
+        wrapper.append(inner);
+        dom.resultsArea.append(wrapper);
+        return;
+      }
+
+      const list = createElement("div", "result-list");
+      results.forEach((result, index) => list.append(createResultCard(result, index)));
+      dom.resultsArea.append(list);
+    }
+
+    function renderSearchToolError(message, query) {
+      state.lastResponse = null;
+      dom.resultsMeta.hidden = true;
+      dom.resultsArea.setAttribute("aria-busy", "false");
+      setResultsState("Error", "error");
+      clearNode(dom.resultsArea);
+      const wrapper = createElement("div", "error-state");
+      const inner = createElement("div", "error-state-inner");
+      const radar = createElement("div", "radar");
+      radar.setAttribute("aria-hidden", "true");
+      radar.append(createElement("span", "radar-center", "!"));
+      inner.append(
+        radar,
+        createElement("h3", "", "Search could not be completed"),
+        createElement("p", "", query ? "The query is preserved in the form so you can retry without losing your settings." : "Check the MCP host connection and try again."),
+        createElement("p", "error-message", String(message || "Unknown error"))
+      );
+      wrapper.append(inner);
+      dom.resultsArea.append(wrapper);
+    }
+
+    function stableConfigSignature(config) {
+      return JSON.stringify({
+        query: config.query,
+        channels: config.channels,
+        channel_mode: config.channel_mode,
+        strategy: config.strategy,
+        max_results: config.max_results,
+        include_domains: config.include_domains,
+        exclude_domains: config.exclude_domains,
+        published_after: config.published_after,
+        published_before: config.published_before,
+        objective: config.objective
+      });
+    }
+
+    function recordHistory(config) {
+      const signature = stableConfigSignature(config);
+      const previous = state.history.find((entry) => entry.signature === signature);
+      if (previous) state.history = state.history.filter((entry) => entry !== previous);
+      const entry = {
+        signature,
+        config: JSON.parse(JSON.stringify(config)),
+        timestamp: Date.now(),
+        resultCount: null
+      };
+      state.history.unshift(entry);
+      state.history = state.history.slice(0, MAX_HISTORY);
+      renderHistory();
+      return entry;
+    }
+
+    function renderHistory() {
+      clearNode(dom.historyList);
+      dom.historyCount.textContent = `${state.history.length} / ${MAX_HISTORY}`;
+      dom.clearHistory.disabled = state.history.length === 0;
+
+      if (state.history.length === 0) {
+        const empty = createElement("div", "history-empty");
+        empty.append(
+          createElement("strong", "", "No searches this session"),
+          document.createTextNode("Completed queries can be restored or rerun here. Nothing is persisted.")
+        );
+        dom.historyList.append(empty);
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      for (const entry of state.history) {
+        const item = createElement("article", "history-item");
+        const top = createElement("div", "history-item-top");
+        const query = createElement("p", "history-query", entry.config.query);
+        query.title = entry.config.query;
+        top.append(query, createElement("span", "history-time", formatShortTime(entry.timestamp)));
+
+        const channelNames = entry.config.channels.map((id) => channelLabel(id)).join(" + ");
+        const countText = Number.isFinite(entry.resultCount) ? ` · ${entry.resultCount} results` : "";
+        const meta = createElement("div", "history-meta", `${channelNames} · ${entry.config.strategy} · ${entry.config.channel_mode}${countText}`);
+
+        const actions = createElement("div", "history-actions");
+        const restore = createElement("button", "history-action", "Restore");
+        restore.type = "button";
+        restore.addEventListener("click", () => {
+          applyConfigToForm(entry.config);
+          showToast("Search settings restored.");
+        });
+        const rerun = createElement("button", "history-rerun", "Run again");
+        rerun.type = "button";
+        rerun.addEventListener("click", () => {
+          applyConfigToForm(entry.config);
+          void executeSearch();
+        });
+        actions.append(restore, rerun);
+        item.append(top, meta, actions);
+        fragment.append(item);
+      }
+      dom.historyList.append(fragment);
+    }
+
+    function extractStructuredContent(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      let current = raw;
+      for (let depth = 0; depth < 5; depth += 1) {
+        if (current.structuredContent && typeof current.structuredContent === "object") return current.structuredContent;
+        if (current.result && typeof current.result === "object") {
+          current = current.result;
+          continue;
+        }
+        if (current.toolResult && typeof current.toolResult === "object") {
+          current = current.toolResult;
+          continue;
+        }
+        if (current.output && typeof current.output === "object") {
+          current = current.output;
+          continue;
+        }
+        break;
+      }
+      if (current && typeof current === "object" && Array.isArray(current.results)) return current;
+      if (current && typeof current === "object" && Array.isArray(current.channels)) return current;
+      if (current && typeof current === "object" && Array.isArray(current.content)) {
+        for (const item of current.content) {
+          if (!item || item.type !== "text" || typeof item.text !== "string") continue;
+          const trimmed = item.text.trim();
+          if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) continue;
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (parsed && typeof parsed === "object") return parsed;
+          } catch {
+            return null;
+          }
+        }
+      }
+      return null;
+    }
+
+    function extractIsError(raw) {
+      if (!raw || typeof raw !== "object") return false;
+      if (raw.isError === true) return true;
+      if (raw.result && typeof raw.result === "object" && raw.result.isError === true) return true;
+      if (raw.toolResult && typeof raw.toolResult === "object" && raw.toolResult.isError === true) return true;
+      return false;
+    }
+
+    function toolResultText(raw) {
+      if (!raw || typeof raw !== "object") return "";
+      const content = Array.isArray(raw.content) ? raw.content : Array.isArray(raw.result?.content) ? raw.result.content : [];
+      return content.filter((item) => item && item.type === "text" && typeof item.text === "string").map((item) => item.text.trim()).filter(Boolean).join("\n");
+    }
+
+    function toolErrorMessage(raw) {
+      return toolResultText(raw) || "The MCP tool returned an error without additional details.";
+    }
+
+    function isConsolePayload(data) {
+      return Boolean(data && typeof data === "object" && data.defaults && Array.isArray(data.channels));
+    }
+
+    function isListPayload(data) {
+      return Boolean(data && typeof data === "object" && Array.isArray(data.channels) && (Array.isArray(data.default_channels) || data.strategies));
+    }
+
+    function isSearchPayload(data) {
+      return Boolean(data && typeof data === "object" && Array.isArray(data.results) && (Array.isArray(data.errors) || Array.isArray(data.warnings) || typeof data.elapsed_ms === "number"));
+    }
+
+    function handleToolResultNotification(params) {
+      const structured = extractStructuredContent(params);
+      if (!structured) return;
+      if (isConsolePayload(structured)) {
+        hydrateConsoleData(structured);
+        return;
+      }
+      if (isSearchPayload(structured)) {
+        if (state.searchLoading) setSearchLoading(false);
+        renderSearchResponse(structured, { isError: extractIsError(params) });
+        return;
+      }
+      if (isListPayload(structured)) mergeCatalog(structured, { applyDefaults: !state.formInteracted });
+    }
+
+    async function callTool(name, args, timeoutMs) {
+      return bridge.request("tools/call", { name, arguments: args || {} }, timeoutMs || 60000);
+    }
+
+    async function executeSearch() {
+      if (state.searchLoading) return;
+      if (state.connection !== "connected") {
+        showToast("Open this console from Codex to run a live search.", "error");
+        return;
+      }
+
+      const config = readFormConfig();
+      const validation = validateConfig(config);
+      if (validation) {
+        dom.formValidation.textContent = validation;
+        if (!config.channels.length) {
+          if (dom.channelExa) dom.channelExa.focus();
+        } else {
+          dom.query.focus();
+        }
+        return;
+      }
+
+      clearValidation();
+      setSearchLoading(true);
+      renderLoadingResults(config);
+      const historyEntry = recordHistory(config);
+
+      try {
+        const result = await callTool("search_web", buildToolInput(config), 90000);
+        const structured = extractStructuredContent(result);
+        const failed = extractIsError(result);
+
+        if (structured && isSearchPayload(structured)) {
+          renderSearchResponse(structured, { isError: failed });
+          const resultCount = Array.isArray(structured.results) ? structured.results.length : 0;
+          historyEntry.resultCount = resultCount;
+          renderHistory();
+          if (failed && resultCount > 0) showToast("Search returned partial or failed channel results.", "error");
+          else if (failed) showToast("Search completed with channel errors. See the results panel.", "error");
+        } else if (failed) {
+          renderSearchToolError(toolErrorMessage(result), config.query);
+          showToast("Search failed. See the error details below.", "error");
+        } else {
+          throw new Error("The search tool returned no structured content.");
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        renderSearchToolError(message, config.query);
+        showToast("Search failed. See the error details below.", "error");
+      } finally {
+        setSearchLoading(false);
+        dom.resultsArea.setAttribute("aria-busy", "false");
+      }
+    }
+
+    async function refreshChannels(options) {
+      const settings = options || {};
+      if (state.refreshLoading) return;
+      if (state.connection !== "connected") {
+        if (!settings.silent) showToast("Reconnect to Codex before refreshing channel status.", "error");
+        return;
+      }
+
+      state.refreshLoading = true;
+      updateRefreshState();
+      try {
+        const result = await callTool("list_search_channels", {}, 25000);
+        const structured = extractStructuredContent(result);
+        if (extractIsError(result)) throw new Error(toolErrorMessage(result));
+        if (!structured) throw new Error("list_search_channels returned no structured content.");
+        if (isConsolePayload(structured)) hydrateConsoleData(structured);
+        else if (isListPayload(structured)) mergeCatalog(structured, { applyDefaults: !state.formInteracted });
+        else throw new Error("list_search_channels returned an unexpected response shape.");
+        state.generatedAt = new Date().toISOString();
+        renderSnapshotTime();
+        if (!settings.silent) showToast("Channel status refreshed.");
+      } catch (error) {
+        if (!settings.silent) showToast(error instanceof Error ? error.message : "Could not refresh channel status.", "error");
+      } finally {
+        state.refreshLoading = false;
+        updateRefreshState();
+      }
+    }
+
+    async function initializeApp() {
+      renderSnapshotTime();
+      if (!bridge.hostAvailable) {
+        setConnection("preview", "Preview");
+        renderSnapshotTime();
+        return;
+      }
+
+      setConnection("connecting", "Connecting");
+      try {
+        const result = await bridge.initialize();
+        state.initialized = true;
+        setConnection("connected", "Connected");
+        if (result && typeof result === "object") applyHostContext(result.hostContext || result.host_context || result.context || result);
+        window.setTimeout(() => {
+          if (!state.catalogLoaded && state.connection === "connected") void refreshChannels({ silent: true });
+        }, 450);
+      } catch (error) {
+        setConnection("offline", "No host");
+        renderSnapshotTime();
+        showToast(error instanceof Error ? error.message : "MCP Apps initialization failed.", "error");
+      }
+    }
+
+    dom.form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void executeSearch();
+    });
+
+    dom.form.addEventListener("input", (event) => {
+      state.formInteracted = true;
+      clearValidation();
+      updateCharacterCounts();
+      updateFilterCount();
+      if (event.target === dom.query) updateSearchButton();
+    });
+
+    dom.form.addEventListener("change", () => {
+      state.formInteracted = true;
+      clearValidation();
+      updateModeNote();
+      updateStrategyNote();
+      updateFilterCount();
+      updateSearchButton();
+    });
+
+    dom.maxResults.addEventListener("input", () => {
+      dom.maxResultsOutput.textContent = dom.maxResults.value;
+    });
+
+    dom.refreshButton.addEventListener("click", () => { void refreshChannels(); });
+
+    dom.clearHistory.addEventListener("click", () => {
+      state.history = [];
+      renderHistory();
+      showToast("Session history cleared.");
+    });
+
+    bridge.setHandlers({
+      onToolResult: handleToolResultNotification,
+      onHostContext: applyHostContext
+    });
+
+    setVersion(VISUAL_VERSION);
+    renderChannels();
+    renderGuidance();
+    renderHistory();
+    updateCharacterCounts();
+    updateFilterCount();
+    applyFormDefaults();
+    updateRefreshState();
+    renderInitialResults();
+    setConnection(bridge.hostAvailable ? "connecting" : "preview", bridge.hostAvailable ? "Connecting" : "Preview");
+    void initializeApp();
+  </script>
+</body>
+</html>

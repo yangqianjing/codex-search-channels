@@ -9,6 +9,7 @@ const required = [
   ".mcp.json",
   ".codex-plugin/plugin.json",
   "dist/server.mjs",
+  "ui/search-console.html",
   "skills/search-router/SKILL.md",
   "README.md",
   "LICENSE",
@@ -82,6 +83,33 @@ if (!entry || entry.source?.source !== "local" || entry.source?.path !== "./plug
 
 const dist = await readFile(join(pluginRoot, "dist/server.mjs"), "utf8");
 if (!dist.startsWith("#!/usr/bin/env node")) throw new Error("Bundled server has no shebang.");
+
+if (!dist.includes("open_search_console") || !dist.includes("text/html;profile=mcp-app")) {
+  throw new Error("Bundled server does not expose the Search Console MCP App.");
+}
+
+const sourceConsoleHtml = await readFile(join(root, "ui", "search-console.html"), "utf8");
+if (!sourceConsoleHtml.includes(`const VISUAL_VERSION = "${version}";`)) {
+  throw new Error("Search Console visual version does not match package.json.");
+}
+const consoleHtml = await readFile(join(pluginRoot, "ui/search-console.html"), "utf8");
+for (const requiredSnippet of [
+  "ui/initialize",
+  "ui/notifications/tool-result",
+  "tools/call",
+  "search_web",
+  "list_search_channels",
+]) {
+  if (!consoleHtml.includes(requiredSnippet)) {
+    throw new Error(`Search Console HTML is missing required bridge snippet: ${requiredSnippet}`);
+  }
+}
+if (consoleHtml !== sourceConsoleHtml) {
+  throw new Error("Packaged Search Console HTML is stale; run npm run build.");
+}
+if (/<script[^>]+src=/i.test(consoleHtml)) {
+  throw new Error("Search Console HTML must not load external scripts.");
+}
 
 const versionSource = await readFile(join(root, "src", "version.ts"), "utf8");
 if (!versionSource.includes(`PLUGIN_VERSION = "${version}"`)) {

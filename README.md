@@ -41,7 +41,7 @@ codex plugin add search-channels@search-channels
 For reproducible installs, pin a release tag:
 
 ```powershell
-codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.2.0
+codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.3.0
 codex plugin add search-channels@search-channels
 ```
 
@@ -163,7 +163,7 @@ codex plugin marketplace upgrade search-channels
 codex plugin add search-channels@search-channels
 ```
 
-Restart Codex after the version changes. Tags such as `v0.2.0` also produce a
+Restart Codex after the version changes. Tags such as `v0.3.0` also produce a
 downloadable release ZIP and SHA-256 checksum through GitHub Actions.
 
 ## Architecture
@@ -171,8 +171,10 @@ downloadable release ZIP and SHA-256 checksum through GitHub Actions.
 - **Plugin** packages the installable artifact and presentation metadata.
 - **MCP server** performs deterministic channel routing, HTTP requests,
   normalization, deduplication, and error reporting.
-- **Skill** defines when to search, how to choose a method, and how to aggregate
-  and cite the evidence.
+- **MCP App console** provides the interactive channel dashboard, search form,
+  result viewer, and session-only history.
+- **Skill** defines when to search or open the console, how to choose a method,
+  and how to aggregate and cite the evidence.
 - **Global guidance** makes the plugin the preferred search entry point across
   Codex sessions.
 
@@ -184,12 +186,16 @@ downloadable release ZIP and SHA-256 checksum through GitHub Actions.
 ├── src/
 ├── tests/
 ├── scripts/
+├── ui/
+│   ├── search-console.html
+│   └── console-harness.html
 └── plugins/search-channels/
     ├── plugin.json
     ├── mcp.json
     ├── .mcp.json
     ├── .codex-plugin/plugin.json
     ├── dist/server.mjs
+    ├── ui/search-console.html
     └── skills/search-router/SKILL.md
 ```
 
@@ -199,6 +205,13 @@ downloadable release ZIP and SHA-256 checksum through GitHub Actions.
 npm ci
 npm run check
 npm run smoke:mcp -- "OpenAI Codex plugin marketplace"
+```
+
+Preview the MCP App outside Codex:
+
+```powershell
+npm run preview:console
+# Open http://127.0.0.1:4173/harness for the mock MCP Apps host
 ```
 
 Direct CLI search:
@@ -217,11 +230,11 @@ Release steps are documented in [docs/PUBLISHING.md](docs/PUBLISHING.md). In
 short:
 
 ```powershell
-npm run bump-version -- 0.2.1
+npm run bump-version -- 0.3.1
 npm run check
 git add .
-git commit -m "release v0.2.1"
-git tag v0.2.1
+git commit -m "release v0.3.1"
+git tag v0.3.1
 git push origin main --tags
 ```
 

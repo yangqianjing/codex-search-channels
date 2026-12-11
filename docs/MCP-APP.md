@@ -70,3 +70,11 @@ For the bundled MCP server, also run:
 ```powershell
 npm run smoke:mcp -- "Codex plugin marketplace"
 ```
+
+## Local UI preview
+
+```powershell
+npm run preview:console
+```
+
+Open `http://127.0.0.1:4173/harness` for a mock MCP Apps host that exercises initialization, channel refresh, a mocked search, and result rendering. Open `http://127.0.0.1:4173/` for the no-host layout preview.

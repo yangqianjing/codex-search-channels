@@ -7256,6 +7256,7 @@ var require_dist = __commonJS({
 });
 
 // src/index.ts
+import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 // node_modules/zod/v3/helpers/util.js
@@ -36667,9 +36668,6 @@ var DEFAULT_CHANNEL_MODE = "strict";
 var DEFAULT_MAX_RESULTS = 8;
 var MAX_RESULTS = 20;
 
-// src/version.ts
-var PLUGIN_VERSION = "0.2.0";
-
 // src/errors.ts
 var ProviderError = class extends Error {
   code;
@@ -36859,6 +36857,9 @@ async function requestJson(request) {
     }
   }
 }
+
+// src/version.ts
+var PLUGIN_VERSION = "0.3.0";
 
 // src/providers/exa.ts
 var EXA_SEARCH_URL = "https://api.exa.ai/search";
@@ -37355,6 +37356,36 @@ async function searchAcrossChannels(rawInput, providers = createSearchProviders(
   };
 }
 
+// src/console.ts
+var SEARCH_CONSOLE_URI = "ui://search-channels/console-v1.html";
+var SEARCH_CONSOLE_MIME_TYPE = "text/html;profile=mcp-app";
+var STRATEGY_DESCRIPTIONS = {
+  fast: "Latency-sensitive lookup, such as current facts or quick documentation checks.",
+  balanced: "Default quality/latency tradeoff for normal web search.",
+  deep: "Broader or more expensive research. Native depth varies by provider."
+};
+var SEARCH_GUIDANCE = [
+  "Exa requires EXA_API_KEY. Keenable works without a key through its shared public endpoint.",
+  "An explicit user channel choice must be passed to search_web with channel_mode=strict.",
+  "Use channel_mode=preferred only when the user permits another channel as a fallback.",
+  "API keys must be configured in the environment before Codex starts and must never be pasted into chat."
+];
+function createConsoleState(providers = createSearchProviders()) {
+  return {
+    version: PLUGIN_VERSION,
+    generated_at: (/* @__PURE__ */ new Date()).toISOString(),
+    defaults: {
+      channels: [...DEFAULT_CHANNELS],
+      channel_mode: DEFAULT_CHANNEL_MODE,
+      strategy: DEFAULT_STRATEGY,
+      max_results: DEFAULT_MAX_RESULTS
+    },
+    channels: providers.map((provider) => provider.status()),
+    strategies: { ...STRATEGY_DESCRIPTIONS },
+    guidance: [...SEARCH_GUIDANCE]
+  };
+}
+
 // src/schemas.ts
 var channel = external_exports.enum(CHANNEL_IDS);
 var strategy = external_exports.enum(SEARCH_STRATEGIES);
@@ -37445,11 +37476,47 @@ var listChannelsOutputShape = {
   }),
   guidance: external_exports.array(external_exports.string())
 };
+var consoleOutputShape = {
+  version: external_exports.string(),
+  generated_at: external_exports.string(),
+  defaults: external_exports.object({
+    channels: external_exports.array(channel),
+    channel_mode: external_exports.enum(CHANNEL_MODES),
+    strategy,
+    max_results: external_exports.number()
+  }),
+  channels: external_exports.array(channelStatusSchema),
+  strategies: external_exports.object({
+    fast: external_exports.string(),
+    balanced: external_exports.string(),
+    deep: external_exports.string()
+  }),
+  guidance: external_exports.array(external_exports.string())
+};
 
 // src/index.ts
 var SERVER_NAME = "search-channels";
+var CONSOLE_HTML_URL = new URL("../ui/search-console.html", import.meta.url);
+var CONSOLE_RESOURCE_META = {
+  "openai/widgetDescription": "Search Channels management console for provider status, search controls, result inspection, and recent session history.",
+  "openai/widgetPrefersBorder": true,
+  "openai/widgetCSP": {
+    connect_domains: [],
+    resource_domains: [],
+    frame_domains: []
+  },
+  ui: {
+    prefersBorder: true,
+    csp: {
+      connectDomains: [],
+      resourceDomains: [],
+      frameDomains: []
+    }
+  }
+};
 var INSTRUCTIONS = [
   "Use search_web for current web information or when the user names Exa or Keenable.",
+  "Use open_search_console when the user asks to open, manage, inspect, or view the Search Channels dashboard or console.",
   "When the user specifies channels, pass those exact channel ids and channel_mode=strict.",
   "Use channel_mode=preferred only when the user explicitly allows fallback.",
   "Call list_search_channels when you need to check which providers are configured.",
@@ -37487,10 +37554,67 @@ function formatSearchText(response) {
   }
   return lines.join("\n").trim();
 }
+async function readConsoleHtml() {
+  return readFile(CONSOLE_HTML_URL, "utf8");
+}
 function createSearchServer() {
   const server = new McpServer(
     { name: SERVER_NAME, version: PLUGIN_VERSION },
     { instructions: INSTRUCTIONS }
+  );
+  server.registerResource(
+    "search-console",
+    SEARCH_CONSOLE_URI,
+    {
+      title: "Search Channels Console",
+      description: "Interactive management console for Search Channels provider status, search controls, results, and session history.",
+      mimeType: SEARCH_CONSOLE_MIME_TYPE,
+      _meta: CONSOLE_RESOURCE_META
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: SEARCH_CONSOLE_MIME_TYPE,
+          text: await readConsoleHtml(),
+          _meta: CONSOLE_RESOURCE_META
+        }
+      ]
+    })
+  );
+  server.registerTool(
+    "open_search_console",
+    {
+      title: "Open Search Channels Console",
+      description: "Open the interactive Search Channels management console. Use when the user asks to open, view, inspect, or manage the search dashboard, provider status, search settings, or recent results.",
+      inputSchema: {},
+      outputSchema: consoleOutputShape,
+      annotations: {
+        readOnlyHint: true,
+        openWorldHint: false,
+        destructiveHint: false
+      },
+      _meta: {
+        ui: { resourceUri: SEARCH_CONSOLE_URI },
+        "ui/resourceUri": SEARCH_CONSOLE_URI,
+        "openai/outputTemplate": SEARCH_CONSOLE_URI,
+        "openai/widgetAccessible": true,
+        "openai/toolInvocation/invoking": "Opening Search Channels Console",
+        "openai/toolInvocation/invoked": "Search Channels Console ready"
+      }
+    },
+    async () => {
+      const payload = createConsoleState();
+      return {
+        structuredContent: payload,
+        content: [
+          {
+            type: "text",
+            text: `Opened Search Channels Console ${PLUGIN_VERSION}. Use the UI to inspect channels, run searches, and view results.`
+          }
+        ]
+      };
+    }
   );
   server.registerTool(
     "list_search_channels",
@@ -37503,6 +37627,9 @@ function createSearchServer() {
         readOnlyHint: true,
         openWorldHint: false,
         destructiveHint: false
+      },
+      _meta: {
+        "openai/widgetAccessible": true
       }
     },
     async () => {
@@ -37510,17 +37637,8 @@ function createSearchServer() {
       const payload = {
         default_channels: [...DEFAULT_CHANNELS],
         channels,
-        strategies: {
-          fast: "Latency-sensitive lookup, such as current facts or quick documentation checks.",
-          balanced: "Default quality/latency tradeoff for normal web search.",
-          deep: "Broader or more expensive research. Native depth varies by provider."
-        },
-        guidance: [
-          "Exa requires EXA_API_KEY. Keenable works without a key through its shared public endpoint.",
-          "An explicit user channel choice must be passed to search_web with channel_mode=strict.",
-          "Use channel_mode=preferred only when the user permits another channel as a fallback.",
-          "API keys must be configured in the environment before Codex starts and must never be pasted into chat."
-        ]
+        strategies: { ...STRATEGY_DESCRIPTIONS },
+        guidance: [...SEARCH_GUIDANCE]
       };
       return {
         structuredContent: payload,
@@ -37547,6 +37665,9 @@ function createSearchServer() {
         readOnlyHint: true,
         openWorldHint: true,
         destructiveHint: false
+      },
+      _meta: {
+        "openai/widgetAccessible": true
       }
     },
     async (input2) => {

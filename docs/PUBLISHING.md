@@ -25,7 +25,7 @@ git status
 2. Bump all package and plugin versions with one command:
 
    ```powershell
-   npm run bump-version -- 0.2.1
+   npm run bump-version -- 0.3.1
    ```
 
 3. Run the full validation suite:
@@ -39,10 +39,10 @@ git status
 
    ```powershell
    git add .
-   git commit -m "release v0.2.1"
-   git tag v0.2.1
+   git commit -m "release v0.3.1"
+   git tag v0.3.1
    git push origin main
-   git push origin v0.2.1
+   git push origin v0.3.1
    ```
 
 The `Release` GitHub Actions workflow verifies that the tag matches the package

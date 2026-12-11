@@ -148,3 +148,21 @@ export const listChannelsOutputShape = {
   }),
   guidance: z.array(z.string()),
 } as const;
+
+export const consoleOutputShape = {
+  version: z.string(),
+  generated_at: z.string(),
+  defaults: z.object({
+    channels: z.array(channel),
+    channel_mode: z.enum(CHANNEL_MODES),
+    strategy,
+    max_results: z.number(),
+  }),
+  channels: z.array(channelStatusSchema),
+  strategies: z.object({
+    fast: z.string(),
+    balanced: z.string(),
+    deep: z.string(),
+  }),
+  guidance: z.array(z.string()),
+} as const;

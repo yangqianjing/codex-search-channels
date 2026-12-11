@@ -39,6 +39,18 @@ await writeFile(
 );
 updates.push("src/version.ts");
 
+for (const relativePath of ["ui/search-console.html", "ui/console-harness.html"]) {
+  const path = join(root, relativePath);
+  const source = await readFile(path, "utf8").catch(() => undefined);
+  if (source === undefined) continue;
+  const next = source
+    .replace(/const VISUAL_VERSION = "[^"]+";/, `const VISUAL_VERSION = "${requested}";`)
+    .replace(/version: "\d+\.\d+\.\d+(?:-[^"]+)?",(?=\r?\n\s+generated_at:)/, `version: "${requested}",`);
+  if (next === source) continue;
+  await writeFile(path, next, "utf8");
+  updates.push(relativePath);
+}
+
 console.log(`Updated version to ${requested} in:`);
 for (const file of updates) console.log(`- ${file}`);
 console.log("Add a CHANGELOG.md entry, then run npm run check.");

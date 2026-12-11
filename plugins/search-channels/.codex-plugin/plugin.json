@@ -1,7 +1,7 @@
 {
   "name": "search-channels",
-  "version": "0.2.0",
-  "description": "Route web searches across Exa and Keenable, querying both by default, with explicit channel selection, search strategies, strict/preferred fallback, and normalized results.",
+  "version": "0.3.0",
+  "description": "Route web searches across Exa and Keenable with an interactive MCP App console, explicit channel selection, search strategies, strict/preferred fallback, and normalized results.",
   "license": "MIT",
   "keywords": [
     "web-search",
@@ -10,14 +10,16 @@
     "keenable",
     "research",
     "citations",
-    "mcp"
+    "mcp",
+    "dashboard",
+    "mcp-app"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Search Channels",
     "shortDescription": "Route web searches across Exa and Keenable",
-    "longDescription": "Search with an explicitly requested provider and method, enforce strict channel selection, optionally fall back, and return deduplicated results with provider provenance.",
+    "longDescription": "Inspect provider status, choose channels and search methods, run searches, review deduplicated results with provenance, and keep a session-only search history in the Search Channels Console.",
     "developerName": "Search Channels contributors",
     "category": "Productivity",
     "capabilities": [
@@ -25,7 +27,8 @@
       "Read"
     ],
     "defaultPrompt": [
-      "Search the web using the channel and search strategy I specify"
+      "Search the web using the channel and search strategy I specify",
+      "Open the Search Channels console to manage channels and run a search"
     ],
     "screenshots": []
   }

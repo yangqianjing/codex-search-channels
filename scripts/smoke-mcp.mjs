@@ -4,6 +4,8 @@ import { dirname, join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
+const CONSOLE_URI = "ui://search-channels/console-v1.html";
+const CONSOLE_MIME_TYPE = "text/html;profile=mcp-app";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const serverPath = join(root, "plugins", "search-channels", "dist", "server.mjs");
@@ -25,7 +27,39 @@ await client.connect(transport);
 
 try {
   const tools = await client.listTools();
-  console.log(`Tools: ${tools.tools.map((tool) => tool.name).join(", ")}`);
+  const toolNames = tools.tools.map((tool) => tool.name);
+  console.log(`Tools: ${toolNames.join(", ")}`);
+  const consoleTool = tools.tools.find((tool) => tool.name === "open_search_console");
+  if (!consoleTool) {
+    throw new Error("open_search_console is not registered.");
+  }
+  if (consoleTool._meta?.ui?.resourceUri !== CONSOLE_URI) {
+    throw new Error("open_search_console is not linked to the Search Console resource.");
+  }
+
+  const resources = await client.listResources();
+  const consoleResource = resources.resources.find((resource) => resource.uri === CONSOLE_URI);
+  console.log(`\nConsole resource: ${consoleResource?.name ?? "missing"}`);
+  if (!consoleResource || consoleResource.mimeType !== CONSOLE_MIME_TYPE) {
+    throw new Error("Search Console MCP App resource is missing or has the wrong MIME type.");
+  }
+
+  const resource = await client.readResource({ uri: CONSOLE_URI });
+  const html = resource.contents[0]?.text;
+  if (typeof html !== "string" || !html.includes("ui/initialize") || !html.includes("tools/call")) {
+    throw new Error("Search Console HTML does not contain the expected MCP Apps bridge.");
+  }
+
+  const consoleResult = await client.callTool({
+    name: "open_search_console",
+    arguments: {},
+  });
+  console.log("\nConsole initial state:");
+  console.log(
+    consoleResult.content?.[0]?.text ??
+      JSON.stringify(consoleResult.structuredContent, null, 2)
+  );
+  if (consoleResult.isError) throw new Error("open_search_console returned an error.");
 
   const channels = await client.callTool({
     name: "list_search_channels",
