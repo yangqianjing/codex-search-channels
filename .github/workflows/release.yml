@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify release tag matches plugin version
+        run: npm run check:release -- "$GITHUB_REF_NAME"
+
+      - name: Validate project
+        run: npm run check
+
+      - name: Verify committed plugin bundle is current
+        run: git diff --exit-code -- plugins/search-channels/dist/server.mjs
+
+      - name: Package plugin
+        shell: bash
+        run: |
+          mkdir -p release
+          (
+            cd plugins
+            zip -r "../release/search-channels-${GITHUB_REF_NAME}.zip" search-channels
+          )
+          sha256sum "release/search-channels-${GITHUB_REF_NAME}.zip" \
+            > "release/search-channels-${GITHUB_REF_NAME}.zip.sha256"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "release/search-channels-${GITHUB_REF_NAME}.zip" \
+            "release/search-channels-${GITHUB_REF_NAME}.zip.sha256" \
+            --generate-notes \
+            --title "Search Channels ${GITHUB_REF_NAME}"

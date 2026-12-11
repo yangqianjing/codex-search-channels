@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "search-channels",
+  "version": "0.2.0",
+  "description": "Route web searches across Exa and Keenable, querying both by default, with explicit channel selection, search strategies, strict/preferred fallback, and normalized results.",
+  "license": "MIT",
+  "keywords": [
+    "web-search",
+    "search-router",
+    "exa",
+    "keenable",
+    "research",
+    "citations",
+    "mcp"
+  ]
+}

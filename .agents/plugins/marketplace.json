@@ -1,0 +1,23 @@
+{
+  "name": "search-channels",
+  "interface": {
+    "displayName": "Search Channels"
+  },
+  "plugins": [
+    {
+      "name": "search-channels",
+      "source": {
+        "source": "local",
+        "path": "./plugins/search-channels"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity",
+      "interface": {
+        "displayName": "Search Channels"
+      }
+    }
+  ]
+}

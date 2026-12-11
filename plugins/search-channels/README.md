@@ -1,0 +1,44 @@
+# Search Channels
+
+Route web searches across Exa and Keenable from Codex. The plugin queries both
+channels by default, honors explicit channel choices, keeps strict and preferred
+fallback semantics, and returns one deduplicated evidence set with provenance.
+
+## Install from the GitHub marketplace
+
+```powershell
+codex plugin marketplace add OWNER/REPO --ref main
+codex plugin add search-channels@search-channels
+```
+
+Restart Codex after installation.
+
+## Requirements
+
+- Node.js 20 or newer available on `PATH`.
+- `EXA_API_KEY` for Exa.
+- `KEENABLE_API_KEY` is recommended. Without it, Keenable uses its public
+  endpoint.
+
+Codex forwards `EXA_API_KEY` and `KEENABLE_API_KEY` to the bundled MCP process
+through `.mcp.json`. Never store keys in this directory.
+
+## Examples
+
+- `用 Exa 搜索 ...`
+- `只用 Keenable ...`
+- `两个渠道都搜 ...`
+- `优先 Keenable，不行再用 Exa ...`
+- `用两个渠道做深度研究，并汇总来源 ...`
+
+## Tools
+
+- `list_search_channels`: show availability, whether each key is configured,
+  provider-specific modes, and limitations.
+- `search_web`: search selected channels with `strict` or `preferred` behavior,
+  domain/date filters, URL deduplication, and provider provenance.
+
+## Privacy
+
+Search queries and filters are sent to the selected search providers. API keys
+are read from environment variables and are never exposed as tool output.

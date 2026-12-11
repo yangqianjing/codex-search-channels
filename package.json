@@ -1,0 +1,32 @@
+{
+  "name": "search-channels-plugin-workspace",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "GitHub-distributed Codex plugin that routes searches across Exa and Keenable.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:watch": "tsx --test --watch tests/*.test.ts",
+    "search": "tsx src/cli.ts",
+    "smoke:mcp": "node scripts/smoke-mcp.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:release": "node scripts/check-release.mjs",
+    "bump-version": "node scripts/bump-version.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run check:secrets && node scripts/check-plugin.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
