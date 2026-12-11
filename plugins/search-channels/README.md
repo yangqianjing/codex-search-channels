@@ -7,7 +7,7 @@ fallback semantics, and returns one deduplicated evidence set with provenance.
 ## Install from the GitHub marketplace
 
 ```powershell
-codex plugin marketplace add OWNER/REPO --ref main
+codex plugin marketplace add yangqianjing/codex-search-channels --ref main
 codex plugin add search-channels@search-channels
 ```
 

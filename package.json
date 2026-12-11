@@ -28,5 +28,9 @@
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yangqianjing/codex-search-channels.git"
   }
 }

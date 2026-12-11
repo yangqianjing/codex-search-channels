@@ -12,7 +12,7 @@
 Use the repository slug, not a raw `marketplace.json` URL:
 
 ```powershell
-codex plugin marketplace add OWNER/REPO --ref main
+codex plugin marketplace add yangqianjing/codex-search-channels --ref main
 codex plugin list --marketplace search-channels
 codex plugin add search-channels@search-channels
 ```
@@ -35,7 +35,7 @@ plugins/search-channels/
 ## Install a pinned release
 
 ```powershell
-codex plugin marketplace add OWNER/REPO --ref v0.2.0
+codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.2.0
 codex plugin add search-channels@search-channels
 ```
 
@@ -131,7 +131,7 @@ Check the slug and branch:
 
 ```powershell
 codex plugin marketplace list
-codex plugin marketplace add OWNER/REPO --ref main
+codex plugin marketplace add yangqianjing/codex-search-channels --ref main
 ```
 
 ### Node is not found

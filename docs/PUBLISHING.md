@@ -6,14 +6,13 @@ Create an empty GitHub repository first. Do not initialize it with a README,
 because this workspace already has one.
 
 ```powershell
-git remote add origin https://github.com/OWNER/REPO.git
+git remote add origin https://github.com/yangqianjing/codex-search-channels.git
 git push -u origin main
 ```
 
-After the first push, replace every `OWNER/REPO` placeholder in the documentation
-with the real repository slug.
+The repository slug used by the documentation, marketplace command, and package metadata is `yangqianjing/codex-search-channels`.
 
-Before pushing, confirm that only placeholders, never real keys, are present:
+Before pushing, confirm that no real API keys are present:
 
 ```powershell
 npm run check

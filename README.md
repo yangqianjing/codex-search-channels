@@ -27,10 +27,10 @@ Requirements:
 - Codex CLI or the Codex desktop app with plugin marketplace support.
 - Node.js 20 or newer available on `PATH`.
 
-Replace `OWNER/REPO` with this repository's GitHub slug:
+Install from this repository's GitHub slug:
 
 ```powershell
-codex plugin marketplace add OWNER/REPO --ref main
+codex plugin marketplace add yangqianjing/codex-search-channels --ref main
 codex plugin list --marketplace search-channels
 codex plugin add search-channels@search-channels
 ```
@@ -38,7 +38,7 @@ codex plugin add search-channels@search-channels
 For reproducible installs, pin a release tag:
 
 ```powershell
-codex plugin marketplace add OWNER/REPO --ref v0.2.0
+codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.2.0
 codex plugin add search-channels@search-channels
 ```
 
