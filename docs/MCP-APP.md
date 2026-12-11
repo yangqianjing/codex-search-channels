@@ -1,0 +1,72 @@
+# Search Channels Console MCP App
+
+The Search Channels Console is an interactive MCP App dashboard for checking
+channel availability, configuring search inputs, running searches, and
+inspecting the normalized evidence returned by the plugin.
+
+## Architecture
+
+- `open_search_console` is the render tool. Codex invokes it when the user asks to
+  open, view, or manage the dashboard.
+- The host renders the console's HTML resource in an MCP Apps iframe.
+- The UI uses the MCP Apps bridge to call the existing `list_search_channels` and
+  `search_web` tools. It does not use a separate HTTP API or provider-specific
+  client.
+- `list_search_channels` supplies availability, authentication mode, and
+  key-configured state. `search_web` performs all channel routing, deduplication,
+  provenance assignment, and error/warning reporting.
+- Search results, errors, warnings, and recent searches are displayed together
+  so users can inspect the same normalized payload that Codex receives.
+- Recent searches are held in memory for the current session only. The UI does
+  not persist queries in `localStorage` or another browser storage mechanism.
+
+## Security
+
+- API keys stay in the MCP process environment and are never sent to the UI.
+- The dashboard shows only whether a key is configured, plus the provider's
+  authentication mode. It must not render environment variable values.
+- The console does not provide a key editor. Users configure keys through the
+  Windows environment helper or user-level environment variables, then restart
+  Codex.
+- Search queries and filters are sent only to the channels selected for that
+  search. They are not written to repository files or persistent UI storage.
+- The UI must use the MCP Apps bridge for tool calls and must not introduce a
+  second provider transport with different credential handling.
+
+## Host compatibility and fallback
+
+Rendering the console requires an MCP Apps-capable Codex host. If the host cannot
+render MCP Apps, the dashboard cannot be displayed; use the normal
+`list_search_channels` and `search_web` tool calls from the conversation instead.
+The search tools remain independent of the UI, so channel routing and evidence
+aggregation do not depend on the console being open.
+
+## Testing
+
+Run repository validation before publishing:
+
+```powershell
+npm run check
+```
+
+Then verify the UI in an MCP Apps-capable Codex build:
+
+1. Ask `打开 Search Channels 控制台` and confirm Codex calls
+   `open_search_console`.
+2. Confirm Exa and Keenable availability is shown without any key value.
+3. Change channels, mode, and strategy; run a search and verify deduplicated
+   results, provider provenance, errors, warnings, and result links.
+4. Use refresh and confirm status and configuration data are reloaded.
+5. Run more than one search and confirm recent searches appear for the current
+   session.
+6. Close and reopen the app, then confirm previous queries do not persist.
+7. Test a missing Exa key: the UI should report the unavailable/unconfigured
+   state without exposing a secret or breaking Keenable.
+8. On a host without MCP Apps rendering, verify `list_search_channels` and
+   `search_web` still work through ordinary MCP tool calls.
+
+For the bundled MCP server, also run:
+
+```powershell
+npm run smoke:mcp -- "Codex plugin marketplace"
+```

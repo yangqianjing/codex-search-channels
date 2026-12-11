@@ -98,6 +98,28 @@ Expected behavior:
 - `channel_mode` is `strict`.
 - Results include both channel provenance and source URLs.
 
+### Verify the console
+
+In a new Codex conversation, ask:
+
+```text
+打开 Search Channels 控制台
+```
+
+Expected behavior:
+
+- Codex calls `open_search_console` instead of substituting `search_web`.
+- Codex renders the Search Channels Console through MCP Apps.
+- The dashboard shows Exa and Keenable availability, key-configured state,
+  search settings, results with provider provenance, and errors or warnings.
+- Recent searches are kept for the current session only.
+- Key values are never shown in the UI.
+
+The console is a status and search interface, not a key editor. API keys remain
+user-level environment variables and must be set before Codex starts. Codex
+passes them only to the MCP process; the dashboard receives configured/not
+configured status, never the secret value.
+
 CLI checks from the repository:
 
 ```powershell

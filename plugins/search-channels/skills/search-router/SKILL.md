@@ -1,6 +1,6 @@
 ---
 name: search-router
-description: Search the web through Exa and Keenable together by default, aggregate and extract their evidence, and honor explicit channel or search-method requests. Use when the user asks to search, look up current information, verify sources, research a topic, or specifies Exa, Keenable, fast/realtime search, or deep search.
+description: Search the web through Exa and Keenable together by default, aggregate and extract their evidence, honor explicit channel or search-method requests, and open the Search Channels Console when requested. Use when the user asks to search, look up current information, verify sources, research a topic, specifies Exa, Keenable, fast/realtime search, or deep search, or asks to open, view, or manage the Search Channels dashboard.
 ---
 
 # Search Router
@@ -8,6 +8,17 @@ description: Search the web through Exa and Keenable together by default, aggreg
 Use the plugin's `search_web` MCP tool whenever the task needs current web
 information. Use `list_search_channels` only when availability is uncertain or
 the user asks which search providers are configured.
+
+## Console routing
+
+1. When the user asks to open, show, view, or manage the Search Channels
+   dashboard or console, call `open_search_console`.
+2. Do not substitute `search_web` for a console request.
+3. Run `search_web` after opening the console only when the user separately asks
+   for a search in the conversation. The dashboard handles searches initiated
+   from its own controls.
+4. Use `list_search_channels` for a direct text-only status question when the
+   user has not asked to open the dashboard.
 
 ## Default dual-channel behavior
 

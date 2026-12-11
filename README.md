@@ -17,6 +17,9 @@ one cited evidence set.
   native modes.
 - **Normalized evidence:** results are URL-deduplicated and annotated with
   `channel` and `channels` provenance.
+- **Search Channels Console:** an interactive MCP App dashboard for channel
+  status, search settings, result provenance, errors, warnings, and session-only
+  recent searches.
 - **One-command install:** Codex can install directly from this repository's
   marketplace.
 
@@ -108,6 +111,27 @@ Examples:
 ```text
 用两个渠道做深度研究，提取事实并附上来源
 ```
+
+### Open the console
+
+The plugin includes an interactive Search Channels Console rendered by MCP Apps.
+Ask Codex:
+
+```text
+打开 Search Channels 控制台
+```
+
+```text
+查看 Search Channels 控制台里的渠道状态
+```
+
+Codex opens it with the `open_search_console` MCP tool. The dashboard shows
+whether Exa and Keenable are available and whether their environment-based keys
+are configured without exposing key values. You can choose channels, channel
+mode, and strategy; run searches; inspect deduplicated results and provider
+provenance; review errors and warnings; and view recent searches for the current
+session only. Maintainer details for the integration are in
+[docs/MCP-APP.md](docs/MCP-APP.md).
 
 Normal searches use:
 

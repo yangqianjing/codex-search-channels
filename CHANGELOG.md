@@ -5,6 +5,27 @@ versioning.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- Search Channels Console, an interactive MCP App dashboard for channel
+  availability, environment-based key status, search controls, deduplicated
+  results, provider provenance, errors, warnings, and session-only recent
+  searches.
+- The `open_search_console` MCP tool for opening the dashboard from Codex.
+- Console refresh and direct search actions, plus session-only recent-search
+  history that is cleared when the app session ends.
+- Maintainer architecture, security, and testing notes for the MCP App console.
+
+### Changed
+
+- The search-router skill now routes dashboard and console requests to
+  `open_search_console` without changing the existing dual-channel aggregation
+  rules.
+- Installation and plugin documentation now cover console verification,
+  environment-based key handling, and the UI privacy boundary.
+
 ## [0.2.0] - 2026-12-11
 
 ### Added

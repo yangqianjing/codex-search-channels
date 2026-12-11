@@ -3,6 +3,8 @@
 Route web searches across Exa and Keenable from Codex. The plugin queries both
 channels by default, honors explicit channel choices, keeps strict and preferred
 fallback semantics, and returns one deduplicated evidence set with provenance.
+It also includes the Search Channels Console, an interactive MCP App dashboard
+for status, search controls, result inspection, and session-only recent searches.
 
 ## Install from the GitHub marketplace
 
@@ -30,9 +32,11 @@ through `.mcp.json`. Never store keys in this directory.
 - `两个渠道都搜 ...`
 - `优先 Keenable，不行再用 Exa ...`
 - `用两个渠道做深度研究，并汇总来源 ...`
+- `打开 Search Channels 控制台`
 
 ## Tools
 
+- `open_search_console`: open the interactive Search Channels Console MCP App.
 - `list_search_channels`: show availability, whether each key is configured,
   provider-specific modes, and limitations.
 - `search_web`: search selected channels with `strict` or `preferred` behavior,
