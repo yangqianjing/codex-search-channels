@@ -47,6 +47,7 @@ Recommended hidden-input helper when the repository is cloned locally:
 
 ```powershell
 .\scripts\set-api-key.ps1 -Channel exa
+.\scripts\set-api-key.ps1 -Channel exa-service  # optional: Exa usage API
 .\scripts\set-api-key.ps1 -Channel keenable
 ```
 
@@ -54,13 +55,16 @@ Manual user-level environment variables:
 
 ```powershell
 [Environment]::SetEnvironmentVariable("EXA_API_KEY", "<your-exa-key>", "User")
+[Environment]::SetEnvironmentVariable("EXA_SERVICE_KEY", "<your-exa-service-key>", "User")  # optional
 [Environment]::SetEnvironmentVariable("KEENABLE_API_KEY", "<your-keenable-key>", "User")
 ```
 
 Close and reopen Codex completely after changing keys.
 
 Keenable can work without `KEENABLE_API_KEY` through its public endpoint, subject
-to shared rate limits. Exa requires `EXA_API_KEY`.
+to shared rate limits. Exa requires `EXA_API_KEY`. A normal Keenable key is
+enough for balance and usage. Exa team balance/usage requires the optional
+`EXA_SERVICE_KEY` from the Team Management service keys page.
 
 ## Make Search Channels the preferred global search
 

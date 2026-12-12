@@ -12,11 +12,13 @@ inspecting the normalized evidence returned by the plugin.
 - The tool and resource metadata request a fullscreen display mode. The same
   tool remains callable from a conversation.
 - The host renders the console's HTML resource in an MCP Apps iframe.
-- The UI uses the MCP Apps bridge to call the existing `list_search_channels` and
-  `search_web` tools. It does not use a separate HTTP API or provider-specific
-  client.
+- The UI uses the MCP Apps bridge to call the existing `list_search_channels`,
+  `get_channel_usage`, and `search_web` tools. It does not use a separate HTTP
+  API or provider-specific client.
 - `list_search_channels` supplies availability, authentication mode, and
-  key-configured state. `search_web` performs all channel routing, deduplication,
+  key-configured state. `get_channel_usage` reads Keenable balance and 30-day
+  organization usage, and explicitly reports when Exa team usage requires an
+  `EXA_SERVICE_KEY`. `search_web` performs all channel routing, deduplication,
   provenance assignment, and error/warning reporting.
 - Search results, errors, warnings, and recent searches are displayed together
   so users can inspect the same normalized payload that Codex receives.
@@ -70,14 +72,18 @@ Then verify the UI in an MCP Apps-capable Codex build:
 3. Confirm Exa and Keenable availability is shown without any key value.
 4. Change channels, mode, and strategy; run a search and verify deduplicated
    results, provider provenance, errors, warnings, and result links.
-5. Use refresh and confirm status and configuration data are reloaded.
-6. Run more than one search and confirm recent searches appear for the current
+5. Confirm Keenable balance and usage appear when `KEENABLE_API_KEY` is set,
+   and that a regular Exa search key is reported as lacking Team Management
+   permission rather than as a generic failure.
+6. Use refresh and confirm status, usage, and configuration data are reloaded.
+7. Run more than one search and confirm recent searches appear for the current
    session.
-7. Close and reopen the app, then confirm previous queries do not persist.
-8. Test a missing Exa key: the UI should report the unavailable/unconfigured
+8. Close and reopen the app, then confirm previous queries do not persist.
+9. Test a missing Exa key: the UI should report the unavailable/unconfigured
    state without exposing a secret or breaking Keenable.
-9. On a host without MCP Apps rendering, verify `list_search_channels` and
-   `search_web` still work through ordinary MCP tool calls.
+10. On a host without MCP Apps rendering, verify `list_search_channels`,
+    `get_channel_usage`, and `search_web` still work through ordinary MCP tool
+    calls.
 
 For the bundled MCP server, also run:
 

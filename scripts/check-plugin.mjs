@@ -76,7 +76,7 @@ const codexServer = codexMcp.mcpServers?.["search-channels"];
 if (!codexServer || codexServer.command !== "node") {
   throw new Error("The Codex compatibility MCP config is invalid.");
 }
-for (const envName of ["EXA_API_KEY", "KEENABLE_API_KEY"]) {
+for (const envName of ["EXA_API_KEY", "EXA_SERVICE_KEY", "KEENABLE_API_KEY"]) {
   if (!codexServer.env_vars?.includes(envName)) {
     throw new Error(`The Codex MCP config must forward ${envName}.`);
   }
@@ -126,6 +126,7 @@ for (const requiredSnippet of [
   "tools/call",
   "search_web",
   "list_search_channels",
+  "get_channel_usage",
   "language-en",
   "language-zh",
   "Search Channels 控制台",

@@ -745,7 +745,226 @@
         transition-duration: 0.01ms !important;
       }
     }
-  </style>
+    /* Crisp, high-contrast workspace theme. Keep text on opaque surfaces so
+       Windows WebView does not composite labels through blur filters. */
+    :root {
+      --font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-raised: #ffffff;
+      --surface-subtle: #edf1f5;
+      --surface-hover: #f4f7fa;
+      --text: #111827;
+      --muted: #5f6877;
+      --faint: #778191;
+      --border: rgba(17, 24, 39, 0.11);
+      --border-strong: rgba(17, 24, 39, 0.2);
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --accent-soft: #e8efff;
+      --accent-contrast: #ffffff;
+      --exa: #2563eb;
+      --exa-soft: #edf3ff;
+      --keenable: #c2410c;
+      --keenable-soft: #fff1e8;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 22px rgba(15, 23, 42, 0.045);
+      --shadow-lg: 0 16px 42px rgba(15, 23, 42, 0.1);
+      --radius-sm: 9px;
+      --radius-md: 13px;
+      --radius-lg: 17px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0d1117;
+        --surface: #151b23;
+        --surface-raised: #19212b;
+        --surface-subtle: #202a35;
+        --surface-hover: #1b242e;
+        --text: #eef4fb;
+        --muted: #b1bccb;
+        --faint: #8d9aab;
+        --border: rgba(226, 236, 247, 0.12);
+        --border-strong: rgba(226, 236, 247, 0.22);
+        --accent: #8bb1ff;
+        --accent-strong: #a9c5ff;
+        --accent-soft: rgba(83, 128, 255, 0.18);
+        --accent-contrast: #0c1734;
+        --exa: #9cb8ff;
+        --exa-soft: rgba(74, 116, 255, 0.16);
+        --keenable: #ffb07a;
+        --keenable-soft: rgba(213, 108, 37, 0.17);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.22), 0 10px 26px rgba(0, 0, 0, 0.16);
+        --shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #151b23;
+      --surface-raised: #19212b;
+      --surface-subtle: #202a35;
+      --surface-hover: #1b242e;
+      --text: #eef4fb;
+      --muted: #b1bccb;
+      --faint: #8d9aab;
+      --border: rgba(226, 236, 247, 0.12);
+      --border-strong: rgba(226, 236, 247, 0.22);
+      --accent: #8bb1ff;
+      --accent-strong: #a9c5ff;
+      --accent-soft: rgba(83, 128, 255, 0.18);
+      --accent-contrast: #0c1734;
+      --exa: #9cb8ff;
+      --exa-soft: rgba(74, 116, 255, 0.16);
+      --keenable: #ffb07a;
+      --keenable-soft: rgba(213, 108, 37, 0.17);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.22), 0 10px 26px rgba(0, 0, 0, 0.16);
+      --shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.3);
+    }
+
+    html { background: var(--bg); }
+    body {
+      background: var(--bg);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      font-synthesis: none;
+      -webkit-font-smoothing: subpixel-antialiased;
+      -moz-osx-font-smoothing: auto;
+      text-rendering: auto;
+    }
+
+    .app-frame { width: min(1260px, 100%); padding: 24px clamp(16px, 2.6vw, 32px) 34px; }
+    .app-header { align-items: center; margin-bottom: 22px; padding-bottom: 17px; border-bottom: 1px solid var(--border); }
+    .brand { gap: 12px; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 24%, transparent); }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .eyebrow { margin-bottom: 3px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+    h1 { font-size: clamp(19px, 2.4vw, 25px); font-weight: 700; letter-spacing: -0.025em; }
+    h1 span { font-weight: 400; }
+    .connection-chip, .icon-button { min-height: 40px; font-size: 12px; font-weight: 600; backdrop-filter: none; }
+    .version-label { font-size: 11px; }
+    .host-banner { padding: 14px 16px; border-radius: var(--radius-md); box-shadow: none; }
+    .host-banner strong, .host-banner p { font-size: 13px; }
+
+    .hero {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      margin-bottom: 22px;
+      padding: 22px 24px;
+      background: linear-gradient(105deg, color-mix(in srgb, var(--surface) 90%, var(--accent) 10%), var(--surface));
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .hero::after { display: none; }
+    .hero-kicker { margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+    .hero h2 { max-width: 640px; margin-bottom: 8px; font-size: clamp(22px, 3.2vw, 32px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.16; }
+    .hero p { max-width: 680px; font-size: 14px; line-height: 1.55; }
+    .hero-stats { align-self: center; min-width: 360px; gap: 1px; background: var(--border); border-radius: 12px; }
+    .hero-stat { padding: 12px 14px; background: var(--surface); }
+    .hero-stat-label { margin-bottom: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: none; }
+    .hero-stat strong { font-size: 13px; font-weight: 600; }
+
+    .content-section { margin-bottom: 22px; }
+    .section-heading { margin-bottom: 10px; }
+    .section-heading h2, .panel-title { font-size: 17px; font-weight: 650; letter-spacing: -0.015em; }
+    .section-heading p, .panel-subtitle { font-size: 12px; line-height: 1.45; }
+    .snapshot-time { font-size: 11px; }
+
+    .channel-grid { gap: 12px; }
+    .channel-card, .panel { background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+    .channel-card { padding: 17px; }
+    .channel-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-lg); }
+    .channel-name { font-size: 17px; font-weight: 650; letter-spacing: -0.015em; }
+    .channel-kind { font-size: 11px; letter-spacing: 0.04em; }
+    .channel-monogram { width: 32px; height: 32px; border-radius: 9px; font-size: 13px; font-weight: 700; }
+    .status-badge, .option-state { font-size: 11px; font-weight: 600; }
+    .channel-facts { gap: 8px; margin-bottom: 11px; }
+    .fact-box { padding: 10px 11px; background: var(--surface-hover); border-radius: 9px; }
+    .fact-label { margin-bottom: 3px; font-size: 11px; font-weight: 600; letter-spacing: 0.025em; text-transform: none; }
+    .fact-value { font-size: 12px; font-weight: 600; }
+    .strategy-block { margin-bottom: 12px; }
+    .block-label { margin-bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; }
+    .strategy-item { padding: 8px; border-radius: 8px; }
+    .strategy-item span { font-size: 11px; font-weight: 600; }
+    .strategy-item code { font-size: 11px; font-weight: 600; }
+    .limitations { min-height: 0; padding-top: 10px; }
+    .limitations li { font-size: 12px; line-height: 1.5; }
+    .channel-callout { font-size: 12px; line-height: 1.5; }
+
+    .usage-block { margin-bottom: 13px; padding: 12px; background: var(--surface-hover); border: 1px solid var(--border); border-radius: 10px; }
+    .usage-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .usage-title { color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: 0.03em; }
+    .usage-status { padding: 3px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .usage-status[data-state="available"] { color: var(--success); background: var(--success-soft); }
+    .usage-status[data-state="warning"] { color: var(--warning); background: var(--warning-soft); }
+    .usage-status[data-state="unavailable"] { color: var(--danger); background: var(--danger-soft); }
+    .usage-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .usage-metric { min-width: 0; padding: 8px 9px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+    .usage-metric-label { display: block; margin-bottom: 2px; color: var(--faint); font-size: 11px; }
+    .usage-value { display: block; overflow: hidden; color: var(--text); font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .usage-detail { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+    .usage-note { margin: 7px 0 0; color: var(--faint); font-size: 11px; line-height: 1.45; }
+
+    .guidance-panel { margin-top: 11px; padding: 12px 14px; background: var(--surface); box-shadow: none; backdrop-filter: none; }
+    .guidance-panel h3 { margin-bottom: 5px; font-size: 11px; font-weight: 650; letter-spacing: 0.03em; }
+    .guidance-list { gap: 5px 16px; }
+    .guidance-list li { font-size: 12px; line-height: 1.45; }
+
+    .workbench-grid { gap: 14px; margin-bottom: 14px; }
+    .search-panel { padding: 20px; }
+    .panel-index { margin-bottom: 5px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; }
+    .field-label, fieldset legend { font-size: 12px; font-weight: 600; }
+    .field-meta, .field-help { font-size: 11px; }
+    .textarea, .text-input, .date-input, .select-input { font-size: 14px; background: var(--surface); }
+    .textarea { min-height: 108px; padding: 13px 14px; }
+    .textarea.query-input { min-height: 116px; font-size: 15px; line-height: 1.55; }
+    .channel-check-inner, .max-results-control, .advanced-panel summary { min-height: 44px; }
+    .channel-check-inner { padding: 9px 10px; }
+    .channel-option-name { font-size: 13px; font-weight: 600; }
+    .channel-check small { font-size: 11px; }
+    .segmented span { min-height: 44px; font-size: 12px; font-weight: 600; }
+    .segmented small { font-size: 10px; }
+    .mode-note, .strategy-note { min-height: 0; font-size: 11px; line-height: 1.45; }
+    .advanced-panel summary { font-size: 12px; }
+    .primary-button { min-height: 44px; padding: 10px 16px; font-size: 12px; font-weight: 650; border-radius: 9px; }
+    .key-note { font-size: 11px; }
+    .history-panel { padding: 17px; }
+    .history-count { font-size: 11px; }
+    .text-button { font-size: 11px; }
+    .results-panel { padding: 20px; }
+    .results-header { margin-bottom: 14px; }
+    .result-state, .meta-chip { font-size: 11px; }
+    .result-title { font-size: 16px; line-height: 1.4; }
+    .result-snippet { font-size: 13px; line-height: 1.55; }
+    .result-url { font-size: 11px; }
+    .app-footer { font-size: 11px; }
+    .toast { font-size: 12px; }
+
+    @media (max-width: 940px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-stats { min-width: 0; max-width: 560px; }
+    }
+
+    @media (max-width: 700px) {
+      .app-frame { padding: 16px 12px 26px; }
+      .app-header { gap: 12px; }
+      .hero { padding: 18px; }
+      .hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .search-panel, .results-panel { padding: 16px; }
+      .usage-metrics { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .app-frame { padding: 12px 10px 22px; }
+      .header-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+      .connection-chip { order: 3; }
+      .hero { padding: 16px; border-radius: 13px; }
+      .hero-stats { grid-template-columns: 1fr; }
+      .channel-card { padding: 14px; }
+      .segmented span { min-height: 40px; }
+    }  </style>
 </head>
 <body>
   <div class="app-frame">
@@ -771,7 +990,7 @@
         <div class="connection-chip" id="connection-chip" data-state="connecting" role="status" aria-live="polite">
           <span class="connection-dot" aria-hidden="true"></span>
           <span id="connection-status">Connecting</span>
-          <span class="version-label" id="version-label">v0.4.0</span>
+          <span class="version-label" id="version-label">v0.4.1</span>
         </div>
         <button class="icon-button" id="refresh-button" type="button" disabled>
           <span class="refresh-spinner" id="refresh-spinner" hidden aria-hidden="true"></span>
@@ -795,7 +1014,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <div class="hero-kicker"><span class="hero-kicker-icon" aria-hidden="true"></span>Two channels. One evidence set.</div>
-        <h2 id="hero-title">Search wider.<br>Keep every source visible.</h2>
+        <h2 id="hero-title">Search across Exa and Keenable.</h2>
         <p>Query Exa and Keenable together, deduplicate overlapping URLs, and review one provenance-rich result set without leaving Codex.</p>
       </div>
       <div class="hero-stats" aria-label="Routing defaults">
@@ -1018,7 +1237,7 @@
     </section>
 
     <footer class="app-footer">
-      <span>Search Channels Console · <code id="footer-version">v0.4.0</code></span>
+      <span>Search Channels Console · <code id="footer-version">v0.4.1</code></span>
       <span>No keys are displayed or stored by this interface.</span>
     </footer>
   </div>
@@ -1028,11 +1247,30 @@
   <script>
     "use strict";
 
-    const VISUAL_VERSION = "0.4.0";
+    const VISUAL_VERSION = "0.4.1";
 
     const ZH_TEXT = Object.freeze({
       "Search Channels": "Search Channels",
       "Search Channels Console": "Search Channels 控制台",
+      "Balance & usage": "余额与用量",
+      "Loading": "加载中",
+      "Live": "实时",
+      "Partial": "部分可用",
+      "Needs service key": "需要服务密钥",
+      "Needs key": "需要密钥",
+      "Partial data": "部分数据",
+      "Usage loads with the next host refresh.": "下次刷新宿主状态时加载用量。",
+      "Connect to Codex to load provider balance.": "连接 Codex 后加载渠道余额。",
+      "Usage totals cover the whole Keenable organization, not only this key.": "用量统计覆盖整个 Keenable 组织，不仅限于当前密钥。",
+      "Keenable balance could not be loaded.": "无法加载 Keenable 余额。",
+      "Keenable usage history could not be loaded.": "无法加载 Keenable 用量历史。",
+      "Using EXA_API_KEY; Exa Team Management may require EXA_SERVICE_KEY.": "当前使用 EXA_API_KEY；Exa Team Management 可能需要 EXA_SERVICE_KEY。",
+      "Set EXA_API_KEY for search and EXA_SERVICE_KEY for Exa Team Management usage.": "请设置 EXA_API_KEY 用于搜索，设置 EXA_SERVICE_KEY 用于 Exa Team Management 用量。",
+      "Exa usage needs EXA_SERVICE_KEY; the search key is working but cannot read Team Management credits.": "Exa 用量需要 EXA_SERVICE_KEY；当前搜索密钥可用，但不能读取 Team Management 余额。",
+      "Balance and usage refreshed.": "余额与用量已刷新。",
+      "Could not refresh balance and usage.": "无法刷新余额与用量。",
+      "get_channel_usage returned no usage data.": "get_channel_usage 没有返回用量数据。",
+      "Search Channels 控制台 ·": "Search Channels 控制台 ·",
       "Search Channels Console ·": "Search Channels 控制台 ·",
       "Search infrastructure": "搜索基础设施",
       "Console": "控制台",
@@ -1048,6 +1286,7 @@
       "Preview mode": "预览模式",
       "MCP host unavailable": "MCP 宿主不可用",
       "Two channels. One evidence set.": "双渠道，一套证据。",
+      "Search across Exa and Keenable.": "在 Exa 与 Keenable 中搜索。",
       "Search wider.": "搜索更广。",
       "Keep every source visible.": "让每个来源清晰可见。",
       "Query Exa and Keenable together, deduplicate overlapping URLs, and review one provenance-rich result set without leaving Codex.": "同时查询 Exa 与 Keenable，自动去重重叠 URL，并在 Codex 内查看一套来源清晰的结果。",
@@ -1228,7 +1467,10 @@
       [/^(.+) · Warning$/, (_, channel) => `${channel} · 警告`],
       [/^([\d.]+) ms$/, (_, value) => `${value} 毫秒`],
       [/^([\d.]+) s$/, (_, value) => `${value} 秒`],
-      [/^The host did not respond to (.+) within (\d+) seconds\.$/, (_, method, seconds) => `MCP 宿主在 ${seconds} 秒内未响应 ${method}。`]
+      [/^The host did not respond to (.+) within (\d+) seconds\.$/, (_, method, seconds) => `MCP 宿主在 ${seconds} 秒内未响应 ${method}。`],
+      [/^(\d+)d spend$/, (_, days) => `${days} 天支出`],
+      [/^(\d+) requests · (\d+) credits in (\d+) days$/, (_, requests, credits, days) => `${days} 天内 ${requests} 次请求 · ${credits} credits`],
+      [/^(\d+) days?$/, (_, days) => `${days} 天`]
     ];
 
     function normalizeConsoleLanguage(value) {
@@ -1441,6 +1683,9 @@
       version: VISUAL_VERSION,
       generatedAt: null,
       channels: new Map(PREVIEW_CHANNELS.map((channel) => [channel.id, { ...channel }])),
+      usage: new Map(),
+      usageLoading: false,
+      usageGeneratedAt: null,
       defaults: { ...DEFAULT_CATALOG.defaults, channels: [...DEFAULT_CATALOG.defaults.channels] },
       strategies: { ...DEFAULT_CATALOG.strategies },
       guidance: [],
@@ -1812,6 +2057,110 @@
       };
     }
 
+    function normalizeUsage(raw) {
+      if (!raw || typeof raw !== "object" || !CHANNEL_ORDER.includes(raw.id)) return null;
+      const balance = raw.balance && typeof raw.balance === "object"
+        ? {
+            amount: Number(raw.balance.amount),
+            amount_text: typeof raw.balance.amount_text === "string" ? raw.balance.amount_text : String(raw.balance.amount ?? ""),
+            currency: typeof raw.balance.currency === "string" ? raw.balance.currency.toLowerCase() : "usd"
+          }
+        : null;
+      const usage = raw.usage && typeof raw.usage === "object"
+        ? {
+            period_days: Number(raw.usage.period_days) || 30,
+            requests: Number.isFinite(Number(raw.usage.requests)) ? Number(raw.usage.requests) : undefined,
+            credits: Number.isFinite(Number(raw.usage.credits)) ? Number(raw.usage.credits) : undefined,
+            cost_usd: Number.isFinite(Number(raw.usage.cost_usd)) ? Number(raw.usage.cost_usd) : undefined
+          }
+        : null;
+      return {
+        id: raw.id,
+        label: typeof raw.label === "string" && raw.label.trim() ? raw.label.trim() : channelLabel(raw.id),
+        configured: raw.configured === true,
+        status: ["ok", "partial", "not_configured", "permission_required", "unsupported", "error"].includes(raw.status) ? raw.status : "error",
+        balance: balance && Number.isFinite(balance.amount) ? balance : null,
+        usage,
+        note: typeof raw.note === "string" ? raw.note : "",
+        error: raw.error && typeof raw.error === "object"
+          ? { code: String(raw.error.code || "usage_unavailable"), message: String(raw.error.message || "Usage data could not be loaded.") }
+          : null
+      };
+    }
+
+    function mergeUsage(data) {
+      if (!data || typeof data !== "object" || !Array.isArray(data.channels)) return false;
+      for (const raw of data.channels) {
+        const usage = normalizeUsage(raw);
+        if (usage) state.usage.set(usage.id, usage);
+      }
+      if (typeof data.generated_at === "string" && data.generated_at.trim()) state.usageGeneratedAt = data.generated_at.trim();
+      renderChannels();
+      return true;
+    }
+
+    function formatBalance(balance) {
+      if (!balance || !Number.isFinite(Number(balance.amount))) return "—";
+      const currency = String(balance.currency || "usd").toUpperCase();
+      return `${currency} ${balance.amount_text || Number(balance.amount).toFixed(2)}`;
+    }
+
+    function createUsageBlock(channel) {
+      const usage = state.usage.get(channel.id);
+      const block = createElement("div", "usage-block");
+      const header = createElement("div", "usage-header");
+      header.append(createElement("span", "usage-title", "Balance & usage"));
+      if (usage) {
+        const status = channelUsageStatusPresentation(usage);
+        const badge = createElement("span", "usage-status", status.label);
+        badge.dataset.state = status.state;
+        header.append(badge);
+      } else if (state.usageLoading) {
+        header.append(createElement("span", "usage-status", "Loading", { raw: false }));
+      }
+      block.append(header);
+
+      if (!usage) {
+        block.append(createElement("p", "usage-note", state.connection === "connected" ? "Usage loads with the next host refresh." : "Connect to Codex to load provider balance."));
+        return block;
+      }
+
+      if (usage.balance) {
+        const metrics = createElement("div", "usage-metrics");
+        const balance = createElement("div", "usage-metric");
+        balance.append(createElement("span", "usage-metric-label", "Available"), createElement("strong", "usage-value", formatBalance(usage.balance), { raw: true }));
+        metrics.append(balance);
+        if (usage.usage) {
+          const spend = createElement("div", "usage-metric");
+          const cost = Number.isFinite(usage.usage.cost_usd) ? `$${usage.usage.cost_usd.toFixed(3)}` : "—";
+          spend.append(createElement("span", "usage-metric-label", `${usage.usage.period_days}d spend`), createElement("strong", "usage-value", cost, { raw: true }));
+          metrics.append(spend);
+        }
+        block.append(metrics);
+      }
+
+      if (usage.usage) {
+        const requests = Number.isFinite(usage.usage.requests) ? `${usage.usage.requests}` : "—";
+        const credits = Number.isFinite(usage.usage.credits) ? `${usage.usage.credits}` : "—";
+        block.append(createElement("p", "usage-detail", `${requests} requests · ${credits} credits in ${usage.usage.period_days} days`));
+      }
+      if (usage.note) block.append(createElement("p", "usage-note", usage.note));
+      if (usage.status === "permission_required" && channel.id === "exa") {
+        block.append(createElement("p", "usage-note", "Exa usage needs EXA_SERVICE_KEY; the search key is working but cannot read Team Management credits."));
+      }
+      if (usage.error && usage.status !== "permission_required") {
+        block.append(createElement("p", "usage-note", usage.error.message));
+      }
+      return block;
+    }
+
+    function channelUsageStatusPresentation(usage) {
+      if (usage.status === "ok") return { label: "Live", state: "available" };
+      if (usage.status === "partial") return { label: "Partial data", state: "warning" };
+      if (usage.status === "permission_required") return { label: "Needs service key", state: "warning" };
+      if (usage.status === "not_configured") return { label: "Needs key", state: "warning" };
+      return { label: "Unavailable", state: "unavailable" };
+    }
     function mergeDefaults(nextDefaults) {
       if (!nextDefaults || typeof nextDefaults !== "object") return;
       if (Array.isArray(nextDefaults.channels)) {
@@ -1963,7 +2312,7 @@
       for (const limitation of items) list.append(createElement("li", "", limitation));
       limitations.append(list);
 
-      card.append(top, facts, strategyBlock, limitations);
+      card.append(top, facts, createUsageBlock(channel), strategyBlock, limitations);
 
       if (channel.available === false && channel.auth_mode === "api_key" && channel.configured === false) {
         card.append(createElement("p", "channel-callout", `Set ${channel.id === "exa" ? "EXA_API_KEY" : "KEENABLE_API_KEY"} in the Codex host environment, then restart Codex. This console never displays key values.`));
@@ -2580,6 +2929,25 @@
       }
     }
 
+    async function refreshUsage(options) {
+      const settings = options || {};
+      if (state.usageLoading || state.connection !== "connected") return;
+      state.usageLoading = true;
+      renderChannels();
+      try {
+        const result = await callTool("get_channel_usage", {}, 25000);
+        const structured = extractStructuredContent(result);
+        if (extractIsError(result)) throw new Error(toolErrorMessage(result));
+        if (!structured || !Array.isArray(structured.channels)) throw new Error("get_channel_usage returned no usage data.");
+        mergeUsage(structured);
+        if (!settings.silent) showToast("Balance and usage refreshed.");
+      } catch (error) {
+        if (!settings.silent) showToast(error instanceof Error ? error.message : "Could not refresh balance and usage.", "error");
+      } finally {
+        state.usageLoading = false;
+        renderChannels();
+      }
+    }
     async function refreshChannels(options) {
       const settings = options || {};
       if (state.refreshLoading) return;
@@ -2600,6 +2968,7 @@
         else throw new Error("list_search_channels returned an unexpected response shape.");
         state.generatedAt = new Date().toISOString();
         renderSnapshotTime();
+        void refreshUsage({ silent: true });
         if (!settings.silent) showToast("Channel status refreshed.");
       } catch (error) {
         if (!settings.silent) showToast(error instanceof Error ? error.message : "Could not refresh channel status.", "error");

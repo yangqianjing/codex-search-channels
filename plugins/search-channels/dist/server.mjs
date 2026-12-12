@@ -36860,7 +36860,7 @@ async function requestJson(request) {
 }
 
 // src/version.ts
-var PLUGIN_VERSION = "0.4.0";
+var PLUGIN_VERSION = "0.4.1";
 
 // src/providers/exa.ts
 var EXA_SEARCH_URL = "https://api.exa.ai/search";
@@ -37387,6 +37387,187 @@ function createConsoleState(providers = createSearchProviders()) {
   };
 }
 
+// src/usage.ts
+var USAGE_PERIOD_DAYS = 30;
+var EXA_CREDITS_URL = "https://admin-api.exa.ai/team-management/credits";
+var KEENABLE_BILLING_URL = "https://api.keenable.ai/v1/billing";
+var KEENABLE_USAGE_URL = "https://api.keenable.ai/v1/usage?days=30";
+function asRecord(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : void 0;
+}
+function asNumber(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return void 0;
+}
+function asString3(value) {
+  return typeof value === "string" && value.trim() ? value.trim() : void 0;
+}
+function money(value) {
+  const record2 = asRecord(value);
+  const amount = asNumber(record2?.amount ?? record2?.amount_decimal ?? record2?.amountDecimal);
+  if (amount === void 0) return void 0;
+  const amountText = asString3(record2?.amount_decimal) ?? asString3(record2?.amountDecimal) ?? String(amount);
+  return {
+    amount,
+    amount_text: amountText,
+    currency: (asString3(record2?.currency) ?? "usd").toLowerCase()
+  };
+}
+function errorFor(channel2, error62, sourceUrl, configured) {
+  const providerError = error62 instanceof ProviderError ? error62 : void 0;
+  const status = providerError?.status === 401 || providerError?.status === 403 ? "permission_required" : providerError?.status === 404 ? "unsupported" : "error";
+  return {
+    id: channel2,
+    label: channel2 === "exa" ? "Exa" : "Keenable",
+    configured,
+    status,
+    source_url: sourceUrl,
+    error: {
+      code: providerError?.code ?? "usage_unavailable",
+      message: error62 instanceof Error && error62.message.trim() ? error62.message.trim().slice(0, 500) : "Usage data could not be loaded.",
+      ...providerError?.status !== void 0 ? { status: providerError.status } : {}
+    }
+  };
+}
+async function loadExaUsage() {
+  const searchKey = readApiKey("exa");
+  const serviceKey = process.env.EXA_SERVICE_KEY?.trim() || searchKey;
+  if (!serviceKey) {
+    return {
+      id: "exa",
+      label: "Exa",
+      configured: false,
+      status: "not_configured",
+      source_url: EXA_CREDITS_URL,
+      note: "Set EXA_API_KEY for search and EXA_SERVICE_KEY for Exa Team Management usage."
+    };
+  }
+  try {
+    const data = await requestJson({
+      url: EXA_CREDITS_URL,
+      method: "GET",
+      headers: { "x-api-key": serviceKey },
+      timeoutMs: 12e3
+    });
+    const credits = asNumber(data.credits_usd);
+    if (credits === void 0) {
+      return {
+        id: "exa",
+        label: "Exa",
+        configured: true,
+        status: "unsupported",
+        source_url: EXA_CREDITS_URL,
+        note: "Exa returned no team credit balance for this key."
+      };
+    }
+    return {
+      id: "exa",
+      label: "Exa",
+      configured: true,
+      status: "ok",
+      balance: { amount: credits, amount_text: String(credits), currency: "usd" },
+      source_url: EXA_CREDITS_URL,
+      ...process.env.EXA_SERVICE_KEY?.trim() ? {} : { note: "Using EXA_API_KEY; Exa Team Management may require EXA_SERVICE_KEY." }
+    };
+  } catch (error62) {
+    return errorFor("exa", error62, EXA_CREDITS_URL, true);
+  }
+}
+async function loadKeenableUsage() {
+  const apiKey = readApiKey("keenable");
+  if (!apiKey) {
+    return {
+      id: "keenable",
+      label: "Keenable",
+      configured: false,
+      status: "not_configured",
+      source_url: KEENABLE_BILLING_URL,
+      note: "Set KEENABLE_API_KEY to load organization balance and usage."
+    };
+  }
+  const headers = { "X-API-Key": apiKey };
+  const [billingResult, usageResult] = await Promise.allSettled([
+    requestJson({
+      url: KEENABLE_BILLING_URL,
+      method: "GET",
+      headers,
+      timeoutMs: 12e3
+    }),
+    requestJson({
+      url: KEENABLE_USAGE_URL,
+      method: "GET",
+      headers,
+      timeoutMs: 12e3
+    })
+  ]);
+  const billing = billingResult.status === "fulfilled" ? billingResult.value : void 0;
+  const usage = usageResult.status === "fulfilled" ? usageResult.value : void 0;
+  const account = asRecord(billing?.account);
+  const balance = money(account?.balance && asRecord(account.balance)?.available);
+  const keys = Array.isArray(usage?.keys) ? usage.keys : [];
+  let requests;
+  let credits;
+  for (const value of keys) {
+    const record2 = asRecord(value);
+    const nextRequests = asNumber(record2?.total);
+    const nextCredits = asNumber(record2?.credits_total);
+    if (nextRequests !== void 0) requests = (requests ?? 0) + nextRequests;
+    if (nextCredits !== void 0) credits = (credits ?? 0) + nextCredits;
+  }
+  if (!billing && !usage) {
+    return errorFor(
+      "keenable",
+      billingResult.status === "rejected" ? billingResult.reason : usageResult.status === "rejected" ? usageResult.reason : new Error("Usage data could not be loaded."),
+      KEENABLE_BILLING_URL,
+      true
+    );
+  }
+  const notes = [];
+  if (!billing) notes.push("Keenable balance could not be loaded.");
+  if (!usage) notes.push("Keenable usage history could not be loaded.");
+  if (usage) notes.push("Usage totals cover the whole Keenable organization, not only this key.");
+  return {
+    id: "keenable",
+    label: "Keenable",
+    configured: true,
+    status: billing && usage ? "ok" : "partial",
+    ...balance ? { balance } : {},
+    ...usage ? {
+      usage: {
+        period_days: USAGE_PERIOD_DAYS,
+        ...requests !== void 0 ? { requests } : {},
+        ...credits !== void 0 ? { credits } : {},
+        ...credits !== void 0 ? { cost_usd: credits * 4e-3 } : {}
+      }
+    } : {},
+    source_url: KEENABLE_BILLING_URL,
+    ...notes.length > 0 ? { note: notes.join(" ") } : {}
+  };
+}
+async function getChannelUsage() {
+  const channels = await Promise.all([loadExaUsage(), loadKeenableUsage()]);
+  return {
+    generated_at: (/* @__PURE__ */ new Date()).toISOString(),
+    period_days: USAGE_PERIOD_DAYS,
+    channels
+  };
+}
+function formatUsageText(snapshot) {
+  const lines = [`Usage snapshot (${snapshot.period_days} days):`];
+  for (const channel2 of snapshot.channels) {
+    const balance = channel2.balance ? ` balance ${channel2.balance.currency.toUpperCase()} ${channel2.balance.amount_text}` : " balance unavailable";
+    const usage = channel2.usage ? `, usage ${channel2.usage.requests ?? "?"} requests / ${channel2.usage.credits ?? "?"} credits` : "";
+    lines.push(`- ${channel2.label}: ${channel2.status}${balance}${usage}`);
+    if (channel2.note) lines.push(`  ${channel2.note}`);
+    if (channel2.error) lines.push(`  ${channel2.error.code}: ${channel2.error.message}`);
+  }
+  return lines.join("\n");
+}
+
 // src/schemas.ts
 var channel = external_exports.enum(CHANNEL_IDS);
 var strategy = external_exports.enum(SEARCH_STRATEGIES);
@@ -37477,6 +37658,37 @@ var listChannelsOutputShape = {
   }),
   guidance: external_exports.array(external_exports.string())
 };
+var usageBalanceSchema = external_exports.object({
+  amount: external_exports.number(),
+  amount_text: external_exports.string(),
+  currency: external_exports.string()
+});
+var usageWindowSchema = external_exports.object({
+  period_days: external_exports.number(),
+  requests: external_exports.number().optional(),
+  credits: external_exports.number().optional(),
+  cost_usd: external_exports.number().optional()
+});
+var channelUsageSchema = external_exports.object({
+  id: channel,
+  label: external_exports.string(),
+  configured: external_exports.boolean(),
+  status: external_exports.enum(["ok", "partial", "not_configured", "permission_required", "unsupported", "error"]),
+  balance: usageBalanceSchema.optional(),
+  usage: usageWindowSchema.optional(),
+  source_url: external_exports.string(),
+  note: external_exports.string().optional(),
+  error: external_exports.object({
+    code: external_exports.string(),
+    message: external_exports.string(),
+    status: external_exports.number().optional()
+  }).optional()
+});
+var usageOutputShape = {
+  generated_at: external_exports.string(),
+  period_days: external_exports.number(),
+  channels: external_exports.array(channelUsageSchema)
+};
 var consoleOutputShape = {
   version: external_exports.string(),
   generated_at: external_exports.string(),
@@ -37527,6 +37739,7 @@ var INSTRUCTIONS = [
   "When the user specifies channels, pass those exact channel ids and channel_mode=strict.",
   "Use channel_mode=preferred only when the user explicitly allows fallback.",
   "Call list_search_channels when you need to check which providers are configured.",
+  "Use get_channel_usage when the user asks about provider balance, credits, or usage. Never expose API key values.",
   "Never ask the user to paste API keys into chat."
 ].join(" ");
 function formatSearchText(response) {
@@ -37666,6 +37879,30 @@ function createSearchServer() {
             }).join("\n")
           }
         ]
+      };
+    }
+  );
+  server.registerTool(
+    "get_channel_usage",
+    {
+      title: "Get search channel usage",
+      description: "Read provider balance and usage when the configured keys grant access. Keenable exposes organization balance and usage; Exa team credits require a Team Management service key. This tool never returns API key values.",
+      inputSchema: {},
+      outputSchema: usageOutputShape,
+      annotations: {
+        readOnlyHint: true,
+        openWorldHint: true,
+        destructiveHint: false
+      },
+      _meta: {
+        "openai/widgetAccessible": true
+      }
+    },
+    async () => {
+      const payload = await getChannelUsage();
+      return {
+        structuredContent: payload,
+        content: [{ type: "text", text: formatUsageText(payload) }]
       };
     }
   );

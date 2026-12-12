@@ -58,13 +58,16 @@ The full installation, update, and troubleshooting guide is in
 ## Configure API keys
 
 Exa requires `EXA_API_KEY`. Keenable can use its public endpoint without a key,
-but `KEENABLE_API_KEY` is recommended for normal use.
+but `KEENABLE_API_KEY` is recommended for normal use and required to read balance
+and usage. Exa Team Management usage is optional and requires a separate
+`EXA_SERVICE_KEY`; a regular search key usually cannot read team credits.
 
 After cloning the repository on Windows, the hidden-input helper writes to the
 current Windows user's environment:
 
 ```powershell
 .\scripts\set-api-key.ps1 -Channel exa
+.\scripts\set-api-key.ps1 -Channel exa-service  # optional: Exa usage API
 .\scripts\set-api-key.ps1 -Channel keenable
 ```
 
@@ -72,6 +75,7 @@ Manual Windows setup:
 
 ```powershell
 [Environment]::SetEnvironmentVariable("EXA_API_KEY", "<your-exa-key>", "User")
+[Environment]::SetEnvironmentVariable("EXA_SERVICE_KEY", "<your-exa-service-key>", "User")  # optional
 [Environment]::SetEnvironmentVariable("KEENABLE_API_KEY", "<your-keenable-key>", "User")
 ```
 
@@ -137,7 +141,9 @@ Codex opens it with the `open_search_console` MCP tool. The sidebar and
 conversation surfaces render the same dashboard. Use **EN / 中文** to switch
 between English and Simplified Chinese. The dashboard shows whether Exa and
 Keenable are available and whether their environment-based keys are configured
-without exposing key values. You can choose channels, channel mode, and strategy;
+without exposing key values. It also shows live Keenable balance and 30-day
+organization usage, plus Exa team credits when `EXA_SERVICE_KEY` is available.
+You can choose channels, channel mode, and strategy;
 run searches; inspect deduplicated results and provider provenance; review errors
 and warnings; and view recent searches for the current session only. Maintainer
 details for the integration are in [docs/MCP-APP.md](docs/MCP-APP.md).

@@ -11,6 +11,7 @@ import {
   createConsoleState,
 } from "./console.js";
 import { DEFAULT_CHANNELS } from "./types.js";
+import { formatUsageText, getChannelUsage } from "./usage.js";
 import { PLUGIN_VERSION } from "./version.js";
 import { createSearchProviders, searchAcrossChannels } from "./search.js";
 import {
@@ -18,6 +19,7 @@ import {
   listChannelsOutputShape,
   searchInputShape,
   searchOutputShape,
+  usageOutputShape,
 } from "./schemas.js";
 import type { SearchResponse } from "./types.js";
 
@@ -55,6 +57,7 @@ const INSTRUCTIONS = [
   "When the user specifies channels, pass those exact channel ids and channel_mode=strict.",
   "Use channel_mode=preferred only when the user explicitly allows fallback.",
   "Call list_search_channels when you need to check which providers are configured.",
+  "Use get_channel_usage when the user asks about provider balance, credits, or usage. Never expose API key values.",
   "Never ask the user to paste API keys into chat.",
 ].join(" ");
 
@@ -214,6 +217,31 @@ export function createSearchServer(): McpServer {
     }
   );
 
+  server.registerTool(
+    "get_channel_usage",
+    {
+      title: "Get search channel usage",
+      description:
+        "Read provider balance and usage when the configured keys grant access. Keenable exposes organization balance and usage; Exa team credits require a Team Management service key. This tool never returns API key values.",
+      inputSchema: {},
+      outputSchema: usageOutputShape,
+      annotations: {
+        readOnlyHint: true,
+        openWorldHint: true,
+        destructiveHint: false,
+      },
+      _meta: {
+        "openai/widgetAccessible": true,
+      },
+    },
+    async () => {
+      const payload = await getChannelUsage();
+      return {
+        structuredContent: payload as unknown as Record<string, unknown>,
+        content: [{ type: "text", text: formatUsageText(payload) }],
+      };
+    }
+  );
   server.registerTool(
     "search_web",
     {

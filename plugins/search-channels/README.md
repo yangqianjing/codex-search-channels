@@ -19,11 +19,13 @@ Restart Codex after installation.
 
 - Node.js 20 or newer available on `PATH`.
 - `EXA_API_KEY` for Exa.
+- `EXA_SERVICE_KEY` is optional and only needed for Exa Team Management
+  balance and usage.
 - `KEENABLE_API_KEY` is recommended. Without it, Keenable uses its public
-  endpoint.
+  endpoint and cannot show balance or usage.
 
-Codex forwards `EXA_API_KEY` and `KEENABLE_API_KEY` to the bundled MCP process
-through `.mcp.json`. Never store keys in this directory.
+Codex forwards `EXA_API_KEY`, `EXA_SERVICE_KEY`, and `KEENABLE_API_KEY` to the
+bundled MCP process through `.mcp.json`. Never store keys in this directory.
 
 ## Examples
 
@@ -39,6 +41,8 @@ through `.mcp.json`. Never store keys in this directory.
 - `open_search_console`: open the interactive Search Channels Console MCP App.
 - `list_search_channels`: show availability, whether each key is configured,
   provider-specific modes, and limitations.
+- `get_channel_usage`: read Keenable balance and 30-day organization usage,
+  and Exa team credits when an Exa service key is available.
 - `search_web`: search selected channels with `strict` or `preferred` behavior,
   domain/date filters, URL deduplication, and provider provenance.
 

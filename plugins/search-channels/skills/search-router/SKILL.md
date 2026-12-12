@@ -20,6 +20,14 @@ the user asks which search providers are configured.
 4. Use `list_search_channels` for a direct text-only status question when the
    user has not asked to open the dashboard.
 
+## Balance and usage
+
+When the user asks about provider balance, credits, spend, or usage, call
+`get_channel_usage` and report only the fields returned by the API. Keenable
+supports organization-wide balance and 30-day usage with a normal API key. Exa
+team credits and per-key usage require the Team Management API and an
+`EXA_SERVICE_KEY`; a regular `EXA_API_KEY` may return a permission error. Never
+invent a balance when a provider cannot expose it, and never print key values.
 ## Default dual-channel behavior
 
 1. Unless the user explicitly restricts the search to one channel, call

@@ -5,6 +5,33 @@ versioning.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-12
+
+### Added
+
+- Keenable balance and 30-day organization usage in the console through the
+  official Billing and Usage APIs.
+- Best-effort Exa team credits support through `EXA_SERVICE_KEY`, with a clear
+  permission state when only a regular search key is available.
+- The `get_channel_usage` MCP tool with secret-safe structured output.
+- Regression coverage for the usage tool and MCP App bridge.
+
+### Changed
+
+- Reworked the console typography, color system, spacing, cards, controls, and
+  status presentation for a clearer, higher-contrast Windows WebView rendering.
+- Removed backdrop blur and overly small synthetic font weights that caused
+  text softness in the desktop host.
+- Added optional `EXA_SERVICE_KEY` forwarding to the plugin MCP environment and
+  documented how to configure it.
+
+### Fixed
+
+- Keenable usage totals are explicitly labelled as organization-wide so users
+  do not mistake them for a single-key quota.
+- Exa usage no longer appears as a generic failure when the search key lacks
+  Team Management permission.
+
 ## [0.4.0] - 2026-12-12
 
 ### Added

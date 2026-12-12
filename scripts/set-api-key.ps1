@@ -1,11 +1,12 @@
 param(
   [Parameter(Mandatory = $true)]
-  [ValidateSet("exa", "keenable")]
+  [ValidateSet("exa", "exa-service", "keenable")]
   [string]$Channel
 )
 
 $envName = switch ($Channel) {
   "exa" { "EXA_API_KEY" }
+  "exa-service" { "EXA_SERVICE_KEY" }
   "keenable" { "KEENABLE_API_KEY" }
 }
 

@@ -149,6 +149,40 @@ export const listChannelsOutputShape = {
   guidance: z.array(z.string()),
 } as const;
 
+const usageBalanceSchema = z.object({
+  amount: z.number(),
+  amount_text: z.string(),
+  currency: z.string(),
+});
+
+const usageWindowSchema = z.object({
+  period_days: z.number(),
+  requests: z.number().optional(),
+  credits: z.number().optional(),
+  cost_usd: z.number().optional(),
+});
+
+const channelUsageSchema = z.object({
+  id: channel,
+  label: z.string(),
+  configured: z.boolean(),
+  status: z.enum(["ok", "partial", "not_configured", "permission_required", "unsupported", "error"]),
+  balance: usageBalanceSchema.optional(),
+  usage: usageWindowSchema.optional(),
+  source_url: z.string(),
+  note: z.string().optional(),
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    status: z.number().optional(),
+  }).optional(),
+});
+
+export const usageOutputShape = {
+  generated_at: z.string(),
+  period_days: z.number(),
+  channels: z.array(channelUsageSchema),
+} as const;
 export const consoleOutputShape = {
   version: z.string(),
   generated_at: z.string(),

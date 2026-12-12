@@ -44,6 +44,10 @@ try {
     throw new Error("open_search_console is not configured to open fullscreen.");
   }
 
+  const usageTool = tools.tools.find((tool) => tool.name === "get_channel_usage");
+  if (!usageTool) {
+    throw new Error("get_channel_usage is not registered.");
+  }
   const resources = await client.listResources();
   const consoleResource = resources.resources.find((resource) => resource.uri === CONSOLE_URI);
   console.log(`\nConsole resource: ${consoleResource?.name ?? "missing"}`);
@@ -89,6 +93,13 @@ try {
   console.log("\nChannels:");
   console.log(channels.content?.[0]?.text ?? JSON.stringify(channels.structuredContent, null, 2));
 
+  const usage = await client.callTool({
+    name: "get_channel_usage",
+    arguments: {},
+  });
+  console.log("\nUsage:");
+  console.log(usage.content?.[0]?.text ?? JSON.stringify(usage.structuredContent, null, 2));
+  if (usage.isError) throw new Error("get_channel_usage returned an error.");
   const search = await client.callTool({
     name: "search_web",
     arguments: {
