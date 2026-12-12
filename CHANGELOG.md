@@ -5,6 +5,26 @@ versioning.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-12
+
+### Added
+
+- A global Codex sidebar entrypoint for Search Channels. The MCP App now opens
+  fullscreen from the left navigation without requiring a conversation prompt.
+- Light and dark plugin icons plus sidebar presentation metadata.
+- English and Simplified Chinese interface switching, including localized
+  labels, placeholders, status messages, result metadata, history, errors,
+  warnings, and accessibility attributes.
+- Validation for global entrypoint metadata, fullscreen display mode, icons,
+  and bilingual UI assets.
+
+### Changed
+
+- `open_search_console` now advertises both conversation and sidebar access.
+- The MCP App resource requests fullscreen display in supported Codex hosts.
+- Installation and MCP App documentation now cover sidebar verification and
+  language switching.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

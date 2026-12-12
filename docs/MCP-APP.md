@@ -6,8 +6,11 @@ inspecting the normalized evidence returned by the plugin.
 
 ## Architecture
 
-- `open_search_console` is the render tool. Codex invokes it when the user asks to
-  open, view, or manage the dashboard.
+- `open_search_console` is the render tool and registers a global
+  `openai/ui` entrypoint. In supported Codex desktop builds it appears in the
+  left sidebar and opens without a preceding chat message.
+- The tool and resource metadata request a fullscreen display mode. The same
+  tool remains callable from a conversation.
 - The host renders the console's HTML resource in an MCP Apps iframe.
 - The UI uses the MCP Apps bridge to call the existing `list_search_channels` and
   `search_web` tools. It does not use a separate HTTP API or provider-specific
@@ -19,6 +22,8 @@ inspecting the normalized evidence returned by the plugin.
   so users can inspect the same normalized payload that Codex receives.
 - Recent searches are held in memory for the current session only. The UI does
   not persist queries in `localStorage` or another browser storage mechanism.
+- The interface detects Chinese browser or host locales and includes an
+  in-session `EN / 中文` switch. The language preference is not persisted.
 
 ## Security
 
@@ -35,9 +40,11 @@ inspecting the normalized evidence returned by the plugin.
 
 ## Host compatibility and fallback
 
-Rendering the console requires an MCP Apps-capable Codex host. If the host cannot
-render MCP Apps, the dashboard cannot be displayed; use the normal
-`list_search_channels` and `search_web` tool calls from the conversation instead.
+Rendering the console requires an MCP Apps-capable Codex host with support for
+OpenAI global UI entrypoints. Current Codex desktop builds expose those
+entrypoints as sidebar apps. If the host cannot render MCP Apps or ignores the
+global entrypoint, use the normal `open_search_console`,
+`list_search_channels`, and `search_web` tool calls from the conversation instead.
 The search tools remain independent of the UI, so channel routing and evidence
 aggregation do not depend on the console being open.
 
@@ -51,18 +58,25 @@ npm run check
 
 Then verify the UI in an MCP Apps-capable Codex build:
 
-1. Ask `打开 Search Channels 控制台` and confirm Codex calls
-   `open_search_console`.
-2. Confirm Exa and Keenable availability is shown without any key value.
-3. Change channels, mode, and strategy; run a search and verify deduplicated
+1. Fully restart Codex, then click the **Search Channels** entry in the global
+   sidebar and confirm the fullscreen web workspace opens directly. If the app is
+   initially under the sidebar's **More / ⋯** menu, select it and use Codex's pin
+   control to add its icon to the left rail. Ask
+   `打开 Search Channels 控制台` as a fallback and confirm Codex calls
+   `open_search_console` when needed.
+2. Switch between `EN` and `中文` and confirm labels, placeholders, result
+   metadata, errors, warnings, history, and accessibility labels update without
+   reloading or losing form values.
+3. Confirm Exa and Keenable availability is shown without any key value.
+4. Change channels, mode, and strategy; run a search and verify deduplicated
    results, provider provenance, errors, warnings, and result links.
-4. Use refresh and confirm status and configuration data are reloaded.
-5. Run more than one search and confirm recent searches appear for the current
+5. Use refresh and confirm status and configuration data are reloaded.
+6. Run more than one search and confirm recent searches appear for the current
    session.
-6. Close and reopen the app, then confirm previous queries do not persist.
-7. Test a missing Exa key: the UI should report the unavailable/unconfigured
+7. Close and reopen the app, then confirm previous queries do not persist.
+8. Test a missing Exa key: the UI should report the unavailable/unconfigured
    state without exposing a secret or breaking Keenable.
-8. On a host without MCP Apps rendering, verify `list_search_channels` and
+9. On a host without MCP Apps rendering, verify `list_search_channels` and
    `search_web` still work through ordinary MCP tool calls.
 
 For the bundled MCP server, also run:

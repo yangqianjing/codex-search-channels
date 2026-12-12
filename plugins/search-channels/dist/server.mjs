@@ -7256,6 +7256,7 @@ var require_dist = __commonJS({
 });
 
 // src/index.ts
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
@@ -36859,7 +36860,7 @@ async function requestJson(request) {
 }
 
 // src/version.ts
-var PLUGIN_VERSION = "0.3.0";
+var PLUGIN_VERSION = "0.4.0";
 
 // src/providers/exa.ts
 var EXA_SEARCH_URL = "https://api.exa.ai/search";
@@ -37357,7 +37358,7 @@ async function searchAcrossChannels(rawInput, providers = createSearchProviders(
 }
 
 // src/console.ts
-var SEARCH_CONSOLE_URI = "ui://search-channels/console-v1.html";
+var SEARCH_CONSOLE_URI = "ui://search-channels/console-v2.html";
 var SEARCH_CONSOLE_MIME_TYPE = "text/html;profile=mcp-app";
 var STRATEGY_DESCRIPTIONS = {
   fast: "Latency-sensitive lookup, such as current facts or quick documentation checks.",
@@ -37497,6 +37498,8 @@ var consoleOutputShape = {
 // src/index.ts
 var SERVER_NAME = "search-channels";
 var CONSOLE_HTML_URL = new URL("../ui/search-console.html", import.meta.url);
+var PLUGIN_ICON_URL = new URL("../assets/icon.svg", import.meta.url);
+var PLUGIN_ICON_DATA_URI = `data:image/svg+xml;base64,${readFileSync(PLUGIN_ICON_URL).toString("base64")}`;
 var CONSOLE_RESOURCE_META = {
   "openai/widgetDescription": "Search Channels management console for provider status, search controls, result inspection, and recent session history.",
   "openai/widgetPrefersBorder": true,
@@ -37512,6 +37515,10 @@ var CONSOLE_RESOURCE_META = {
       resourceDomains: [],
       frameDomains: []
     }
+  },
+  "openai/ui": {
+    preferredDisplayMode: "fullscreen",
+    availableDisplayModes: ["fullscreen"]
   }
 };
 var INSTRUCTIONS = [
@@ -37559,7 +37566,11 @@ async function readConsoleHtml() {
 }
 function createSearchServer() {
   const server = new McpServer(
-    { name: SERVER_NAME, version: PLUGIN_VERSION },
+    {
+      name: SERVER_NAME,
+      version: PLUGIN_VERSION,
+      icons: [{ src: PLUGIN_ICON_DATA_URI, mimeType: "image/svg+xml", sizes: ["any"] }]
+    },
     { instructions: INSTRUCTIONS }
   );
   server.registerResource(
@@ -37585,8 +37596,8 @@ function createSearchServer() {
   server.registerTool(
     "open_search_console",
     {
-      title: "Open Search Channels Console",
-      description: "Open the interactive Search Channels management console. Use when the user asks to open, view, inspect, or manage the search dashboard, provider status, search settings, or recent results.",
+      title: "Search Channels",
+      description: "Open the full-screen Search Channels workspace. Use when the user asks to open, view, inspect, or manage the search dashboard, provider status, search settings, or recent results.",
       inputSchema: {},
       outputSchema: consoleOutputShape,
       annotations: {
@@ -37597,6 +37608,10 @@ function createSearchServer() {
       _meta: {
         ui: { resourceUri: SEARCH_CONSOLE_URI },
         "ui/resourceUri": SEARCH_CONSOLE_URI,
+        "openai/ui": {
+          entrypoints: [{ type: "global" }],
+          preferredModelDisplayMode: "fullscreen"
+        },
         "openai/outputTemplate": SEARCH_CONSOLE_URI,
         "openai/widgetAccessible": true,
         "openai/toolInvocation/invoking": "Opening Search Channels Console",

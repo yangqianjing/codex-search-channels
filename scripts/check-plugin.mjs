@@ -10,6 +10,8 @@ const required = [
   ".codex-plugin/plugin.json",
   "dist/server.mjs",
   "ui/search-console.html",
+  "assets/icon.svg",
+  "assets/icon-dark.svg",
   "skills/search-router/SKILL.md",
   "README.md",
   "LICENSE",
@@ -34,6 +36,13 @@ if (manifest.name !== "search-channels") throw new Error("Unexpected plugin name
 if (manifest.version !== version) {
   throw new Error("plugin.json version does not match package.json.");
 }
+const openaiInterface = manifest.extensions?.["com.openai"]?.interface;
+if (manifest.extensions?.["com.openai"]?.requires_local_executor !== true) {
+  throw new Error("plugin.json must declare a local executor for the Codex app.");
+}
+if (openaiInterface?.logo !== "./assets/icon.svg" || openaiInterface?.logoDark !== "./assets/icon-dark.svg") {
+  throw new Error("plugin.json must declare light and dark sidebar icons.");
+}
 
 const mcp = JSON.parse(await readFile(join(pluginRoot, "mcp.json"), "utf8"));
 const server = mcp.mcpServers?.["search-channels"];
@@ -54,6 +63,12 @@ if (codexManifest.version !== version) {
 }
 if (codexManifest.skills !== "./skills/" || codexManifest.mcpServers !== "./.mcp.json") {
   throw new Error("The Codex compatibility manifest does not point at skills and .mcp.json.");
+}
+if (codexManifest.requires_local_executor !== true) {
+  throw new Error("The Codex compatibility manifest must require a local executor.");
+}
+if (codexManifest.interface?.logo !== "./assets/icon.svg" || codexManifest.interface?.logoDark !== "./assets/icon-dark.svg") {
+  throw new Error("The Codex compatibility manifest must declare sidebar icons.");
 }
 
 const codexMcp = JSON.parse(await readFile(join(pluginRoot, ".mcp.json"), "utf8"));
@@ -84,13 +99,25 @@ if (!entry || entry.source?.source !== "local" || entry.source?.path !== "./plug
 const dist = await readFile(join(pluginRoot, "dist/server.mjs"), "utf8");
 if (!dist.startsWith("#!/usr/bin/env node")) throw new Error("Bundled server has no shebang.");
 
-if (!dist.includes("open_search_console") || !dist.includes("text/html;profile=mcp-app")) {
-  throw new Error("Bundled server does not expose the Search Console MCP App.");
+if (
+  !dist.includes("open_search_console") ||
+  !dist.includes("text/html;profile=mcp-app") ||
+  !dist.includes("openai/ui") ||
+  !dist.includes("preferredDisplayMode") ||
+  !dist.includes("entrypoints")
+) {
+  throw new Error("Bundled server does not expose the Search Console MCP App sidebar entrypoint.");
 }
 
 const sourceConsoleHtml = await readFile(join(root, "ui", "search-console.html"), "utf8");
 if (!sourceConsoleHtml.includes(`const VISUAL_VERSION = "${version}";`)) {
   throw new Error("Search Console visual version does not match package.json.");
+}
+if (!sourceConsoleHtml.includes(`id="version-label">v${version}<`)) {
+  throw new Error("Search Console header version label is stale.");
+}
+if (!sourceConsoleHtml.includes(`id="footer-version">v${version}<`)) {
+  throw new Error("Search Console footer version label is stale.");
 }
 const consoleHtml = await readFile(join(pluginRoot, "ui/search-console.html"), "utf8");
 for (const requiredSnippet of [
@@ -99,6 +126,9 @@ for (const requiredSnippet of [
   "tools/call",
   "search_web",
   "list_search_channels",
+  "language-en",
+  "language-zh",
+  "Search Channels 控制台",
 ]) {
   if (!consoleHtml.includes(requiredSnippet)) {
     throw new Error(`Search Console HTML is missing required bridge snippet: ${requiredSnippet}`);

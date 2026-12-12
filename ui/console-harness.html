@@ -29,7 +29,7 @@
   <script>
     const frame = document.querySelector("#console-frame");
     const consoleState = {
-      version: "0.3.0",
+      version: "0.4.0",
       generated_at: new Date().toISOString(),
       defaults: {
         channels: ["exa", "keenable"],
@@ -137,7 +137,7 @@
         respond(message.id, {
           protocolVersion: "2026-01-26",
           hostInfo: { name: "search-console-harness", version: "0.1.0" },
-          hostContext: { theme: "light", displayMode: "inline" }
+          hostContext: { theme: "light", displayMode: "fullscreen" }
         });
         return;
       }
@@ -169,7 +169,7 @@
       frame.contentWindow.postMessage({
         jsonrpc: "2.0",
         method: "ui/notifications/host-context-changed",
-        params: { hostContext: { theme: "light", displayMode: "inline" } }
+        params: { hostContext: { theme: "light", displayMode: "fullscreen" } }
       }, "*");
     });
   </script>

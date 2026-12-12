@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -22,6 +23,8 @@ import type { SearchResponse } from "./types.js";
 
 const SERVER_NAME = "search-channels";
 const CONSOLE_HTML_URL = new URL("../ui/search-console.html", import.meta.url);
+const PLUGIN_ICON_URL = new URL("../assets/icon.svg", import.meta.url);
+const PLUGIN_ICON_DATA_URI = `data:image/svg+xml;base64,${readFileSync(PLUGIN_ICON_URL).toString("base64")}`;
 
 const CONSOLE_RESOURCE_META = {
   "openai/widgetDescription":
@@ -39,6 +42,10 @@ const CONSOLE_RESOURCE_META = {
       resourceDomains: [],
       frameDomains: [],
     },
+  },
+  "openai/ui": {
+    preferredDisplayMode: "fullscreen",
+    availableDisplayModes: ["fullscreen"],
   },
 } as const;
 
@@ -94,7 +101,11 @@ async function readConsoleHtml(): Promise<string> {
 
 export function createSearchServer(): McpServer {
   const server = new McpServer(
-    { name: SERVER_NAME, version: PLUGIN_VERSION },
+    {
+      name: SERVER_NAME,
+      version: PLUGIN_VERSION,
+      icons: [{ src: PLUGIN_ICON_DATA_URI, mimeType: "image/svg+xml", sizes: ["any"] }],
+    },
     { instructions: INSTRUCTIONS }
   );
 
@@ -123,9 +134,9 @@ export function createSearchServer(): McpServer {
   server.registerTool(
     "open_search_console",
     {
-      title: "Open Search Channels Console",
+      title: "Search Channels",
       description:
-        "Open the interactive Search Channels management console. Use when the user asks to open, view, inspect, or manage the search dashboard, provider status, search settings, or recent results.",
+        "Open the full-screen Search Channels workspace. Use when the user asks to open, view, inspect, or manage the search dashboard, provider status, search settings, or recent results.",
       inputSchema: {},
       outputSchema: consoleOutputShape,
       annotations: {
@@ -136,6 +147,10 @@ export function createSearchServer(): McpServer {
       _meta: {
         ui: { resourceUri: SEARCH_CONSOLE_URI },
         "ui/resourceUri": SEARCH_CONSOLE_URI,
+        "openai/ui": {
+          entrypoints: [{ type: "global" }],
+          preferredModelDisplayMode: "fullscreen",
+        },
         "openai/outputTemplate": SEARCH_CONSOLE_URI,
         "openai/widgetAccessible": true,
         "openai/toolInvocation/invoking": "Opening Search Channels Console",

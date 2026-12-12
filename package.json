@@ -1,9 +1,9 @@
 {
   "name": "search-channels-plugin-workspace",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "GitHub-distributed Codex plugin with Exa and Keenable search, an interactive MCP App console, and cited evidence aggregation.",
+  "description": "GitHub-distributed Codex plugin with a bilingual full-screen sidebar workspace, Exa and Keenable search routing, and cited evidence aggregation.",
   "engines": {
     "node": ">=20"
   },

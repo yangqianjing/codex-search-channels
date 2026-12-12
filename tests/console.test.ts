@@ -56,7 +56,7 @@ test("console state exposes defaults and channel status without secrets", () => 
 
 test("search console resource uses the MCP Apps MIME type and versioned URI", () => {
   assert.equal(SEARCH_CONSOLE_MIME_TYPE, "text/html;profile=mcp-app");
-  assert.equal(SEARCH_CONSOLE_URI, "ui://search-channels/console-v1.html");
+  assert.equal(SEARCH_CONSOLE_URI, "ui://search-channels/console-v2.html");
 });
 
 
@@ -68,7 +68,16 @@ test("console HTML has a valid bridge and no external or persistent storage", as
 
   assert.equal(scripts.length, 1);
   await transform(scripts[0] ?? "", { loader: "js", format: "esm" });
-  for (const required of ["ui/initialize", "ui/notifications/tool-result", "tools/call"]) {
+  for (const required of [
+    "ui/initialize",
+    "ui/notifications/tool-result",
+    "tools/call",
+    "id=\"language-en\"",
+    "id=\"language-zh\"",
+    "function applyLanguage()",
+    "const ZH_TEXT =",
+    "Search Channels 控制台",
+  ]) {
     assert.equal(html.includes(required), true, `Missing ${required}`);
   }
   assert.equal(/<script[^>]+src=/i.test(html), false);

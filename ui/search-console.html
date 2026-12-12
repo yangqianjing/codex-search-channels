@@ -557,6 +557,7 @@
     .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 15px; border-top: 1px solid var(--border); }
     .form-validation { min-width: 0; color: var(--danger); font-size: 10px; font-weight: 600; }
     .form-validation:empty::before { color: var(--faint); font-weight: 500; content: "Select at least one channel."; visibility: hidden; }
+    :root[data-language="zh"] .form-validation:empty::before { content: "请至少选择一个渠道。"; }
     .search-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; }
     .key-note { display: inline-flex; align-items: center; gap: 5px; color: var(--faint); font-size: 8px; white-space: nowrap; }
     .key-note svg { width: 11px; height: 11px; }
@@ -659,6 +660,40 @@
     .error-message { margin-top: 10px; padding: 10px; color: var(--danger); background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 18%, var(--border)); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 9px; overflow-wrap: anywhere; text-align: left; white-space: pre-wrap; }
     .app-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 15px 2px 0; color: var(--faint); font-size: 8px; }
     .app-footer code { font-family: var(--font-mono); }
+    .language-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      min-height: 36px;
+      padding: 3px;
+      background: color-mix(in srgb, var(--surface) 84%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(12px);
+    }
+
+    .language-switch button {
+      min-width: 35px;
+      min-height: 28px;
+      padding: 4px 8px;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 760;
+      letter-spacing: 0.02em;
+      transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .language-switch button:hover { color: var(--text); }
+    .language-switch button[aria-pressed="true"] {
+      color: var(--text);
+      background: var(--surface-raised);
+      box-shadow: 0 1px 5px rgba(15, 18, 14, 0.1);
+    }
+
     .toast { position: fixed; z-index: 20; right: 16px; bottom: 16px; max-width: min(360px, calc(100vw - 32px)); padding: 10px 12px; color: var(--text); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow-lg); font-size: 10px; animation: toast-in 180ms ease-out; }
     .toast[data-kind="error"] { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 28%, var(--border)); }
 
@@ -729,10 +764,14 @@
         </div>
       </div>
       <div class="header-actions">
+        <div class="language-switch" role="group" aria-label="Interface language">
+          <button id="language-en" type="button" aria-label="Switch to English" aria-pressed="true">EN</button>
+          <button id="language-zh" type="button" aria-label="切换到中文" aria-pressed="false">中文</button>
+        </div>
         <div class="connection-chip" id="connection-chip" data-state="connecting" role="status" aria-live="polite">
           <span class="connection-dot" aria-hidden="true"></span>
           <span id="connection-status">Connecting</span>
-          <span class="version-label" id="version-label">v0.3.0</span>
+          <span class="version-label" id="version-label">v0.4.0</span>
         </div>
         <button class="icon-button" id="refresh-button" type="button" disabled>
           <span class="refresh-spinner" id="refresh-spinner" hidden aria-hidden="true"></span>
@@ -979,7 +1018,7 @@
     </section>
 
     <footer class="app-footer">
-      <span>Search Channels Console · <code id="footer-version">v0.3.0</code></span>
+      <span>Search Channels Console · <code id="footer-version">v0.4.0</code></span>
       <span>No keys are displayed or stored by this interface.</span>
     </footer>
   </div>
@@ -989,7 +1028,313 @@
   <script>
     "use strict";
 
-    const VISUAL_VERSION = "0.3.0";
+    const VISUAL_VERSION = "0.4.0";
+
+    const ZH_TEXT = Object.freeze({
+      "Search Channels": "Search Channels",
+      "Search Channels Console": "Search Channels 控制台",
+      "Search Channels Console ·": "Search Channels 控制台 ·",
+      "Search infrastructure": "搜索基础设施",
+      "Console": "控制台",
+      "Interface language": "界面语言",
+      "Switch to English": "切换到英文",
+      "Refresh": "刷新",
+      "Refreshing": "正在刷新",
+      "Connecting": "连接中",
+      "Connecting…": "连接中…",
+      "Connected": "已连接",
+      "Preview": "预览",
+      "No host": "无宿主",
+      "Preview mode": "预览模式",
+      "MCP host unavailable": "MCP 宿主不可用",
+      "Two channels. One evidence set.": "双渠道，一套证据。",
+      "Search wider.": "搜索更广。",
+      "Keep every source visible.": "让每个来源清晰可见。",
+      "Query Exa and Keenable together, deduplicate overlapping URLs, and review one provenance-rich result set without leaving Codex.": "同时查询 Exa 与 Keenable，自动去重重叠 URL，并在 Codex 内查看一套来源清晰的结果。",
+      "Routing defaults": "路由默认值",
+      "Default routing": "默认路由",
+      "Fallback": "回退策略",
+      "Strict": "严格",
+      "Output": "输出",
+      "Merged & cited": "合并并引用",
+      "Channel health": "渠道状态",
+      "Authentication and provider-specific search modes.": "身份验证与各渠道搜索模式。",
+      "Waiting for host snapshot": "等待宿主状态快照",
+      "Routing notes": "路由说明",
+      "NEW SEARCH": "新建搜索",
+      "Build your query": "构建查询",
+      "Choose channels, depth, and optional evidence filters.": "选择渠道、搜索深度和可选的证据过滤器。",
+      "Query": "查询",
+      "Describe the facts, pages, or comparison you need. For example: Compare the latest battery recycling regulations in the EU and California.": "描述你需要的事实、页面或比较内容。例如：比较欧盟和加州最新的电池回收法规。",
+      "Channels": "渠道",
+      "Checking": "检查中",
+      "Semantic web index": "语义网页索引",
+      "Web + realtime index": "网页 + 实时索引",
+      "Channel mode": "渠道模式",
+      "Exact selection": "精确选择",
+      "Preferred": "优先",
+      "Allow fallback": "允许回退",
+      "Only selected channels are queried. Failures are reported, never silently replaced.": "仅查询选中的渠道。失败会被明确报告，不会静默替换。",
+      "Search strategy": "搜索策略",
+      "Fast": "快速",
+      "Low latency": "低延迟",
+      "Balanced": "均衡",
+      "Default": "默认",
+      "Deep": "深度",
+      "Broad research": "广泛研究",
+      "Default quality/latency tradeoff for normal web search.": "常规网页搜索的默认质量/延迟平衡。",
+      "Maximum merged results": "最大合并结果数",
+      "Applied after URL deduplication across both channels.": "在两个渠道按 URL 去重后应用。",
+      "Advanced filters": "高级过滤器",
+      "Include domains": "包含域名",
+      "Comma or newline separated. Up to 20 domains or paths.": "使用逗号或换行分隔，最多 20 个域名或路径。",
+      "Exclude domains": "排除域名",
+      "Comma or newline separated. Exclusions override inclusion.": "使用逗号或换行分隔。排除规则优先于包含规则。",
+      "Published after": "发布于之后",
+      "Published before": "发布于之前",
+      "Search objective": "搜索目标",
+      "Optional: what a useful result must establish. Do not include private or personal data.": "可选：说明有用结果需要证明什么。不要填写私人或个人信息。",
+      "Credentials stay in the host environment": "凭据仅保留在宿主环境",
+      "HISTORY": "历史",
+      "Recent searches": "最近搜索",
+      "Memory only · last": "仅内存保存 · 最近",
+      "Clear": "清空",
+      "EVIDENCE": "证据",
+      "Unified results": "统一结果",
+      "Deduplicated by URL with provider provenance preserved.": "按 URL 去重，并保留渠道来源。",
+      "Ready": "就绪",
+      "No channels": "无渠道",
+      "Your evidence set starts here": "证据集从这里开始",
+      "Run a search to see a deduplicated result set with channel badges, source URLs, dates, snippets, warnings, and partial-failure details.": "运行搜索后，可查看按 URL 去重并带有渠道徽标、来源 URL、日期、摘要、警告和部分失败详情的结果集。",
+      "No keys are displayed or stored by this interface.": "此界面不会显示或存储任何密钥。",
+      "Available": "可用",
+      "Needs setup": "需要配置",
+      "Unavailable": "不可用",
+      "Awaiting host": "等待宿主",
+      "Unknown": "未知",
+      "Hidden until connected": "连接后显示",
+      "Shared public access": "共享公共访问",
+      "API key configured": "API Key 已配置",
+      "API key not configured": "API Key 未配置",
+      "Public endpoint · API key configured": "公共端点 · API Key 已配置",
+      "Authentication": "身份验证",
+      "Fast request": "快速请求映射",
+      "Balanced request": "均衡请求映射",
+      "Deep request": "深度请求映射",
+      "Open this console from Codex to load live channel status and run searches.": "请从 Codex 打开此控制台，以加载实时渠道状态并运行搜索。",
+      "list_search_channels returned an unexpected response shape.": "list_search_channels 返回了无法识别的响应结构。",
+      "Provider strategy mapping": "渠道策略映射",
+      "Console → provider": "控制台 → 渠道",
+      "Known limitations": "已知限制",
+      "No limitations reported.": "未报告限制。",
+      "Requires EXA_API_KEY in the Codex environment.": "需要在 Codex 环境中配置 EXA_API_KEY。",
+      "Deep strategy maps to the provider's pro mode.": "深度策略会映射到该渠道的 pro 模式。",
+      "Public access may have shared rate limits.": "公共访问可能共享速率限制。",
+      "Semantic search": "语义搜索",
+      "Web + realtime": "网页 + 实时",
+      "Search provider": "搜索渠道",
+      "fast": "快速",
+      "balanced": "均衡",
+      "deep": "深度",
+      "strict": "严格",
+      "preferred": "优先",
+      "Host snapshot loaded": "宿主状态快照已加载",
+      "Live status loaded": "实时状态已加载",
+      "Preview data": "预览数据",
+      "Open in Codex to search": "在 Codex 中打开后搜索",
+      "Search both channels": "搜索两个渠道",
+      "Searching…": "搜索中…",
+      "Select a channel": "选择渠道",
+      "Selected channels run first. Another available channel is used only when the selection returns no results.": "先运行选中的渠道；仅当选中渠道没有结果时，才会使用另一个可用渠道。",
+      "No searches this session": "本次会话尚无搜索",
+      "Completed queries can be restored or rerun here. Nothing is persisted.": "已完成的查询可在这里恢复或重新运行，不会持久化保存。",
+      "Restore": "恢复设置",
+      "Run again": "重新运行",
+      "Search settings restored.": "搜索设置已恢复。",
+      "Session history cleared.": "会话历史已清空。",
+      "Partial": "部分完成",
+      "Failed": "失败",
+      "No results": "无结果",
+      "Complete": "已完成",
+      "No channel completed": "没有渠道完成搜索",
+      "Partial results": "部分结果",
+      "Channel": "渠道",
+      "Warning": "警告",
+      "Search failed": "搜索失败",
+      "No usable results": "没有可用结果",
+      "No results matched this query": "没有结果匹配此查询",
+      "Review the channel errors above, verify authentication, and try again.": "请查看上方的渠道错误，确认身份验证后重试。",
+      "Try broader wording, remove date or domain filters, or switch to the deep strategy.": "尝试更宽泛的表述、移除日期或域名过滤，或改用深度策略。",
+      "Search could not be completed": "搜索未能完成",
+      "The query is preserved in the form so you can retry without losing your settings.": "查询内容已保留在表单中，你可以直接重试而不丢失设置。",
+      "Check the MCP host connection and try again.": "请检查 MCP 宿主连接后重试。",
+      "Unknown error": "未知错误",
+      "Unknown duration": "未知耗时",
+      "Unknown source": "未知来源",
+      "Untitled result": "无标题结果",
+      "No valid URL": "无效 URL",
+      "No snippet was provided for this result.": "此结果没有提供摘要。",
+      "Link disabled: only HTTP(S) URLs are allowed": "链接已禁用：仅允许 HTTP(S) URL",
+      "Channel status refreshed.": "渠道状态已刷新。",
+      "Could not refresh channel status.": "无法刷新渠道状态。",
+      "Reconnect to Codex before refreshing channel status.": "请先重新连接 Codex，再刷新渠道状态。",
+      "Open this console from Codex to run a live search.": "请从 Codex 打开控制台后运行实时搜索。",
+      "Search returned partial or failed channel results.": "搜索返回了部分结果或渠道失败结果。",
+      "Search completed with channel errors. See the results panel.": "搜索完成，但部分渠道出错。请查看结果面板。",
+      "Search failed. See the error details below.": "搜索失败，请查看下方错误详情。",
+      "Enter a search query before running the search.": "运行搜索前请输入查询。",
+      "Keep the query under 4,000 characters.": "查询不能超过 4,000 个字符。",
+      "Select Exa, Keenable, or both.": "请选择 Exa、Keenable 或两者。",
+      "Choose between 1 and 20 merged results.": "请选择 1 到 20 条合并结果。",
+      "Keep the search objective under 1,000 characters.": "搜索目标不能超过 1,000 个字符。",
+      "Use no more than 20 include and 20 exclude domains.": "包含和排除域名各不能超过 20 个。",
+      "Latency-sensitive lookup, such as current facts or quick documentation checks.": "适合低延迟查询，例如当前事实或快速文档检查。",
+      "Broader or more expensive research. Native depth varies by provider.": "适合更广泛或成本更高的研究。各渠道的深度能力不同。",
+      "Querying both sources, removing duplicate URLs, and assembling provenance.": "正在查询两个来源、去除重复 URL，并整理来源信息。",
+      "The MCP host returned a JSON-RPC error.": "MCP 宿主返回了 JSON-RPC 错误。",
+      "No MCP Apps host is available.": "当前没有可用的 MCP Apps 宿主。",
+      "MCP Apps initialization failed.": "MCP Apps 初始化失败。",
+      "This console is running without an MCP Apps host. You can inspect the layout, but live channel checks and searches require Codex.": "当前控制台未连接到 MCP Apps 宿主。你可以查看布局，但实时渠道检查和搜索需要 Codex。",
+      "The console could not connect to the parent Codex host. Reopen it from Search Channels and try again.": "控制台无法连接父级 Codex 宿主。请从 Search Channels 重新打开后再试。",
+      "Availability will be verified by the MCP server after the console connects to Codex.": "控制台连接 Codex 后，将由 MCP 服务端验证可用性。",
+      "Set EXA_API_KEY in the Codex host environment, then restart Codex. This console never displays key values.": "请在 Codex 宿主环境中设置 EXA_API_KEY，然后重启 Codex。此控制台不会显示密钥值。",
+      "Set KEENABLE_API_KEY in the Codex host environment, then restart Codex. This console never displays key values.": "请在 Codex 宿主环境中设置 KEENABLE_API_KEY，然后重启 Codex。此控制台不会显示密钥值。",
+      "Searching": "搜索中",
+      "Error": "错误",
+      "Retry may succeed.": "重试可能会成功。",
+      "Unexpected provider error.": "渠道发生未知错误。",
+      "Provider warning.": "渠道警告。",
+      "The MCP server marked this search as an error without returning channel details.": "MCP 服务端将此搜索标记为错误，但没有返回渠道详情。",
+      "The MCP tool returned an error without additional details.": "MCP 工具返回了错误，但没有提供更多详情。",
+      "The search tool returned no structured content.": "搜索工具没有返回结构化内容。",
+      "list_search_channels returned no structured content.": "list_search_channels 没有返回结构化内容。",
+      "Switch to Chinese": "切换到中文",
+      "JsonRpcError": "JSON-RPC 错误"
+    });
+
+    const ZH_PATTERNS = [
+      [/^(\d+) results?$/, (_, count) => `${count} 条结果`],
+      [/^(\d+) active$/, (_, count) => `已启用 ${count} 项`],
+      [/^via (.+)$/, (_, channels) => `来自 ${channels}`],
+      [/^Snapshot updated (.+)$/, (_, time) => `状态快照更新于 ${time}`],
+      [/^Console version (.+)$/, (_, version) => `控制台版本 ${version}`],
+      [/^Searching (.+)…$/, (_, channels) => `正在搜索 ${channels}…`],
+      [/^Search (.+)$/, (_, target) => `搜索 ${target}`],
+      [/^Published (.+)$/, (_, date) => `发布于 ${date}`],
+      [/^Author (.+)$/, (_, author) => `作者 ${author}`],
+      [/^Provider rank (\d+)$/, (_, rank) => `渠道排名 ${rank}`],
+      [/^(\d+) channel errors? occurred\. Results from the remaining channel are still shown below\.$/, (_, count) => `${count} 个渠道出错，其余渠道的结果仍显示在下方。`],
+      [/^(.+) failed( \(.+\))?$/, (_, channel, code = "") => `${channel} 搜索失败${code}`],
+      [/^(.+) · Warning$/, (_, channel) => `${channel} · 警告`],
+      [/^([\d.]+) ms$/, (_, value) => `${value} 毫秒`],
+      [/^([\d.]+) s$/, (_, value) => `${value} 秒`],
+      [/^The host did not respond to (.+) within (\d+) seconds\.$/, (_, method, seconds) => `MCP 宿主在 ${seconds} 秒内未响应 ${method}。`]
+    ];
+
+    function normalizeConsoleLanguage(value) {
+      const normalized = String(value || "").trim().toLowerCase();
+      if (normalized.startsWith("zh")) return "zh";
+      if (normalized.startsWith("en")) return "en";
+      return "";
+    }
+
+    function detectConsoleLanguage() {
+      const queryLanguage = normalizeConsoleLanguage(new URLSearchParams(window.location.search).get("lang"));
+      if (queryLanguage) return queryLanguage;
+      const locales = Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : [navigator.language];
+      return locales.some((locale) => String(locale || "").toLowerCase().startsWith("zh")) ? "zh" : "en";
+    }
+
+    function localizeText(value) {
+      const text = String(value ?? "");
+      if (state.language !== "zh" || !text) return text;
+      if (Object.prototype.hasOwnProperty.call(ZH_TEXT, text)) return ZH_TEXT[text];
+      for (const [pattern, translate] of ZH_PATTERNS) {
+        const match = text.match(pattern);
+        if (match) return translate(...match);
+      }
+      return text;
+    }
+
+    const staticTextSources = new WeakMap();
+    const staticAttributeSources = new WeakMap();
+    const DYNAMIC_I18N_IDS = [
+      "language-en",
+      "language-zh",
+      "connection-status",
+      "version-label",
+      "refresh-label",
+      "host-banner-title",
+      "host-banner-text",
+      "snapshot-time",
+      "channel-grid",
+      "guidance-list",
+      "channel-state-exa",
+      "channel-state-keenable",
+      "mode-note",
+      "strategy-note",
+      "filter-count",
+      "form-validation",
+      "search-button-text",
+      "results-state",
+      "results-summary",
+      "results-elapsed",
+      "results-channels",
+      "results-area",
+      "history-list",
+      "history-count",
+      "toast"
+    ];
+
+    function markDynamicI18nElements() {
+      for (const id of DYNAMIC_I18N_IDS) {
+        document.getElementById(id)?.setAttribute("data-i18n-dynamic", "");
+      }
+    }
+
+    function localizeWhitespace(value) {
+      const text = String(value ?? "");
+      const start = text.match(/^\s*/)?.[0] || "";
+      const end = text.match(/\s*$/)?.[0] || "";
+      const core = text.slice(start.length, text.length - end.length);
+      return `${start}${localizeText(core)}${end}`;
+    }
+
+    function localizeStaticDom() {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node) {
+        const parent = node.parentElement;
+        if (parent && !parent.closest("script, style, [data-i18n-dynamic]")) {
+          if (!staticTextSources.has(node)) staticTextSources.set(node, node.nodeValue || "");
+          node.nodeValue = localizeWhitespace(staticTextSources.get(node));
+        }
+        node = walker.nextNode();
+      }
+
+      for (const element of document.body.querySelectorAll("[placeholder], [aria-label]")) {
+        if (element.closest("script, style, [data-i18n-dynamic]")) continue;
+        if (!staticAttributeSources.has(element)) staticAttributeSources.set(element, new Map());
+        const sources = staticAttributeSources.get(element);
+        for (const attribute of ["placeholder", "aria-label"]) {
+          if (!element.hasAttribute(attribute)) continue;
+          if (!sources.has(attribute)) sources.set(attribute, element.getAttribute(attribute) || "");
+          element.setAttribute(attribute, localizeText(sources.get(attribute)));
+        }
+      }
+    }
+
+    function setLocalizedText(element, value) {
+      if (!element) return;
+      element.textContent = localizeText(value);
+    }
+
+    function setLocalizedAttribute(element, name, value) {
+      if (!element) return;
+      element.setAttribute(name, localizeText(value));
+    }
     const CHANNEL_ORDER = ["exa", "keenable"];
     const MAX_HISTORY = 6;
     const DEFAULT_CATALOG = {
@@ -1030,6 +1375,8 @@
     ];
 
     const dom = {
+      languageEn: document.getElementById("language-en"),
+      languageZh: document.getElementById("language-zh"),
       connectionChip: document.getElementById("connection-chip"),
       connectionStatus: document.getElementById("connection-status"),
       versionLabel: document.getElementById("version-label"),
@@ -1089,6 +1436,8 @@
       connection: "connecting",
       initialized: false,
       catalogLoaded: false,
+      language: detectConsoleLanguage(),
+      languageLocked: false,
       version: VISUAL_VERSION,
       generatedAt: null,
       channels: new Map(PREVIEW_CHANNELS.map((channel) => [channel.id, { ...channel }])),
@@ -1100,14 +1449,24 @@
       formInteracted: false,
       history: [],
       lastResponse: null,
+      lastView: { type: "initial" },
       toastTimer: 0
     };
 
-    function createElement(tag, className, text) {
+    function createElement(tag, className, text, options) {
       const node = document.createElement(tag);
       if (className) node.className = className;
-      if (text !== undefined && text !== null) node.textContent = String(text);
+      if (text !== undefined && text !== null) {
+        node.textContent = options?.raw ? String(text) : localizeText(String(text));
+      }
       return node;
+    }
+
+    function connectionLabel(mode) {
+      if (mode === "connected") return "Connected";
+      if (mode === "connecting") return "Connecting";
+      if (mode === "preview") return "Preview";
+      return "No host";
     }
 
     function clearNode(node) { node.replaceChildren(); }
@@ -1131,22 +1490,26 @@
 
     function formatElapsed(value) {
       const ms = Number(value);
-      if (!Number.isFinite(ms) || ms < 0) return "Unknown duration";
-      if (ms < 1000) return `${Math.round(ms)} ms`;
-      if (ms < 10000) return `${(ms / 1000).toFixed(2)} s`;
-      return `${(ms / 1000).toFixed(1)} s`;
+      if (!Number.isFinite(ms) || ms < 0) return localizeText("Unknown duration");
+      if (ms < 1000) return localizeText(`${Math.round(ms)} ms`);
+      if (ms < 10000) return localizeText(`${(ms / 1000).toFixed(2)} s`);
+      return localizeText(`${(ms / 1000).toFixed(1)} s`);
+    }
+
+    function dateLocale() {
+      return state.language === "zh" ? "zh-CN" : "en-US";
     }
 
     function formatTime(value) {
       const date = new Date(value);
       if (Number.isNaN(date.getTime())) return "";
-      return new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(date);
+      return new Intl.DateTimeFormat(dateLocale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(date);
     }
 
     function formatShortTime(value) {
       const date = new Date(value);
       if (Number.isNaN(date.getTime())) return "";
-      return new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(date);
+      return new Intl.DateTimeFormat(dateLocale(), { hour: "2-digit", minute: "2-digit" }).format(date);
     }
 
     function setVersion(value) {
@@ -1154,19 +1517,19 @@
       const normalized = value.trim().replace(/^v/i, "");
       state.version = normalized;
       const label = `v${normalized}`;
-      dom.versionLabel.textContent = label;
-      dom.footerVersion.textContent = label;
-      dom.versionLabel.title = `Console version ${label}`;
+      setLocalizedText(dom.versionLabel, label);
+      setLocalizedText(dom.footerVersion, label);
+      setLocalizedAttribute(dom.versionLabel, "title", `Console version ${label}`);
     }
 
     function setResultsState(label, tone) {
-      dom.resultsState.textContent = label;
+      setLocalizedText(dom.resultsState, label);
       dom.resultsState.dataset.tone = tone || "idle";
     }
 
     function showToast(message, kind) {
       window.clearTimeout(state.toastTimer);
-      dom.toast.textContent = String(message || "");
+      setLocalizedText(dom.toast, message || "");
       dom.toast.dataset.kind = kind || "info";
       dom.toast.hidden = false;
       state.toastTimer = window.setTimeout(() => { dom.toast.hidden = true; }, kind === "error" ? 6500 : 3600);
@@ -1180,18 +1543,18 @@
       dom.hostBanner.hidden = false;
       dom.hostBanner.dataset.state = mode;
       if (mode === "preview") {
-        dom.hostBannerTitle.textContent = "Preview mode";
-        dom.hostBannerText.textContent = "This console is running without an MCP Apps host. You can inspect the layout, but live channel checks and searches require Codex.";
+        setLocalizedText(dom.hostBannerTitle, "Preview mode");
+        setLocalizedText(dom.hostBannerText, "This console is running without an MCP Apps host. You can inspect the layout, but live channel checks and searches require Codex.");
       } else {
-        dom.hostBannerTitle.textContent = "MCP host unavailable";
-        dom.hostBannerText.textContent = "The console could not connect to the parent Codex host. Reopen it from Search Channels and try again.";
+        setLocalizedText(dom.hostBannerTitle, "MCP host unavailable");
+        setLocalizedText(dom.hostBannerText, "The console could not connect to the parent Codex host. Reopen it from Search Channels and try again.");
       }
     }
 
-    function setConnection(mode, label) {
+    function setConnection(mode) {
       state.connection = mode;
       dom.connectionChip.dataset.state = mode;
-      dom.connectionStatus.textContent = label || mode;
+      setLocalizedText(dom.connectionStatus, connectionLabel(mode));
       const canUseTools = mode === "connected";
       dom.refreshButton.disabled = !canUseTools || state.refreshLoading;
       updateSearchButton();
@@ -1202,7 +1565,7 @@
       dom.refreshButton.disabled = state.connection !== "connected" || state.refreshLoading;
       dom.refreshSpinner.hidden = !state.refreshLoading;
       dom.refreshIcon.hidden = state.refreshLoading;
-      dom.refreshLabel.textContent = state.refreshLoading ? "Refreshing" : "Refresh";
+      setLocalizedText(dom.refreshLabel, state.refreshLoading ? "Refreshing" : "Refresh");
     }
 
     function selectedChannels() {
@@ -1221,7 +1584,7 @@
         else if (channels.length === 1) label = `Search ${channelLabel(channels[0])}`;
         else label = "Select a channel";
       }
-      dom.searchButtonText.textContent = label;
+      setLocalizedText(dom.searchButtonText, label);
       dom.searchButton.disabled = state.searchLoading || state.connection !== "connected";
       dom.searchSpinner.hidden = !state.searchLoading;
       dom.searchButton.setAttribute("aria-busy", state.searchLoading ? "true" : "false");
@@ -1233,10 +1596,74 @@
       updateSearchButton();
     }
 
+    function updateLanguageControls() {
+      dom.languageEn.setAttribute("aria-pressed", state.language === "en" ? "true" : "false");
+      dom.languageZh.setAttribute("aria-pressed", state.language === "zh" ? "true" : "false");
+      dom.languageEn.setAttribute("aria-label", state.language === "zh" ? "切换到英文" : "Switch to English");
+      dom.languageZh.setAttribute("aria-label", state.language === "zh" ? "切换到中文" : "Switch to Chinese");
+    }
+
+    function renderCurrentView() {
+      const view = state.lastView || { type: "initial" };
+      if (view.type === "loading") {
+        renderLoadingResults(view.config);
+        return;
+      }
+      if (view.type === "response") {
+        renderSearchResponse(view.response, { isError: view.isError });
+        return;
+      }
+      if (view.type === "error") {
+        renderSearchToolError(view.message, view.query);
+        return;
+      }
+      renderInitialResults();
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.language === "zh" ? "zh-CN" : "en";
+      document.documentElement.dataset.language = state.language;
+      document.title = localizeText("Search Channels Console");
+      updateLanguageControls();
+      markDynamicI18nElements();
+      localizeStaticDom();
+      setVersion(state.version);
+      renderChannels();
+      renderGuidance();
+      renderHistory();
+      updateCharacterCounts();
+      updateFilterCount();
+      updateModeNote();
+      updateStrategyNote();
+      updateRefreshState();
+      setConnection(state.connection);
+      renderSnapshotTime();
+      renderCurrentView();
+    }
+
+    function setLanguage(language) {
+      const normalized = normalizeConsoleLanguage(language);
+      if (!normalized || normalized === state.language) {
+        if (normalized) state.languageLocked = true;
+        return;
+      }
+      state.language = normalized;
+      state.languageLocked = true;
+      applyLanguage();
+    }
+
     function applyHostContext(rawContext) {
       if (!rawContext || typeof rawContext !== "object") return;
       const context = rawContext.hostContext || rawContext.host_context || rawContext.context || rawContext;
       if (!context || typeof context !== "object") return;
+
+      if (!state.languageLocked) {
+        const hostLanguage = normalizeConsoleLanguage(context.locale || context.language || context.lang);
+        if (hostLanguage && hostLanguage !== state.language) {
+          state.language = hostLanguage;
+          applyLanguage();
+        }
+      }
 
       const theme = String(context.theme || context.colorScheme || context.color_scheme || "").toLowerCase();
       if (theme === "dark" || theme === "light") {
@@ -1457,16 +1884,16 @@
     function renderSnapshotTime() {
       if (state.generatedAt) {
         const formatted = formatTime(state.generatedAt);
-        dom.snapshotTime.textContent = formatted ? `Snapshot updated ${formatted}` : "Host snapshot loaded";
+        setLocalizedText(dom.snapshotTime, formatted ? `Snapshot updated ${formatted}` : "Host snapshot loaded");
         dom.snapshotTime.title = state.generatedAt;
         return;
       }
       if (state.catalogLoaded) {
-        dom.snapshotTime.textContent = "Live status loaded";
+        setLocalizedText(dom.snapshotTime, "Live status loaded");
         dom.snapshotTime.title = "";
         return;
       }
-      dom.snapshotTime.textContent = state.connection === "preview" ? "Preview data" : "Waiting for host snapshot";
+      setLocalizedText(dom.snapshotTime, state.connection === "preview" ? "Preview data" : "Waiting for host snapshot");
       dom.snapshotTime.title = "";
     }
 
@@ -1514,7 +1941,8 @@
       authFact.append(createElement("span", "fact-label", "Authentication"), createElement("span", "fact-value", authPresentation(channel)));
       const modeFact = createElement("div", "fact-box");
       const requestedDefault = state.defaults.strategy || "balanced";
-      modeFact.append(createElement("span", "fact-label", "Balanced request"), createElement("span", "fact-value", channel.strategies[requestedDefault] || channel.strategies.balanced || "—"));
+      const requestedLabel = `${requestedDefault.charAt(0).toUpperCase()}${requestedDefault.slice(1)} request`;
+      modeFact.append(createElement("span", "fact-label", requestedLabel), createElement("span", "fact-value", channel.strategies[requestedDefault] || channel.strategies.balanced || "—"));
       facts.append(authFact, modeFact);
 
       const strategyBlock = createElement("div", "strategy-block");
@@ -1561,12 +1989,12 @@
       for (const [id, badge] of pairs) {
         const channel = state.channels.get(id);
         if (!channel) {
-          badge.textContent = "Unknown";
+          setLocalizedText(badge, "Unknown");
           badge.dataset.state = "unknown";
           continue;
         }
         const presentation = channelStatusPresentation(channel);
-        badge.textContent = presentation.label;
+        setLocalizedText(badge, presentation.label);
         badge.dataset.state = presentation.state;
       }
     }
@@ -1608,14 +2036,17 @@
     }
 
     function updateModeNote() {
-      dom.modeNote.textContent = dom.modePreferred.checked
-        ? "Selected channels run first. Another available channel is used only when the selection returns no results."
-        : "Only selected channels are queried. Failures are reported, never silently replaced.";
+      setLocalizedText(
+        dom.modeNote,
+        dom.modePreferred.checked
+          ? "Selected channels run first. Another available channel is used only when the selection returns no results."
+          : "Only selected channels are queried. Failures are reported, never silently replaced."
+      );
     }
 
     function updateStrategyNote() {
       const strategy = document.querySelector('input[name="strategy"]:checked')?.value || "balanced";
-      dom.strategyNote.textContent = state.strategies[strategy] || DEFAULT_CATALOG.strategies[strategy];
+      setLocalizedText(dom.strategyNote, state.strategies[strategy] || DEFAULT_CATALOG.strategies[strategy]);
     }
 
     function updateCharacterCounts() {
@@ -1631,7 +2062,7 @@
         dom.publishedBefore.value.trim(),
         dom.objective.value.trim()
       ].filter(Boolean).length;
-      dom.filterCount.textContent = `${active} active`;
+      setLocalizedText(dom.filterCount, `${active} active`);
       dom.filterCount.hidden = active === 0;
     }
 
@@ -1712,6 +2143,7 @@
     }
 
     function renderInitialResults() {
+      state.lastView = { type: "initial" };
       clearNode(dom.resultsArea);
       dom.resultsMeta.hidden = true;
       const wrapper = createElement("div", "empty-state");
@@ -1730,6 +2162,7 @@
     }
 
     function renderLoadingResults(config) {
+      state.lastView = { type: "loading", config: JSON.parse(JSON.stringify(config)) };
       dom.resultsMeta.hidden = true;
       clearNode(dom.resultsArea);
       const wrapper = createElement("div", "loading-state");
@@ -1790,9 +2223,10 @@
 
       const safeUrl = safeHttpUrl(result.url);
       const title = createElement("h3", "result-title");
-      const titleText = typeof result.title === "string" && result.title.trim() ? result.title.trim() : "Untitled result";
+      const hasTitle = typeof result.title === "string" && Boolean(result.title.trim());
+      const titleText = hasTitle ? result.title.trim() : localizeText("Untitled result");
       if (safeUrl) {
-        const link = createElement("a", "", titleText);
+        const link = createElement("a", "", titleText, { raw: true });
         link.href = safeUrl;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
@@ -1805,7 +2239,7 @@
       const urlLine = createElement("div", "result-url-line");
       urlLine.append(createElement("span", "link-mark", "↗"));
       if (safeUrl) {
-        const urlLink = createElement("a", "result-url", safeUrl);
+        const urlLink = createElement("a", "result-url", safeUrl, { raw: true });
         urlLink.href = safeUrl;
         urlLink.target = "_blank";
         urlLink.rel = "noopener noreferrer";
@@ -1815,7 +2249,9 @@
         urlLine.append(createElement("span", "result-url", typeof result.url === "string" ? result.url : "No valid URL"));
       }
 
-      const snippet = createElement("p", "result-snippet", typeof result.snippet === "string" && result.snippet.trim() ? result.snippet.trim() : "No snippet was provided for this result.");
+      const snippet = typeof result.snippet === "string" && result.snippet.trim()
+        ? createElement("p", "result-snippet", result.snippet.trim(), { raw: true })
+        : createElement("p", "result-snippet", "No snippet was provided for this result.");
       card.append(top, title, urlLine);
       if (!safeUrl) card.append(createElement("span", "mini-badge", "Link disabled: only HTTP(S) URLs are allowed"));
       card.append(snippet);
@@ -1835,6 +2271,7 @@
     function renderSearchResponse(response, options) {
       const settings = options || {};
       state.lastResponse = response;
+      state.lastView = { type: "response", response, isError: Boolean(settings.isError) };
       dom.resultsArea.setAttribute("aria-busy", "false");
       dom.resultsMeta.hidden = false;
 
@@ -1856,9 +2293,9 @@
           : results.length === 0 ? "No results" : "Complete";
       setResultsState(stateLabel, tone);
 
-      dom.resultsSummary.textContent = `${results.length} result${results.length === 1 ? "" : "s"}`;
-      dom.resultsElapsed.textContent = formatElapsed(response.elapsed_ms);
-      dom.resultsChannels.textContent = used.length > 0 ? `via ${used.map((id) => channelLabel(id)).join(" + ")}` : "No channel completed";
+      setLocalizedText(dom.resultsSummary, `${results.length} result${results.length === 1 ? "" : "s"}`);
+      setLocalizedText(dom.resultsElapsed, formatElapsed(response.elapsed_ms));
+      setLocalizedText(dom.resultsChannels, used.length > 0 ? `via ${used.map((id) => channelLabel(id)).join(" + ")}` : "No channel completed");
 
       clearNode(dom.resultsArea);
       const issues = createElement("div", "issue-stack");
@@ -1868,7 +2305,7 @@
       for (const error of errors) {
         const channel = CHANNEL_ORDER.includes(error.channel) ? channelLabel(error.channel) : "Channel";
         const code = typeof error.code === "string" ? ` (${error.code})` : "";
-        const retry = error.retryable ? " Retry may succeed." : "";
+        const retry = error.retryable ? ` ${localizeText("Retry may succeed.")}` : "";
         issues.append(createIssueBanner("error", `${channel} failed${code}`, `${String(error.message || "Unexpected provider error.")}${retry}`));
       }
       for (const warning of warnings) {
@@ -1905,6 +2342,7 @@
 
     function renderSearchToolError(message, query) {
       state.lastResponse = null;
+      state.lastView = { type: "error", message, query };
       dom.resultsMeta.hidden = true;
       dom.resultsArea.setAttribute("aria-busy", "false");
       setResultsState("Error", "error");
@@ -1964,7 +2402,7 @@
         const empty = createElement("div", "history-empty");
         empty.append(
           createElement("strong", "", "No searches this session"),
-          document.createTextNode("Completed queries can be restored or rerun here. Nothing is persisted.")
+          document.createTextNode(localizeText("Completed queries can be restored or rerun here. Nothing is persisted."))
         );
         dom.historyList.append(empty);
         return;
@@ -1974,13 +2412,15 @@
       for (const entry of state.history) {
         const item = createElement("article", "history-item");
         const top = createElement("div", "history-item-top");
-        const query = createElement("p", "history-query", entry.config.query);
+        const query = createElement("p", "history-query", entry.config.query, { raw: true });
         query.title = entry.config.query;
         top.append(query, createElement("span", "history-time", formatShortTime(entry.timestamp)));
 
         const channelNames = entry.config.channels.map((id) => channelLabel(id)).join(" + ");
-        const countText = Number.isFinite(entry.resultCount) ? ` · ${entry.resultCount} results` : "";
-        const meta = createElement("div", "history-meta", `${channelNames} · ${entry.config.strategy} · ${entry.config.channel_mode}${countText}`);
+        const countText = Number.isFinite(entry.resultCount) ? ` · ${localizeText(`${entry.resultCount} results`)}` : "";
+        const strategyLabel = localizeText(entry.config.strategy);
+        const modeLabel = localizeText(entry.config.channel_mode);
+        const meta = createElement("div", "history-meta", `${channelNames} · ${strategyLabel} · ${modeLabel}${countText}`, { raw: true });
 
         const actions = createElement("div", "history-actions");
         const restore = createElement("button", "history-action", "Restore");
@@ -2098,7 +2538,7 @@
       const config = readFormConfig();
       const validation = validateConfig(config);
       if (validation) {
-        dom.formValidation.textContent = validation;
+        setLocalizedText(dom.formValidation, validation);
         if (!config.channels.length) {
           if (dom.channelExa) dom.channelExa.focus();
         } else {
@@ -2172,22 +2612,22 @@
     async function initializeApp() {
       renderSnapshotTime();
       if (!bridge.hostAvailable) {
-        setConnection("preview", "Preview");
+        setConnection("preview");
         renderSnapshotTime();
         return;
       }
 
-      setConnection("connecting", "Connecting");
+      setConnection("connecting");
       try {
         const result = await bridge.initialize();
         state.initialized = true;
-        setConnection("connected", "Connected");
+        setConnection("connected");
         if (result && typeof result === "object") applyHostContext(result.hostContext || result.host_context || result.context || result);
         window.setTimeout(() => {
           if (!state.catalogLoaded && state.connection === "connected") void refreshChannels({ silent: true });
         }, 450);
       } catch (error) {
-        setConnection("offline", "No host");
+        setConnection("offline");
         renderSnapshotTime();
         showToast(error instanceof Error ? error.message : "MCP Apps initialization failed.", "error");
       }
@@ -2221,6 +2661,9 @@
 
     dom.refreshButton.addEventListener("click", () => { void refreshChannels(); });
 
+    dom.languageEn.addEventListener("click", () => setLanguage("en"));
+    dom.languageZh.addEventListener("click", () => setLanguage("zh"));
+
     dom.clearHistory.addEventListener("click", () => {
       state.history = [];
       renderHistory();
@@ -2232,16 +2675,10 @@
       onHostContext: applyHostContext
     });
 
-    setVersion(VISUAL_VERSION);
-    renderChannels();
-    renderGuidance();
-    renderHistory();
-    updateCharacterCounts();
-    updateFilterCount();
+    markDynamicI18nElements();
     applyFormDefaults();
-    updateRefreshState();
-    renderInitialResults();
-    setConnection(bridge.hostAvailable ? "connecting" : "preview", bridge.hostAvailable ? "Connecting" : "Preview");
+    state.connection = bridge.hostAvailable ? "connecting" : "preview";
+    applyLanguage();
     void initializeApp();
   </script>
 </body>

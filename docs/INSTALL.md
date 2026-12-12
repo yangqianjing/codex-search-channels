@@ -35,7 +35,7 @@ plugins/search-channels/
 ## Install a pinned release
 
 ```powershell
-codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.3.0
+codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.4.0
 codex plugin add search-channels@search-channels
 ```
 
@@ -98,9 +98,16 @@ Expected behavior:
 - `channel_mode` is `strict`.
 - Results include both channel provenance and source URLs.
 
-### Verify the console
+### Verify the console and sidebar
 
-In a new Codex conversation, ask:
+After updating the plugin, fully restart Codex. Open **Search Channels** from the
+global sidebar: it should launch a full-screen web workspace directly, without
+requiring a chat prompt. If it first appears under the sidebar's **More / ⋯**
+menu, select it there and use Codex's pin control to keep the Search Channels
+icon on the left rail. The plugin can request a global entrypoint, but Codex
+controls whether and where that entry is pinned.
+
+You can also use a new Codex conversation and ask:
 
 ```text
 打开 Search Channels 控制台
@@ -108,12 +115,16 @@ In a new Codex conversation, ask:
 
 Expected behavior:
 
-- Codex calls `open_search_console` instead of substituting `search_web`.
-- Codex renders the Search Channels Console through MCP Apps.
+- The plugin exposes a global `open_search_console` entrypoint in Codex.
+- Clicking the sidebar entry or calling the tool renders the same Search Channels
+  Console through MCP Apps.
+- The `EN / 中文` control switches the entire interface between English and
+  Simplified Chinese.
 - The dashboard shows Exa and Keenable availability, key-configured state,
   search settings, results with provider provenance, and errors or warnings.
 - Recent searches are kept for the current session only.
 - Key values are never shown in the UI.
+- The sidebar icon and plugin logo identify the entry without opening a chat.
 
 The console is a status and search interface, not a key editor. API keys remain
 user-level environment variables and must be set before Codex starts. Codex

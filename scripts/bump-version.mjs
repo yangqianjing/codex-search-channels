@@ -45,7 +45,9 @@ for (const relativePath of ["ui/search-console.html", "ui/console-harness.html"]
   if (source === undefined) continue;
   const next = source
     .replace(/const VISUAL_VERSION = "[^"]+";/, `const VISUAL_VERSION = "${requested}";`)
-    .replace(/version: "\d+\.\d+\.\d+(?:-[^"]+)?",(?=\r?\n\s+generated_at:)/, `version: "${requested}",`);
+    .replace(/version: "\d+\.\d+\.\d+(?:-[^"]+)?",(?=\r?\n\s+generated_at:)/, `version: "${requested}",`)
+    .replace(/(<span class="version-label" id="version-label">)v[^<]+(<\/span>)/, `$1v${requested}$2`)
+    .replace(/(<code id="footer-version">)v[^<]+(<\/code>)/, `$1v${requested}$2`);
   if (next === source) continue;
   await writeFile(path, next, "utf8");
   updates.push(relativePath);

@@ -12,7 +12,7 @@ import {
 } from "./types.js";
 import { PLUGIN_VERSION } from "./version.js";
 
-export const SEARCH_CONSOLE_URI = "ui://search-channels/console-v1.html";
+export const SEARCH_CONSOLE_URI = "ui://search-channels/console-v2.html";
 export const SEARCH_CONSOLE_MIME_TYPE = "text/html;profile=mcp-app";
 
 export const STRATEGY_DESCRIPTIONS: Record<SearchStrategy, string> = {

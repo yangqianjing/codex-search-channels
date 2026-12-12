@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const CONSOLE_URI = "ui://search-channels/console-v1.html";
+const CONSOLE_URI = "ui://search-channels/console-v2.html";
 const CONSOLE_MIME_TYPE = "text/html;profile=mcp-app";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -36,6 +36,13 @@ try {
   if (consoleTool._meta?.ui?.resourceUri !== CONSOLE_URI) {
     throw new Error("open_search_console is not linked to the Search Console resource.");
   }
+  const entrypoints = consoleTool._meta?.["openai/ui"]?.entrypoints || [];
+  if (!entrypoints.some((entrypoint) => entrypoint.type === "global")) {
+    throw new Error("open_search_console does not expose a global sidebar entrypoint.");
+  }
+  if (consoleTool._meta?.["openai/ui"]?.preferredModelDisplayMode !== "fullscreen") {
+    throw new Error("open_search_console is not configured to open fullscreen.");
+  }
 
   const resources = await client.listResources();
   const consoleResource = resources.resources.find((resource) => resource.uri === CONSOLE_URI);
@@ -43,11 +50,25 @@ try {
   if (!consoleResource || consoleResource.mimeType !== CONSOLE_MIME_TYPE) {
     throw new Error("Search Console MCP App resource is missing or has the wrong MIME type.");
   }
+  const resourceUiMeta = consoleResource._meta?.["openai/ui"];
+  if (resourceUiMeta?.preferredDisplayMode !== "fullscreen") {
+    throw new Error("Search Console resource does not prefer fullscreen display.");
+  }
+  if (!resourceUiMeta?.availableDisplayModes?.includes("fullscreen")) {
+    throw new Error("Search Console resource does not advertise fullscreen display.");
+  }
 
   const resource = await client.readResource({ uri: CONSOLE_URI });
   const html = resource.contents[0]?.text;
-  if (typeof html !== "string" || !html.includes("ui/initialize") || !html.includes("tools/call")) {
-    throw new Error("Search Console HTML does not contain the expected MCP Apps bridge.");
+  if (
+    typeof html !== "string" ||
+    !html.includes("ui/initialize") ||
+    !html.includes("tools/call") ||
+    !html.includes("language-en") ||
+    !html.includes("language-zh") ||
+    !html.includes("Search Channels 控制台")
+  ) {
+    throw new Error("Search Console HTML does not contain the expected bridge or bilingual interface.");
   }
 
   const consoleResult = await client.callTool({

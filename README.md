@@ -1,7 +1,7 @@
 # Search Channels for Codex
 
-A GitHub-distributable Codex plugin for web search with explicit channel and
-search-method control. It supports **Exa** and **Keenable**, queries both by
+A GitHub-distributable Codex plugin with a full-screen sidebar workspace for
+web search, explicit channel and search-method control. It supports **Exa** and **Keenable**, queries both by
 default, preserves provider provenance, deduplicates results, and turns them into
 one cited evidence set.
 
@@ -17,9 +17,13 @@ one cited evidence set.
   native modes.
 - **Normalized evidence:** results are URL-deduplicated and annotated with
   `channel` and `channels` provenance.
-- **Search Channels Console:** an interactive MCP App dashboard for channel
-  status, search settings, result provenance, errors, warnings, and session-only
-  recent searches.
+- **Sidebar web workspace:** Search Channels registers a global Codex sidebar
+  entrypoint and opens a full-screen MCP App without requiring a chat prompt.
+- **English and Simplified Chinese:** switch the interface language at any time
+  with the `EN / 中文` control.
+- **Search Channels Console:** an interactive dashboard for channel status,
+  search settings, result provenance, errors, warnings, and session-only recent
+  searches.
 - **One-command install:** Codex can install directly from this repository's
   marketplace.
 
@@ -41,7 +45,7 @@ codex plugin add search-channels@search-channels
 For reproducible installs, pin a release tag:
 
 ```powershell
-codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.3.0
+codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.4.0
 codex plugin add search-channels@search-channels
 ```
 
@@ -114,8 +118,12 @@ Examples:
 
 ### Open the console
 
-The plugin includes an interactive Search Channels Console rendered by MCP Apps.
-Ask Codex:
+After installing and fully restarting Codex, open **Search Channels** from the
+global sidebar. It launches the full-screen web workspace directly, with no chat
+prompt required. If Codex shows the app under the sidebar's **More / ⋯** menu,
+choose **Search Channels** and use the host's pin control to keep its icon on the
+left rail. Pinning is controlled by Codex, not by the plugin. The same console
+remains available from the conversation when you ask Codex:
 
 ```text
 打开 Search Channels 控制台
@@ -125,13 +133,14 @@ Ask Codex:
 查看 Search Channels 控制台里的渠道状态
 ```
 
-Codex opens it with the `open_search_console` MCP tool. The dashboard shows
-whether Exa and Keenable are available and whether their environment-based keys
-are configured without exposing key values. You can choose channels, channel
-mode, and strategy; run searches; inspect deduplicated results and provider
-provenance; review errors and warnings; and view recent searches for the current
-session only. Maintainer details for the integration are in
-[docs/MCP-APP.md](docs/MCP-APP.md).
+Codex opens it with the `open_search_console` MCP tool. The sidebar and
+conversation surfaces render the same dashboard. Use **EN / 中文** to switch
+between English and Simplified Chinese. The dashboard shows whether Exa and
+Keenable are available and whether their environment-based keys are configured
+without exposing key values. You can choose channels, channel mode, and strategy;
+run searches; inspect deduplicated results and provider provenance; review errors
+and warnings; and view recent searches for the current session only. Maintainer
+details for the integration are in [docs/MCP-APP.md](docs/MCP-APP.md).
 
 Normal searches use:
 
@@ -163,7 +172,7 @@ codex plugin marketplace upgrade search-channels
 codex plugin add search-channels@search-channels
 ```
 
-Restart Codex after the version changes. Tags such as `v0.3.0` also produce a
+Restart Codex after the version changes. Tags such as `v0.4.0` also produce a
 downloadable release ZIP and SHA-256 checksum through GitHub Actions.
 
 ## Architecture
@@ -171,8 +180,9 @@ downloadable release ZIP and SHA-256 checksum through GitHub Actions.
 - **Plugin** packages the installable artifact and presentation metadata.
 - **MCP server** performs deterministic channel routing, HTTP requests,
   normalization, deduplication, and error reporting.
-- **MCP App console** provides the interactive channel dashboard, search form,
-  result viewer, and session-only history.
+- **MCP App console** registers a global sidebar entrypoint and fullscreen
+  display mode while providing the interactive channel dashboard, search form,
+  result viewer, bilingual interface, and session-only history.
 - **Skill** defines when to search or open the console, how to choose a method,
   and how to aggregate and cite the evidence.
 - **Global guidance** makes the plugin the preferred search entry point across
@@ -186,6 +196,9 @@ downloadable release ZIP and SHA-256 checksum through GitHub Actions.
 ├── src/
 ├── tests/
 ├── scripts/
+├── assets/
+│   ├── icon.svg
+│   └── icon-dark.svg
 ├── ui/
 │   ├── search-console.html
 │   └── console-harness.html
@@ -194,6 +207,9 @@ downloadable release ZIP and SHA-256 checksum through GitHub Actions.
     ├── mcp.json
     ├── .mcp.json
     ├── .codex-plugin/plugin.json
+    ├── assets/
+    │   ├── icon.svg
+    │   └── icon-dark.svg
     ├── dist/server.mjs
     ├── ui/search-console.html
     └── skills/search-router/SKILL.md
@@ -230,11 +246,11 @@ Release steps are documented in [docs/PUBLISHING.md](docs/PUBLISHING.md). In
 short:
 
 ```powershell
-npm run bump-version -- 0.3.1
+npm run bump-version -- 0.4.1
 npm run check
 git add .
-git commit -m "release v0.3.1"
-git tag v0.3.1
+git commit -m "release v0.4.1"
+git tag v0.4.1
 git push origin main --tags
 ```
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "search-channels",
-  "version": "0.3.0",
-  "description": "Route web searches across Exa and Keenable with an interactive MCP App console, explicit channel selection, search strategies, strict/preferred fallback, and normalized results.",
+  "version": "0.4.0",
+  "description": "Route web searches across Exa and Keenable from a bilingual full-screen Codex sidebar workspace with explicit channel selection, search strategies, strict/preferred fallback, and normalized results.",
   "license": "MIT",
   "keywords": [
     "web-search",
@@ -14,5 +14,32 @@
     "mcp",
     "dashboard",
     "mcp-app"
-  ]
+  ],
+  "author": {
+    "name": "Search Channels contributors"
+  },
+  "homepage": "https://github.com/yangqianjing/codex-search-channels",
+  "repository": "https://github.com/yangqianjing/codex-search-channels",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Search Channels",
+        "shortDescription": "Dual-channel web search for Codex",
+        "longDescription": "Open a full-screen search workspace from the Codex sidebar. Route searches across Exa and Keenable, choose strict or preferred channel behavior, inspect provider health, and review deduplicated results with source provenance. The interface supports English and Simplified Chinese.",
+        "developerName": "Search Channels contributors",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Read"
+        ],
+        "defaultPrompt": "Open Search Channels and search the web using my selected channel strategy.",
+        "websiteURL": "https://github.com/yangqianjing/codex-search-channels",
+        "logo": "./assets/icon.svg",
+        "logoDark": "./assets/icon-dark.svg",
+        "composerIcon": "./assets/icon.svg",
+        "brandColor": "#215DFF"
+      }
+    }
+  }
 }
