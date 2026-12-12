@@ -964,6 +964,71 @@
       .hero-stats { grid-template-columns: 1fr; }
       .channel-card { padding: 14px; }
       .segmented span { min-height: 40px; }
+    }    /* Read-only skill document and daily usage details. */
+    .strategy-section { margin-bottom: 20px; }
+    .strategy-heading { align-items: center; }
+    .strategy-heading .icon-button { flex: 0 0 auto; }
+    .strategy-panel {
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+    .strategy-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 11px 14px;
+      background: var(--surface-hover);
+      border-bottom: 1px solid var(--border);
+    }
+    .strategy-file-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 9px; min-width: 0; }
+    .strategy-file { color: var(--text); font-family: var(--font-mono); font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+    .strategy-readonly { padding: 2px 6px; color: var(--muted); background: var(--surface-subtle); border-radius: 999px; font-size: 10px; font-weight: 600; }
+    .strategy-updated { flex: 0 0 auto; color: var(--faint); font-family: var(--font-mono); font-size: 10px; }
+    .strategy-raw {
+      max-height: 430px;
+      margin: 0;
+      padding: 16px 18px;
+      overflow: auto;
+      color: var(--text);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      tab-size: 2;
+    }
+    .usage-today {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .usage-today-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+    .usage-today-label { color: var(--text); font-size: 11px; font-weight: 650; }
+    .usage-today-date { color: var(--faint); font-family: var(--font-mono); font-size: 10px; font-weight: 500; }
+    .usage-today-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .usage-today-metric { min-width: 0; padding: 7px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+    .usage-today-metric span { display: block; color: var(--faint); font-size: 10px; }
+    .usage-today-metric strong { display: block; margin-top: 2px; overflow: hidden; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .usage-daily-title { margin: 10px 0 5px; color: var(--faint); font-size: 10px; font-weight: 600; }
+    .usage-days { display: grid; gap: 3px; }
+    .usage-day-row { display: grid; grid-template-columns: minmax(52px, 0.8fr) repeat(2, minmax(0, 1fr)); gap: 5px; align-items: center; padding: 4px 6px; color: var(--muted); border-radius: 6px; font-size: 10px; }
+    .usage-day-row:nth-child(even) { background: var(--surface); }
+    .usage-day-row span:nth-child(2), .usage-day-row span:nth-child(3) { text-align: right; font-family: var(--font-mono); }
+    .usage-day-row[data-today="true"] { color: var(--text); background: var(--accent-soft); font-weight: 650; }
+    .usage-updated { margin: 7px 0 0; color: var(--faint); font-family: var(--font-mono); font-size: 10px; }
+    @media (max-width: 700px) {
+      .strategy-heading { align-items: flex-start; }
+      .strategy-toolbar { align-items: flex-start; flex-direction: column; }
+      .strategy-updated { white-space: normal; }
+    }
+    @media (max-width: 480px) {
+      .usage-today-grid { grid-template-columns: 1fr; }
+      .strategy-raw { padding: 13px; font-size: 11px; }
     }  </style>
 </head>
 <body>
@@ -990,7 +1055,7 @@
         <div class="connection-chip" id="connection-chip" data-state="connecting" role="status" aria-live="polite">
           <span class="connection-dot" aria-hidden="true"></span>
           <span id="connection-status">Connecting</span>
-          <span class="version-label" id="version-label">v0.4.1</span>
+          <span class="version-label" id="version-label">v0.4.2</span>
         </div>
         <button class="icon-button" id="refresh-button" type="button" disabled>
           <span class="refresh-spinner" id="refresh-spinner" hidden aria-hidden="true"></span>
@@ -1039,6 +1104,32 @@
           <h3>Routing notes</h3>
           <ul class="guidance-list" id="guidance-list"></ul>
         </div>
+      </div>
+    </section>
+
+    <section class="content-section strategy-section" aria-labelledby="strategy-heading">
+      <div class="section-heading strategy-heading">
+        <div>
+          <h2 id="strategy-heading">Search strategy</h2>
+          <p>Read-only view of the search router's SKILL.md.</p>
+        </div>
+        <button class="icon-button" id="strategy-toggle" type="button" aria-expanded="false" aria-controls="strategy-panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"></path>
+            <path d="M5 4.5v17M9 7h6M9 11h6"></path>
+          </svg>
+          <span id="strategy-toggle-label">View SKILL.md</span>
+        </button>
+      </div>
+      <div class="strategy-panel" id="strategy-panel" hidden>
+        <div class="strategy-toolbar">
+          <div class="strategy-file-group">
+            <span class="strategy-file" id="strategy-source">skills/search-router/SKILL.md</span>
+            <span class="strategy-readonly">Read only</span>
+          </div>
+          <span class="strategy-updated" id="strategy-updated"></span>
+        </div>
+        <pre class="strategy-raw" id="strategy-content" aria-live="polite">Loading skill…</pre>
       </div>
     </section>
 
@@ -1237,7 +1328,7 @@
     </section>
 
     <footer class="app-footer">
-      <span>Search Channels Console · <code id="footer-version">v0.4.1</code></span>
+      <span>Search Channels Console · <code id="footer-version">v0.4.2</code></span>
       <span>No keys are displayed or stored by this interface.</span>
     </footer>
   </div>
@@ -1247,12 +1338,30 @@
   <script>
     "use strict";
 
-    const VISUAL_VERSION = "0.4.1";
+    const VISUAL_VERSION = "0.4.2";
 
     const ZH_TEXT = Object.freeze({
       "Search Channels": "Search Channels",
       "Search Channels Console": "Search Channels 控制台",
       "Balance & usage": "余额与用量",
+      "Read-only view of the search router's SKILL.md.": "只读查看搜索路由器的 SKILL.md。",
+      "View SKILL.md": "查看 SKILL.md",
+      "Hide SKILL.md": "收起 SKILL.md",
+      "Read only": "只读",
+      "Exa requires EXA_API_KEY. Keenable works without a key through its shared public endpoint.": "Exa 需要 EXA_API_KEY。Keenable 无需密钥即可通过共享公共端点使用。",
+      "An explicit user channel choice must be passed to search_web with channel_mode=strict.": "用户明确指定渠道时，必须将对应渠道及 channel_mode=strict 传给 search_web。",
+      "Use channel_mode=preferred only when the user permits another channel as a fallback.": "仅当用户允许回退到其他渠道时，才使用 channel_mode=preferred。",
+      "API keys must be configured in the environment before Codex starts and must never be pasted into chat.": "API 密钥必须在 Codex 启动前配置到环境变量中，切勿粘贴到聊天里。",
+      "Both channels are queried by default.": "默认同时查询两个渠道。",
+      "Strict mode never substitutes another provider.": "严格模式不会替换为其他渠道。",
+      "Loading skill…": "正在加载 skill…",
+      "get_search_strategy returned no document.": "get_search_strategy 没有返回文档。",
+      "Could not load SKILL.md.": "无法加载 SKILL.md。",
+      "Today · UTC": "今天 · UTC",
+      "Queries": "查询次数",
+      "Requests": "请求数",
+      "Spend": "消耗金额",
+      "Last 7 days · UTC": "最近 7 天 · UTC",
       "Loading": "加载中",
       "Live": "实时",
       "Partial": "部分可用",
@@ -1262,6 +1371,7 @@
       "Usage loads with the next host refresh.": "下次刷新宿主状态时加载用量。",
       "Connect to Codex to load provider balance.": "连接 Codex 后加载渠道余额。",
       "Usage totals cover the whole Keenable organization, not only this key.": "用量统计覆盖整个 Keenable 组织，不仅限于当前密钥。",
+      "Usage totals use UTC daily buckets and cover the whole Keenable organization, not only this key.": "用量按 UTC 日统计，并覆盖整个 Keenable 组织，不仅限于当前密钥。",
       "Keenable balance could not be loaded.": "无法加载 Keenable 余额。",
       "Keenable usage history could not be loaded.": "无法加载 Keenable 用量历史。",
       "Using EXA_API_KEY; Exa Team Management may require EXA_SERVICE_KEY.": "当前使用 EXA_API_KEY；Exa Team Management 可能需要 EXA_SERVICE_KEY。",
@@ -1470,6 +1580,9 @@
       [/^The host did not respond to (.+) within (\d+) seconds\.$/, (_, method, seconds) => `MCP 宿主在 ${seconds} 秒内未响应 ${method}。`],
       [/^(\d+)d spend$/, (_, days) => `${days} 天支出`],
       [/^(\d+) requests · (\d+) credits in (\d+) days$/, (_, requests, credits, days) => `${days} 天内 ${requests} 次请求 · ${credits} credits`],
+      [/^(\d+) queries$/, (_, count) => `${count} 次查询`],
+      [/^Updated (.+) UTC$/, (_, time) => `更新于 ${time} UTC`],
+      [/^Updated (.+)$/, (_, time) => `更新于 ${time}`],
       [/^(\d+) days?$/, (_, days) => `${days} 天`]
     ];
 
@@ -1513,6 +1626,10 @@
       "snapshot-time",
       "channel-grid",
       "guidance-list",
+      "strategy-toggle-label",
+      "strategy-source",
+      "strategy-updated",
+      "strategy-content",
       "channel-state-exa",
       "channel-state-keenable",
       "mode-note",
@@ -1633,6 +1750,12 @@
       channelGrid: document.getElementById("channel-grid"),
       guidancePanel: document.getElementById("guidance-panel"),
       guidanceList: document.getElementById("guidance-list"),
+      strategyToggle: document.getElementById("strategy-toggle"),
+      strategyToggleLabel: document.getElementById("strategy-toggle-label"),
+      strategyPanel: document.getElementById("strategy-panel"),
+      strategySource: document.getElementById("strategy-source"),
+      strategyUpdated: document.getElementById("strategy-updated"),
+      strategyContent: document.getElementById("strategy-content"),
       snapshotTime: document.getElementById("snapshot-time"),
       form: document.getElementById("search-form"),
       query: document.getElementById("search-query"),
@@ -1686,6 +1809,9 @@
       usage: new Map(),
       usageLoading: false,
       usageGeneratedAt: null,
+      strategyLoaded: false,
+      strategyLoading: false,
+      strategyDocument: null,
       defaults: { ...DEFAULT_CATALOG.defaults, channels: [...DEFAULT_CATALOG.defaults.channels] },
       strategies: { ...DEFAULT_CATALOG.strategies },
       guidance: [],
@@ -1751,6 +1877,11 @@
       return new Intl.DateTimeFormat(dateLocale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(date);
     }
 
+    function formatUtcTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat(dateLocale(), { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "UTC" }).format(date);
+    }
     function formatShortTime(value) {
       const date = new Date(value);
       if (Number.isNaN(date.getTime())) return "";
@@ -1875,6 +2006,12 @@
       setVersion(state.version);
       renderChannels();
       renderGuidance();
+      updateStrategyToggle();
+      if (state.strategyDocument) {
+        renderStrategyDocument(state.strategyDocument);
+      } else if (!state.strategyLoaded) {
+        setLocalizedText(dom.strategyContent, "Loading skill…");
+      }
       renderHistory();
       updateCharacterCounts();
       updateFilterCount();
@@ -2057,6 +2194,20 @@
       };
     }
 
+    function normalizeUsageDay(raw) {
+      if (!raw || typeof raw !== "object" || typeof raw.date !== "string") return null;
+      const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+      return {
+        date: raw.date,
+        search: number(raw.search),
+        fetch: number(raw.fetch),
+        select: number(raw.select),
+        extract: number(raw.extract),
+        requests: number(raw.requests),
+        credits: number(raw.credits),
+        cost_usd: number(raw.cost_usd)
+      };
+    }
     function normalizeUsage(raw) {
       if (!raw || typeof raw !== "object" || !CHANNEL_ORDER.includes(raw.id)) return null;
       const balance = raw.balance && typeof raw.balance === "object"
@@ -2071,7 +2222,12 @@
             period_days: Number(raw.usage.period_days) || 30,
             requests: Number.isFinite(Number(raw.usage.requests)) ? Number(raw.usage.requests) : undefined,
             credits: Number.isFinite(Number(raw.usage.credits)) ? Number(raw.usage.credits) : undefined,
-            cost_usd: Number.isFinite(Number(raw.usage.cost_usd)) ? Number(raw.usage.cost_usd) : undefined
+            cost_usd: Number.isFinite(Number(raw.usage.cost_usd)) ? Number(raw.usage.cost_usd) : undefined,
+            timezone: raw.usage.timezone === "UTC" ? "UTC" : "UTC",
+            today: normalizeUsageDay(raw.usage.today),
+            daily: Array.isArray(raw.usage.daily)
+              ? raw.usage.daily.map(normalizeUsageDay).filter(Boolean)
+              : []
           }
         : null;
       return {
@@ -2103,6 +2259,12 @@
       if (!balance || !Number.isFinite(Number(balance.amount))) return "—";
       const currency = String(balance.currency || "usd").toUpperCase();
       return `${currency} ${balance.amount_text || Number(balance.amount).toFixed(2)}`;
+    }
+
+    function formatUsd(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return "—";
+      return `$${amount.toFixed(3)}`;
     }
 
     function createUsageBlock(channel) {
@@ -2143,6 +2305,50 @@
         const requests = Number.isFinite(usage.usage.requests) ? `${usage.usage.requests}` : "—";
         const credits = Number.isFinite(usage.usage.credits) ? `${usage.usage.credits}` : "—";
         block.append(createElement("p", "usage-detail", `${requests} requests · ${credits} credits in ${usage.usage.period_days} days`));
+
+        if (usage.usage.today) {
+          const today = usage.usage.today;
+          const todaySection = createElement("div", "usage-today");
+          const heading = createElement("div", "usage-today-heading");
+          heading.append(
+            createElement("span", "usage-today-label", "Today · UTC"),
+            createElement("span", "usage-today-date", today.date, { raw: true })
+          );
+          const metrics = createElement("div", "usage-today-grid");
+          const todayMetrics = [
+            ["Queries", String(today.search)],
+            ["Requests", String(today.requests)],
+            ["Spend", formatUsd(today.cost_usd)]
+          ];
+          for (const [label, value] of todayMetrics) {
+            const metric = createElement("div", "usage-today-metric");
+            metric.append(createElement("span", "", label), createElement("strong", "", value, { raw: true }));
+            metrics.append(metric);
+          }
+          todaySection.append(heading, metrics);
+          block.append(todaySection);
+        }
+
+        if (Array.isArray(usage.usage.daily) && usage.usage.daily.length > 0) {
+          const daily = usage.usage.daily.slice(-7);
+          const title = createElement("p", "usage-daily-title", "Last 7 days · UTC");
+          const days = createElement("div", "usage-days");
+          for (const day of daily) {
+            const row = createElement("div", "usage-day-row");
+            row.dataset.today = usage.usage.today?.date === day.date ? "true" : "false";
+            row.append(
+              createElement("span", "", day.date, { raw: true }),
+              createElement("span", "", `${day.search} queries`),
+              createElement("span", "", formatUsd(day.cost_usd), { raw: true })
+            );
+            days.append(row);
+          }
+          block.append(title, days);
+        }
+      }
+      if (state.usageGeneratedAt) {
+        const updated = formatUtcTime(state.usageGeneratedAt);
+        if (updated) block.append(createElement("p", "usage-updated", `Updated ${updated} UTC`));
       }
       if (usage.note) block.append(createElement("p", "usage-note", usage.note));
       if (usage.status === "permission_required" && channel.id === "exa") {
@@ -2214,6 +2420,8 @@
         if (settings.applyDefaults && !state.formInteracted) applyFormDefaults();
         renderChannels();
         renderGuidance();
+      updateStrategyToggle();
+      if (!state.strategyLoaded) setLocalizedText(dom.strategyContent, "Loading skill…");
         renderSnapshotTime();
       }
       return changed;
@@ -2360,6 +2568,50 @@
       dom.guidancePanel.hidden = false;
     }
 
+    function updateStrategyToggle() {
+      const expanded = !dom.strategyPanel.hidden;
+      dom.strategyToggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+      setLocalizedText(dom.strategyToggleLabel, expanded ? "Hide SKILL.md" : "View SKILL.md");
+    }
+
+    function renderStrategyDocument(document) {
+      state.strategyDocument = document;
+      state.strategyLoaded = true;
+      dom.strategyContent.textContent = document.content;
+      dom.strategySource.textContent = document.source || "skills/search-router/SKILL.md";
+      const loadedAt = document.loaded_at ? formatTime(document.loaded_at) : "";
+      dom.strategyUpdated.textContent = loadedAt ? localizeText(`Updated ${loadedAt}`) : "";
+      updateStrategyToggle();
+    }
+
+    async function toggleStrategy() {
+      if (!dom.strategyPanel.hidden) {
+        dom.strategyPanel.hidden = true;
+        updateStrategyToggle();
+        return;
+      }
+
+      dom.strategyPanel.hidden = false;
+      updateStrategyToggle();
+      if (state.strategyLoaded || state.strategyLoading) return;
+
+      state.strategyLoading = true;
+      setLocalizedText(dom.strategyContent, "Loading skill…");
+      try {
+        const result = await callTool("get_search_strategy", {}, 25000);
+        const structured = extractStructuredContent(result);
+        if (extractIsError(result)) throw new Error(toolErrorMessage(result));
+        if (!structured || typeof structured.content !== "string") {
+          throw new Error("get_search_strategy returned no document.");
+        }
+        renderStrategyDocument(structured);
+      } catch (error) {
+        setLocalizedText(dom.strategyContent, error instanceof Error ? error.message : "Could not load SKILL.md.");
+        showToast("Could not load SKILL.md.", "error");
+      } finally {
+        state.strategyLoading = false;
+      }
+    }
     function setChecked(element, checked) {
       if (element) element.checked = Boolean(checked);
     }
@@ -3029,6 +3281,7 @@
     });
 
     dom.refreshButton.addEventListener("click", () => { void refreshChannels(); });
+    dom.strategyToggle.addEventListener("click", () => { void toggleStrategy(); });
 
     dom.languageEn.addEventListener("click", () => setLanguage("en"));
     dom.languageZh.addEventListener("click", () => setLanguage("zh"));

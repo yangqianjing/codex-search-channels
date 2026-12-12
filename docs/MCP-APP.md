@@ -13,13 +13,17 @@ inspecting the normalized evidence returned by the plugin.
   tool remains callable from a conversation.
 - The host renders the console's HTML resource in an MCP Apps iframe.
 - The UI uses the MCP Apps bridge to call the existing `list_search_channels`,
-  `get_channel_usage`, and `search_web` tools. It does not use a separate HTTP
-  API or provider-specific client.
+  `get_channel_usage`, `get_search_strategy`, and `search_web` tools. It does
+  not use a separate HTTP API or provider-specific client.
 - `list_search_channels` supplies availability, authentication mode, and
   key-configured state. `get_channel_usage` reads Keenable balance and 30-day
   organization usage, and explicitly reports when Exa team usage requires an
-  `EXA_SERVICE_KEY`. `search_web` performs all channel routing, deduplication,
-  provenance assignment, and error/warning reporting.
+  `EXA_SERVICE_KEY`. The usage payload includes today and up to seven recent
+  UTC daily buckets with search, fetch, select, extract, request, credit, and
+  calculated USD spend values. Keenable usage is organization-wide.
+  `get_search_strategy` returns the packaged, read-only `SKILL.md` as structured
+  text. `search_web` performs all channel routing, deduplication, provenance
+  assignment, and error/warning reporting.
 - Search results, errors, warnings, and recent searches are displayed together
   so users can inspect the same normalized payload that Codex receives.
 - Recent searches are held in memory for the current session only. The UI does
@@ -46,7 +50,8 @@ Rendering the console requires an MCP Apps-capable Codex host with support for
 OpenAI global UI entrypoints. Current Codex desktop builds expose those
 entrypoints as sidebar apps. If the host cannot render MCP Apps or ignores the
 global entrypoint, use the normal `open_search_console`,
-`list_search_channels`, and `search_web` tool calls from the conversation instead.
+`list_search_channels`, `get_channel_usage`, `get_search_strategy`, and
+`search_web` tool calls from the conversation instead.
 The search tools remain independent of the UI, so channel routing and evidence
 aggregation do not depend on the console being open.
 
@@ -73,17 +78,21 @@ Then verify the UI in an MCP Apps-capable Codex build:
 4. Change channels, mode, and strategy; run a search and verify deduplicated
    results, provider provenance, errors, warnings, and result links.
 5. Confirm Keenable balance and usage appear when `KEENABLE_API_KEY` is set,
-   and that a regular Exa search key is reported as lacking Team Management
-   permission rather than as a generic failure.
-6. Use refresh and confirm status, usage, and configuration data are reloaded.
-7. Run more than one search and confirm recent searches appear for the current
+   including today and the last seven UTC days, and that a regular Exa search
+   key is reported as lacking Team Management permission rather than as a
+   generic failure.
+6. Expand **Search strategy / 搜索策略** and confirm the read-only packaged
+   `SKILL.md` is shown with its source path and load time.
+7. Use refresh and confirm status, usage, strategy availability, and
+   configuration data are reloaded.
+8. Run more than one search and confirm recent searches appear for the current
    session.
-8. Close and reopen the app, then confirm previous queries do not persist.
-9. Test a missing Exa key: the UI should report the unavailable/unconfigured
-   state without exposing a secret or breaking Keenable.
-10. On a host without MCP Apps rendering, verify `list_search_channels`,
-    `get_channel_usage`, and `search_web` still work through ordinary MCP tool
-    calls.
+9. Close and reopen the app, then confirm previous queries do not persist.
+10. Test a missing Exa key: the UI should report the unavailable/unconfigured
+    state without exposing a secret or breaking Keenable.
+11. On a host without MCP Apps rendering, verify `list_search_channels`,
+    `get_channel_usage`, `get_search_strategy`, and `search_web` still work
+    through ordinary MCP tool calls.
 
 For the bundled MCP server, also run:
 
@@ -97,4 +106,4 @@ npm run smoke:mcp -- "Codex plugin marketplace"
 npm run preview:console
 ```
 
-Open `http://127.0.0.1:4173/harness` for a mock MCP Apps host that exercises initialization, channel refresh, a mocked search, and result rendering. Open `http://127.0.0.1:4173/` for the no-host layout preview.
+Open `http://127.0.0.1:4173/harness` for a mock MCP Apps host that exercises initialization, channel refresh, usage cards, the read-only strategy viewer, a mocked search, and result rendering. Open `http://127.0.0.1:4173/` for the no-host layout preview.

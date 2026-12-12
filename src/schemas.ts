@@ -155,11 +155,25 @@ const usageBalanceSchema = z.object({
   currency: z.string(),
 });
 
+const usageDaySchema = z.object({
+  date: z.string(),
+  search: z.number(),
+  fetch: z.number(),
+  select: z.number(),
+  extract: z.number(),
+  requests: z.number(),
+  credits: z.number(),
+  cost_usd: z.number(),
+});
+
 const usageWindowSchema = z.object({
   period_days: z.number(),
   requests: z.number().optional(),
   credits: z.number().optional(),
   cost_usd: z.number().optional(),
+  timezone: z.literal("UTC"),
+  today: usageDaySchema.optional(),
+  daily: z.array(usageDaySchema).optional(),
 });
 
 const channelUsageSchema = z.object({
@@ -178,6 +192,14 @@ const channelUsageSchema = z.object({
   }).optional(),
 });
 
+export const strategyOutputShape = {
+  title: z.string(),
+  source: z.string(),
+  version: z.string(),
+  read_only: z.literal(true),
+  content: z.string(),
+  loaded_at: z.string(),
+} as const;
 export const usageOutputShape = {
   generated_at: z.string(),
   period_days: z.number(),

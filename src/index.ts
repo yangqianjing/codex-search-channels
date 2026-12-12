@@ -11,6 +11,7 @@ import {
   createConsoleState,
 } from "./console.js";
 import { DEFAULT_CHANNELS } from "./types.js";
+import { getSearchStrategyDocument } from "./strategy.js";
 import { formatUsageText, getChannelUsage } from "./usage.js";
 import { PLUGIN_VERSION } from "./version.js";
 import { createSearchProviders, searchAcrossChannels } from "./search.js";
@@ -19,6 +20,7 @@ import {
   listChannelsOutputShape,
   searchInputShape,
   searchOutputShape,
+  strategyOutputShape,
   usageOutputShape,
 } from "./schemas.js";
 import type { SearchResponse } from "./types.js";
@@ -58,6 +60,7 @@ const INSTRUCTIONS = [
   "Use channel_mode=preferred only when the user explicitly allows fallback.",
   "Call list_search_channels when you need to check which providers are configured.",
   "Use get_channel_usage when the user asks about provider balance, credits, or usage. Never expose API key values.",
+  "Use get_search_strategy when the user asks to inspect the current search strategy or SKILL.md content.",
   "Never ask the user to paste API keys into chat.",
 ].join(" ");
 
@@ -239,6 +242,31 @@ export function createSearchServer(): McpServer {
       return {
         structuredContent: payload as unknown as Record<string, unknown>,
         content: [{ type: "text", text: formatUsageText(payload) }],
+      };
+    }
+  );
+  server.registerTool(
+    "get_search_strategy",
+    {
+      title: "Read the search strategy",
+      description:
+        "Return the read-only SKILL.md document that defines channel routing, search strategy, aggregation, citation, and error handling rules.",
+      inputSchema: {},
+      outputSchema: strategyOutputShape,
+      annotations: {
+        readOnlyHint: true,
+        openWorldHint: false,
+        destructiveHint: false,
+      },
+      _meta: {
+        "openai/widgetAccessible": true,
+      },
+    },
+    async () => {
+      const payload = await getSearchStrategyDocument();
+      return {
+        structuredContent: payload as unknown as Record<string, unknown>,
+        content: [{ type: "text", text: payload.content }],
       };
     }
   );

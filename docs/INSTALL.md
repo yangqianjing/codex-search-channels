@@ -35,7 +35,7 @@ plugins/search-channels/
 ## Install a pinned release
 
 ```powershell
-codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.4.0
+codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.4.2
 codex plugin add search-channels@search-channels
 ```
 

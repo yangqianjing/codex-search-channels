@@ -17,11 +17,25 @@ export interface UsageBalance {
   currency: string;
 }
 
+export interface UsageDay {
+  date: string;
+  search: number;
+  fetch: number;
+  select: number;
+  extract: number;
+  requests: number;
+  credits: number;
+  cost_usd: number;
+}
+
 export interface UsageWindow {
   period_days: number;
   requests?: number;
   credits?: number;
   cost_usd?: number;
+  timezone: "UTC";
+  today?: UsageDay;
+  daily?: UsageDay[];
 }
 
 export interface ChannelUsage {
@@ -159,6 +173,59 @@ async function loadExaUsage(): Promise<ChannelUsage> {
   }
 }
 
+const USAGE_ACTIONS = ["search", "fetch", "select", "extract"] as const;
+
+function emptyUsageDay(date: string): UsageDay {
+  return {
+    date,
+    search: 0,
+    fetch: 0,
+    select: 0,
+    extract: 0,
+    requests: 0,
+    credits: 0,
+    cost_usd: 0,
+  };
+}
+
+function aggregateDailyUsage(keys: unknown[]): UsageDay[] {
+  const byDate = new Map<string, UsageDay>();
+  for (const value of keys) {
+    const key = asRecord(value);
+    if (!key || !Array.isArray(key.daily)) continue;
+    for (const rawDay of key.daily) {
+      const day = asRecord(rawDay);
+      const date = asString(day?.date);
+      if (!day || !date) continue;
+      const aggregate = byDate.get(date) ?? emptyUsageDay(date);
+      for (const action of USAGE_ACTIONS) {
+        aggregate[action] += asNumber(day[action]) ?? 0;
+      }
+      const creditsRecord = asRecord(day.credits);
+      const creditsValue = asNumber(day.credits);
+      if (creditsValue !== undefined) {
+        aggregate.credits += creditsValue;
+      } else if (creditsRecord) {
+        for (const action of USAGE_ACTIONS) {
+          aggregate.credits += asNumber(creditsRecord[action]) ?? 0;
+        }
+      }
+      byDate.set(date, aggregate);
+    }
+  }
+
+  return [...byDate.values()]
+    .map((day) => ({
+      ...day,
+      requests: USAGE_ACTIONS.reduce((total, action) => total + day[action], 0),
+      cost_usd: day.credits * 0.004,
+    }))
+    .sort((left, right) => left.date.localeCompare(right.date));
+}
+
+function dailyUsageForDate(daily: UsageDay[], date: string): UsageDay {
+  return daily.find((day) => day.date === date) ?? emptyUsageDay(date);
+}
 async function loadKeenableUsage(): Promise<ChannelUsage> {
   const apiKey = readApiKey("keenable");
   if (!apiKey) {
@@ -202,6 +269,9 @@ async function loadKeenableUsage(): Promise<ChannelUsage> {
     if (nextRequests !== undefined) requests = (requests ?? 0) + nextRequests;
     if (nextCredits !== undefined) credits = (credits ?? 0) + nextCredits;
   }
+  const daily = aggregateDailyUsage(keys);
+  const todayDate = new Date().toISOString().slice(0, 10);
+  const today = dailyUsageForDate(daily, todayDate);
 
   if (!billing && !usage) {
     return errorFor(
@@ -215,7 +285,7 @@ async function loadKeenableUsage(): Promise<ChannelUsage> {
   const notes: string[] = [];
   if (!billing) notes.push("Keenable balance could not be loaded.");
   if (!usage) notes.push("Keenable usage history could not be loaded.");
-  if (usage) notes.push("Usage totals cover the whole Keenable organization, not only this key.");
+  if (usage) notes.push("Usage totals use UTC daily buckets and cover the whole Keenable organization, not only this key.");
 
   return {
     id: "keenable",
@@ -230,6 +300,9 @@ async function loadKeenableUsage(): Promise<ChannelUsage> {
             ...(requests !== undefined ? { requests } : {}),
             ...(credits !== undefined ? { credits } : {}),
             ...(credits !== undefined ? { cost_usd: credits * 0.004 } : {}),
+            timezone: "UTC",
+            today,
+            daily,
           },
         }
       : {}),
@@ -254,7 +327,7 @@ export function formatUsageText(snapshot: UsageSnapshot): string {
       ? ` balance ${channel.balance.currency.toUpperCase()} ${channel.balance.amount_text}`
       : " balance unavailable";
     const usage = channel.usage
-      ? `, usage ${channel.usage.requests ?? "?"} requests / ${channel.usage.credits ?? "?"} credits`
+      ? `, usage ${channel.usage.requests ?? "?"} requests / ${channel.usage.credits ?? "?"} credits${channel.usage.today ? `; today ${channel.usage.today.search} searches / $${channel.usage.today.cost_usd.toFixed(3)}` : ""}`
       : "";
     lines.push(`- ${channel.label}: ${channel.status}${balance}${usage}`);
     if (channel.note) lines.push(`  ${channel.note}`);

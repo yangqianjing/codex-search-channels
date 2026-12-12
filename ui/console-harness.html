@@ -29,7 +29,7 @@
   <script>
     const frame = document.querySelector("#console-frame");
     const consoleState = {
-      version: "0.4.1",
+      version: "0.4.2",
       generated_at: new Date().toISOString(),
       defaults: {
         channels: ["exa", "keenable"],
@@ -75,6 +75,56 @@
       guidance: consoleState.guidance
     };
 
+    const usagePayload = {
+      generated_at: new Date().toISOString(),
+      period_days: 30,
+      channels: [
+        {
+          id: "exa",
+          label: "Exa",
+          configured: true,
+          status: "permission_required",
+          source_url: "https://admin-api.exa.ai/team-management/credits",
+          error: { code: "authentication_failed", message: "Unauthorized", status: 401 }
+        },
+        {
+          id: "keenable",
+          label: "Keenable",
+          configured: true,
+          status: "ok",
+          balance: { amount: 399.88, amount_text: "399.88", currency: "usd" },
+          usage: {
+            period_days: 30,
+            requests: 30,
+            credits: 30,
+            cost_usd: 0.12,
+            timezone: "UTC",
+            today: { date: "2026-12-12", search: 12, fetch: 0, select: 0, extract: 0, requests: 12, credits: 12, cost_usd: 0.048 },
+            daily: Array.from({ length: 7 }, (_, index) => ({
+              date: `2026-12-${String(6 + index).padStart(2, "0")}`,
+              search: [0, 0, 2, 16, 0, 4, 12][index],
+              fetch: 0,
+              select: 0,
+              extract: 0,
+              requests: [0, 0, 2, 16, 0, 4, 12][index],
+              credits: [0, 0, 2, 16, 0, 4, 12][index],
+              cost_usd: [0, 0, 2, 16, 0, 4, 12][index] * 0.004
+            }))
+          },
+          source_url: "https://api.keenable.ai/v1/billing",
+          note: "Usage totals use UTC daily buckets and cover the whole Keenable organization, not only this key."
+        }
+      ]
+    };
+
+    const strategyPayload = {
+      title: "Search Router",
+      source: "skills/search-router/SKILL.md",
+      version: consoleState.version,
+      read_only: true,
+      loaded_at: new Date().toISOString(),
+      content: "# Search Router\n\n## Default dual-channel behavior\n\nUse Exa and Keenable together by default.\n\n## Aggregate and extract\n\nDeduplicate by URL and preserve channel provenance.\n\n## Evidence and citations\n\nCite source URLs and distinguish single-channel evidence from corroborated evidence."
+    };
     const searchPayload = {
       query: "Codex MCP Apps interface",
       request: {
@@ -153,6 +203,10 @@
           respond(message.id, { content: [{ type: "text", text: "Console ready" }], structuredContent: consoleState });
         } else if (name === "list_search_channels") {
           respond(message.id, { content: [{ type: "text", text: "Channel status loaded" }], structuredContent: listPayload });
+        } else if (name === "get_channel_usage") {
+          respond(message.id, { content: [{ type: "text", text: "Usage loaded" }], structuredContent: usagePayload });
+        } else if (name === "get_search_strategy") {
+          respond(message.id, { content: [{ type: "text", text: strategyPayload.content }], structuredContent: strategyPayload });
         } else if (name === "search_web") {
           respond(message.id, { content: [{ type: "text", text: "Mock search completed" }], structuredContent: searchPayload });
         } else {

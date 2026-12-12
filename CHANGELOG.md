@@ -5,6 +5,26 @@ versioning.
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-12
+
+### Added
+
+- A read-only search strategy viewer in the console that loads the packaged
+  search-router `SKILL.md` through the new `get_search_strategy` MCP tool.
+- Today and last-seven-day Keenable usage cards with UTC dates, query and
+  request counts, credits, calculated USD spend, and refresh time.
+- Regression checks for the packaged strategy document, strategy panel, daily
+  usage fields, and MCP smoke test.
+
+### Changed
+
+- Keenable balance and usage documentation now explicitly describes UTC daily
+  buckets and organization-wide totals.
+- The console now distinguishes balance, 30-day totals, today, recent daily
+  rows, and refresh time.
+- Routing guidance, strategy timestamps, and language-switch updates now remain
+  localized throughout the console.
+
 ## [0.4.1] - 2026-12-12
 
 ### Added

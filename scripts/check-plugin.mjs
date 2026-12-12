@@ -101,6 +101,8 @@ if (!dist.startsWith("#!/usr/bin/env node")) throw new Error("Bundled server has
 
 if (
   !dist.includes("open_search_console") ||
+  !dist.includes("get_channel_usage") ||
+  !dist.includes("get_search_strategy") ||
   !dist.includes("text/html;profile=mcp-app") ||
   !dist.includes("openai/ui") ||
   !dist.includes("preferredDisplayMode") ||
@@ -127,6 +129,9 @@ for (const requiredSnippet of [
   "search_web",
   "list_search_channels",
   "get_channel_usage",
+  "get_search_strategy",
+  "strategy-panel",
+  "usage-today",
   "language-en",
   "language-zh",
   "Search Channels 控制台",
@@ -142,6 +147,11 @@ if (/<script[^>]+src=/i.test(consoleHtml)) {
   throw new Error("Search Console HTML must not load external scripts.");
 }
 
+const packagedStrategy = await readFile(join(pluginRoot, "ui", "search-strategy.md"), "utf8");
+const skillStrategy = await readFile(join(pluginRoot, "skills", "search-router", "SKILL.md"), "utf8");
+if (packagedStrategy !== skillStrategy || !packagedStrategy.includes("Default dual-channel behavior")) {
+  throw new Error("Packaged search-strategy.md is stale or missing the router document.");
+}
 const versionSource = await readFile(join(root, "src", "version.ts"), "utf8");
 if (!versionSource.includes(`PLUGIN_VERSION = "${version}"`)) {
   throw new Error("MCP server version does not match package.json.");

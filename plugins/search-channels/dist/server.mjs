@@ -7257,7 +7257,7 @@ var require_dist = __commonJS({
 
 // src/index.ts
 import { readFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile as readFile2 } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 // node_modules/zod/v3/helpers/util.js
@@ -36860,7 +36860,7 @@ async function requestJson(request) {
 }
 
 // src/version.ts
-var PLUGIN_VERSION = "0.4.1";
+var PLUGIN_VERSION = "0.4.2";
 
 // src/providers/exa.ts
 var EXA_SEARCH_URL = "https://api.exa.ai/search";
@@ -37387,6 +37387,21 @@ function createConsoleState(providers = createSearchProviders()) {
   };
 }
 
+// src/strategy.ts
+import { readFile } from "node:fs/promises";
+var STRATEGY_DOCUMENT_URL = new URL("../ui/search-strategy.md", import.meta.url);
+async function getSearchStrategyDocument() {
+  const content = (await readFile(STRATEGY_DOCUMENT_URL, "utf8")).trim();
+  return {
+    title: "Search Router",
+    source: "skills/search-router/SKILL.md",
+    version: PLUGIN_VERSION,
+    read_only: true,
+    content,
+    loaded_at: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+
 // src/usage.ts
 var USAGE_PERIOD_DAYS = 30;
 var EXA_CREDITS_URL = "https://admin-api.exa.ai/team-management/credits";
@@ -37477,6 +37492,53 @@ async function loadExaUsage() {
     return errorFor("exa", error62, EXA_CREDITS_URL, true);
   }
 }
+var USAGE_ACTIONS = ["search", "fetch", "select", "extract"];
+function emptyUsageDay(date5) {
+  return {
+    date: date5,
+    search: 0,
+    fetch: 0,
+    select: 0,
+    extract: 0,
+    requests: 0,
+    credits: 0,
+    cost_usd: 0
+  };
+}
+function aggregateDailyUsage(keys) {
+  const byDate = /* @__PURE__ */ new Map();
+  for (const value of keys) {
+    const key = asRecord(value);
+    if (!key || !Array.isArray(key.daily)) continue;
+    for (const rawDay of key.daily) {
+      const day = asRecord(rawDay);
+      const date5 = asString3(day?.date);
+      if (!day || !date5) continue;
+      const aggregate = byDate.get(date5) ?? emptyUsageDay(date5);
+      for (const action of USAGE_ACTIONS) {
+        aggregate[action] += asNumber(day[action]) ?? 0;
+      }
+      const creditsRecord = asRecord(day.credits);
+      const creditsValue = asNumber(day.credits);
+      if (creditsValue !== void 0) {
+        aggregate.credits += creditsValue;
+      } else if (creditsRecord) {
+        for (const action of USAGE_ACTIONS) {
+          aggregate.credits += asNumber(creditsRecord[action]) ?? 0;
+        }
+      }
+      byDate.set(date5, aggregate);
+    }
+  }
+  return [...byDate.values()].map((day) => ({
+    ...day,
+    requests: USAGE_ACTIONS.reduce((total, action) => total + day[action], 0),
+    cost_usd: day.credits * 4e-3
+  })).sort((left, right) => left.date.localeCompare(right.date));
+}
+function dailyUsageForDate(daily, date5) {
+  return daily.find((day) => day.date === date5) ?? emptyUsageDay(date5);
+}
 async function loadKeenableUsage() {
   const apiKey = readApiKey("keenable");
   if (!apiKey) {
@@ -37518,6 +37580,9 @@ async function loadKeenableUsage() {
     if (nextRequests !== void 0) requests = (requests ?? 0) + nextRequests;
     if (nextCredits !== void 0) credits = (credits ?? 0) + nextCredits;
   }
+  const daily = aggregateDailyUsage(keys);
+  const todayDate = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const today = dailyUsageForDate(daily, todayDate);
   if (!billing && !usage) {
     return errorFor(
       "keenable",
@@ -37529,7 +37594,7 @@ async function loadKeenableUsage() {
   const notes = [];
   if (!billing) notes.push("Keenable balance could not be loaded.");
   if (!usage) notes.push("Keenable usage history could not be loaded.");
-  if (usage) notes.push("Usage totals cover the whole Keenable organization, not only this key.");
+  if (usage) notes.push("Usage totals use UTC daily buckets and cover the whole Keenable organization, not only this key.");
   return {
     id: "keenable",
     label: "Keenable",
@@ -37541,7 +37606,10 @@ async function loadKeenableUsage() {
         period_days: USAGE_PERIOD_DAYS,
         ...requests !== void 0 ? { requests } : {},
         ...credits !== void 0 ? { credits } : {},
-        ...credits !== void 0 ? { cost_usd: credits * 4e-3 } : {}
+        ...credits !== void 0 ? { cost_usd: credits * 4e-3 } : {},
+        timezone: "UTC",
+        today,
+        daily
       }
     } : {},
     source_url: KEENABLE_BILLING_URL,
@@ -37560,7 +37628,7 @@ function formatUsageText(snapshot) {
   const lines = [`Usage snapshot (${snapshot.period_days} days):`];
   for (const channel2 of snapshot.channels) {
     const balance = channel2.balance ? ` balance ${channel2.balance.currency.toUpperCase()} ${channel2.balance.amount_text}` : " balance unavailable";
-    const usage = channel2.usage ? `, usage ${channel2.usage.requests ?? "?"} requests / ${channel2.usage.credits ?? "?"} credits` : "";
+    const usage = channel2.usage ? `, usage ${channel2.usage.requests ?? "?"} requests / ${channel2.usage.credits ?? "?"} credits${channel2.usage.today ? `; today ${channel2.usage.today.search} searches / $${channel2.usage.today.cost_usd.toFixed(3)}` : ""}` : "";
     lines.push(`- ${channel2.label}: ${channel2.status}${balance}${usage}`);
     if (channel2.note) lines.push(`  ${channel2.note}`);
     if (channel2.error) lines.push(`  ${channel2.error.code}: ${channel2.error.message}`);
@@ -37663,11 +37731,24 @@ var usageBalanceSchema = external_exports.object({
   amount_text: external_exports.string(),
   currency: external_exports.string()
 });
+var usageDaySchema = external_exports.object({
+  date: external_exports.string(),
+  search: external_exports.number(),
+  fetch: external_exports.number(),
+  select: external_exports.number(),
+  extract: external_exports.number(),
+  requests: external_exports.number(),
+  credits: external_exports.number(),
+  cost_usd: external_exports.number()
+});
 var usageWindowSchema = external_exports.object({
   period_days: external_exports.number(),
   requests: external_exports.number().optional(),
   credits: external_exports.number().optional(),
-  cost_usd: external_exports.number().optional()
+  cost_usd: external_exports.number().optional(),
+  timezone: external_exports.literal("UTC"),
+  today: usageDaySchema.optional(),
+  daily: external_exports.array(usageDaySchema).optional()
 });
 var channelUsageSchema = external_exports.object({
   id: channel,
@@ -37684,6 +37765,14 @@ var channelUsageSchema = external_exports.object({
     status: external_exports.number().optional()
   }).optional()
 });
+var strategyOutputShape = {
+  title: external_exports.string(),
+  source: external_exports.string(),
+  version: external_exports.string(),
+  read_only: external_exports.literal(true),
+  content: external_exports.string(),
+  loaded_at: external_exports.string()
+};
 var usageOutputShape = {
   generated_at: external_exports.string(),
   period_days: external_exports.number(),
@@ -37740,6 +37829,7 @@ var INSTRUCTIONS = [
   "Use channel_mode=preferred only when the user explicitly allows fallback.",
   "Call list_search_channels when you need to check which providers are configured.",
   "Use get_channel_usage when the user asks about provider balance, credits, or usage. Never expose API key values.",
+  "Use get_search_strategy when the user asks to inspect the current search strategy or SKILL.md content.",
   "Never ask the user to paste API keys into chat."
 ].join(" ");
 function formatSearchText(response) {
@@ -37775,7 +37865,7 @@ function formatSearchText(response) {
   return lines.join("\n").trim();
 }
 async function readConsoleHtml() {
-  return readFile(CONSOLE_HTML_URL, "utf8");
+  return readFile2(CONSOLE_HTML_URL, "utf8");
 }
 function createSearchServer() {
   const server = new McpServer(
@@ -37903,6 +37993,30 @@ function createSearchServer() {
       return {
         structuredContent: payload,
         content: [{ type: "text", text: formatUsageText(payload) }]
+      };
+    }
+  );
+  server.registerTool(
+    "get_search_strategy",
+    {
+      title: "Read the search strategy",
+      description: "Return the read-only SKILL.md document that defines channel routing, search strategy, aggregation, citation, and error handling rules.",
+      inputSchema: {},
+      outputSchema: strategyOutputShape,
+      annotations: {
+        readOnlyHint: true,
+        openWorldHint: false,
+        destructiveHint: false
+      },
+      _meta: {
+        "openai/widgetAccessible": true
+      }
+    },
+    async () => {
+      const payload = await getSearchStrategyDocument();
+      return {
+        structuredContent: payload,
+        content: [{ type: "text", text: payload.content }]
       };
     }
   );

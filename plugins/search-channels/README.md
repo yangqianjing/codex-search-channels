@@ -4,7 +4,8 @@ Route web searches across Exa and Keenable from Codex. The plugin queries both
 channels by default, honors explicit channel choices, keeps strict and preferred
 fallback semantics, and returns one deduplicated evidence set with provenance.
 It also includes the Search Channels Console, an interactive MCP App dashboard
-for status, search controls, result inspection, and session-only recent searches.
+for status, search controls, result inspection, read-only `SKILL.md` visibility,
+daily usage, and session-only recent searches.
 
 ## Install from the GitHub marketplace
 
@@ -42,7 +43,10 @@ bundled MCP process through `.mcp.json`. Never store keys in this directory.
 - `list_search_channels`: show availability, whether each key is configured,
   provider-specific modes, and limitations.
 - `get_channel_usage`: read Keenable balance and 30-day organization usage,
+  including today and recent UTC daily queries and spend,
   and Exa team credits when an Exa service key is available.
+- `get_search_strategy`: return the packaged search-router `SKILL.md` as
+  read-only strategy documentation.
 - `search_web`: search selected channels with `strict` or `preferred` behavior,
   domain/date filters, URL deduplication, and provider provenance.
 

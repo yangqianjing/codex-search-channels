@@ -1,6 +1,6 @@
 {
   "name": "search-channels",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Route web searches across Exa and Keenable from a bilingual full-screen Codex sidebar workspace with explicit channel selection, search strategies, strict/preferred fallback, and normalized results.",
   "license": "MIT",
   "keywords": [

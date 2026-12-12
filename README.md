@@ -24,6 +24,11 @@ one cited evidence set.
 - **Search Channels Console:** an interactive dashboard for channel status,
   search settings, result provenance, errors, warnings, and session-only recent
   searches.
+- **Read-only strategy visibility:** expand the packaged search-router
+  `SKILL.md` directly in the console without editing repository files.
+- **Daily usage insight:** review today and the last seven UTC days of
+  Keenable queries, requests, credits, and calculated USD spend alongside the
+  organization balance.
 - **One-command install:** Codex can install directly from this repository's
   marketplace.
 
@@ -45,7 +50,7 @@ codex plugin add search-channels@search-channels
 For reproducible installs, pin a release tag:
 
 ```powershell
-codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.4.0
+codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.4.2
 codex plugin add search-channels@search-channels
 ```
 
@@ -143,7 +148,11 @@ between English and Simplified Chinese. The dashboard shows whether Exa and
 Keenable are available and whether their environment-based keys are configured
 without exposing key values. It also shows live Keenable balance and 30-day
 organization usage, plus Exa team credits when `EXA_SERVICE_KEY` is available.
-You can choose channels, channel mode, and strategy;
+The Keenable card also breaks down today and the last seven UTC days with
+queries, requests, credits, calculated USD spend, the bucket date, and refresh
+time. Usage is organization-wide rather than limited to one key. Expand
+**Search strategy** to read the packaged search-router `SKILL.md`; it is shown
+as read-only source text. You can choose channels, channel mode, and strategy;
 run searches; inspect deduplicated results and provider provenance; review errors
 and warnings; and view recent searches for the current session only. Maintainer
 details for the integration are in [docs/MCP-APP.md](docs/MCP-APP.md).
@@ -178,7 +187,7 @@ codex plugin marketplace upgrade search-channels
 codex plugin add search-channels@search-channels
 ```
 
-Restart Codex after the version changes. Tags such as `v0.4.0` also produce a
+Restart Codex after the version changes. Tags such as `v0.4.2` also produce a
 downloadable release ZIP and SHA-256 checksum through GitHub Actions.
 
 ## Architecture
@@ -218,6 +227,7 @@ downloadable release ZIP and SHA-256 checksum through GitHub Actions.
     │   └── icon-dark.svg
     ├── dist/server.mjs
     ├── ui/search-console.html
+    ├── ui/search-strategy.md
     └── skills/search-router/SKILL.md
 ```
 
@@ -252,11 +262,11 @@ Release steps are documented in [docs/PUBLISHING.md](docs/PUBLISHING.md). In
 short:
 
 ```powershell
-npm run bump-version -- 0.4.1
+npm run bump-version -- 0.4.2
 npm run check
 git add .
-git commit -m "release v0.4.1"
-git tag v0.4.1
+git commit -m "release v0.4.2"
+git tag v0.4.2
 git push origin main --tags
 ```
 

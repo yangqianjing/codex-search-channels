@@ -100,6 +100,16 @@ try {
   console.log("\nUsage:");
   console.log(usage.content?.[0]?.text ?? JSON.stringify(usage.structuredContent, null, 2));
   if (usage.isError) throw new Error("get_channel_usage returned an error.");
+  const strategy = await client.callTool({
+    name: "get_search_strategy",
+    arguments: {},
+  });
+  const strategyText = strategy.content?.[0]?.text ?? "";
+  console.log("\nStrategy:");
+  console.log(`Loaded ${strategyText.length} characters; dual-channel rules present: ${strategyText.includes("Default dual-channel behavior")}`);
+  if (strategy.isError || !strategyText.includes("Default dual-channel behavior")) {
+    throw new Error("get_search_strategy did not return the expected SKILL.md document.");
+  }
   const search = await client.callTool({
     name: "search_web",
     arguments: {

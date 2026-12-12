@@ -5,6 +5,7 @@ await mkdir("plugins/search-channels/dist", { recursive: true });
 await mkdir("plugins/search-channels/ui", { recursive: true });
 await mkdir("plugins/search-channels/assets", { recursive: true });
 await copyFile("ui/search-console.html", "plugins/search-channels/ui/search-console.html");
+await copyFile("plugins/search-channels/skills/search-router/SKILL.md", "plugins/search-channels/ui/search-strategy.md");
 await copyFile("assets/icon.svg", "plugins/search-channels/assets/icon.svg");
 await copyFile("assets/icon-dark.svg", "plugins/search-channels/assets/icon-dark.svg");
 
