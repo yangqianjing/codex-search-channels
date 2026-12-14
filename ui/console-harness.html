@@ -28,8 +28,14 @@
   <div class="harness-badge">Mock MCP Apps host</div>
   <script>
     const frame = document.querySelector("#console-frame");
+    const params = new URLSearchParams(location.search);
+    const context = {
+      theme: params.get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+      locale: params.get("lang") || navigator.language,
+      displayMode: "fullscreen"
+    };
     const consoleState = {
-      version: "0.4.2",
+      version: "0.5.0",
       generated_at: new Date().toISOString(),
       defaults: {
         channels: ["exa", "keenable"],
@@ -68,6 +74,9 @@
       ]
     };
 
+    if (params.has("missing")) {
+      Object.assign(consoleState.channels[0], { available: false, configured: false });
+    }
     const listPayload = {
       default_channels: ["exa", "keenable"],
       channels: consoleState.channels,
@@ -75,6 +84,7 @@
       guidance: consoleState.guidance
     };
 
+    const utcDay = daysAgo => new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
     const usagePayload = {
       generated_at: new Date().toISOString(),
       period_days: 30,
@@ -95,13 +105,13 @@
           balance: { amount: 399.88, amount_text: "399.88", currency: "usd" },
           usage: {
             period_days: 30,
-            requests: 30,
-            credits: 30,
-            cost_usd: 0.12,
+            requests: 34,
+            credits: 34,
+            cost_usd: 0.136,
             timezone: "UTC",
-            today: { date: "2026-12-12", search: 12, fetch: 0, select: 0, extract: 0, requests: 12, credits: 12, cost_usd: 0.048 },
+            today: { date: utcDay(0), search: 12, fetch: 0, select: 0, extract: 0, requests: 12, credits: 12, cost_usd: 0.048 },
             daily: Array.from({ length: 7 }, (_, index) => ({
-              date: `2026-12-${String(6 + index).padStart(2, "0")}`,
+              date: utcDay(6 - index),
               search: [0, 0, 2, 16, 0, 4, 12][index],
               fetch: 0,
               select: 0,
@@ -187,13 +197,13 @@
         respond(message.id, {
           protocolVersion: "2026-01-26",
           hostInfo: { name: "search-console-harness", version: "0.1.0" },
-          hostContext: { theme: "light", displayMode: "fullscreen" }
+          hostContext: context
         });
         return;
       }
 
       if (message.method === "ui/notifications/initialized") {
-        window.setTimeout(() => notifyToolResult(consoleState), 120);
+        if (!params.has("noSnapshot")) window.setTimeout(() => notifyToolResult(consoleState), 120);
         return;
       }
 
@@ -208,7 +218,20 @@
         } else if (name === "get_search_strategy") {
           respond(message.id, { content: [{ type: "text", text: strategyPayload.content }], structuredContent: strategyPayload });
         } else if (name === "search_web") {
-          respond(message.id, { content: [{ type: "text", text: "Mock search completed" }], structuredContent: searchPayload });
+          const input = message.params.arguments;
+          const channels = params.has("partial") ? ["keenable"] : input.channels;
+          const results = searchPayload.results
+            .filter(item => item.channels.some(id => channels.includes(id)))
+            .slice(0, input.max_results)
+            .map(item => ({ ...item, channels: item.channels.filter(id => channels.includes(id)) }));
+          const payload = {
+            ...searchPayload, query: input.query, request: input, channels_used: channels,
+            results: params.has("empty") ? [] : results,
+            errors: params.has("partial") ? [{ channel: "exa", code: "request_timeout", message: "Timeout", retryable: true }] : []
+          };
+          window.setTimeout(() => respond(message.id, {
+            content: [{ type: "text", text: "Mock search completed" }], structuredContent: payload
+          }), 240);
         } else {
           frame.contentWindow.postMessage({
             jsonrpc: "2.0",
@@ -223,7 +246,7 @@
       frame.contentWindow.postMessage({
         jsonrpc: "2.0",
         method: "ui/notifications/host-context-changed",
-        params: { hostContext: { theme: "light", displayMode: "fullscreen" } }
+        params: { hostContext: context }
       }, "*");
     });
   </script>

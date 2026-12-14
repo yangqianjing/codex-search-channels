@@ -5,6 +5,25 @@ versioning.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-14
+
+### Changed
+
+- Rebuilt the console around the search field. Channel selection, search depth
+  and filters are together, with results directly below the compact search form.
+- Moved history, channel usage and read-only search rules into side panels.
+  Balance and daily activity now load when the usage panel first opens, even
+  when the host sent an initial channel snapshot.
+- Split the console into HTML, CSS and browser modules. The preview and the
+  plugin use the same build function to produce one self-contained MCP App.
+
+### Added
+
+- Bilingual example queries, source filtering for merged results, expandable
+  snippets, a seven-day usage chart and keyboard controls for search and panels.
+- Form validation for conflicting dates and excess domains, with automated tests
+  for request mapping, provenance filters, result links and host responses.
+
 ## [0.4.2] - 2026-12-12
 
 ### Added

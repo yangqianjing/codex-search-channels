@@ -7,6 +7,11 @@ It also includes the Search Channels Console, an interactive MCP App dashboard
 for status, search controls, result inspection, read-only `SKILL.md` visibility,
 daily usage, and session-only recent searches.
 
+Use `/` to focus the search field, `Enter` to submit, and `Shift+Enter` for a
+new line. **Filters** holds channel mode, result limit, domains, dates and
+objective. Open **History**, **Channels & usage** or **Search strategy** in the
+header for details. Use `Esc` to return to your query.
+
 ## Install from the GitHub marketplace
 
 ```powershell

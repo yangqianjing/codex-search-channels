@@ -36860,7 +36860,7 @@ async function requestJson(request) {
 }
 
 // src/version.ts
-var PLUGIN_VERSION = "0.4.2";
+var PLUGIN_VERSION = "0.5.0";
 
 // src/providers/exa.ts
 var EXA_SEARCH_URL = "https://api.exa.ai/search";

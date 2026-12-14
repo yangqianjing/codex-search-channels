@@ -35,7 +35,7 @@ plugins/search-channels/
 ## Install a pinned release
 
 ```powershell
-codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.4.2
+codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.5.0
 codex plugin add search-channels@search-channels
 ```
 
@@ -124,8 +124,9 @@ Expected behavior:
   Console through MCP Apps.
 - The `EN / 中文` control switches the entire interface between English and
   Simplified Chinese.
-- The dashboard shows Exa and Keenable availability, key-configured state,
-  search settings, results with provider provenance, and errors or warnings.
+- The search field is visible immediately. **Filters** opens search options.
+  Results show provider attribution, errors and warnings. **Channels & usage**
+  shows provider availability, authentication status and usage on demand.
 - Recent searches are kept for the current session only.
 - Key values are never shown in the UI.
 - The sidebar icon and plugin logo identify the entry without opening a chat.

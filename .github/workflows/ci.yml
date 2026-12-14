@@ -30,4 +30,4 @@ jobs:
         run: npm run check
 
       - name: Verify committed plugin bundle is current
-        run: git diff --exit-code -- plugins/search-channels/dist/server.mjs
+        run: git diff --exit-code -- plugins/search-channels/dist/server.mjs plugins/search-channels/ui

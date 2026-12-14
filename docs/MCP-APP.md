@@ -12,6 +12,11 @@ inspecting the normalized evidence returned by the plugin.
 - The tool and resource metadata request a fullscreen display mode. The same
   tool remains callable from a conversation.
 - The host renders the console's HTML resource in an MCP Apps iframe.
+  Edit the template in `ui/search-console.html`, styles in `ui/console.css` and
+  browser entry point in `ui/console.js`. `scripts/console.mjs` combines them
+  with the browser modules and package version into one HTML resource. Run
+  `npm run build` to regenerate `plugins/search-channels/ui/search-console.html`.
+  The preview server uses the same renderer on each request.
 - The UI uses the MCP Apps bridge to call the existing `list_search_channels`,
   `get_channel_usage`, `get_search_strategy`, and `search_web` tools. It does
   not use a separate HTTP API or provider-specific client.
@@ -24,8 +29,10 @@ inspecting the normalized evidence returned by the plugin.
   `get_search_strategy` returns the packaged, read-only `SKILL.md` as structured
   text. `search_web` performs all channel routing, deduplication, provenance
   assignment, and error/warning reporting.
-- Search results, errors, warnings, and recent searches are displayed together
-  so users can inspect the same normalized payload that Codex receives.
+- Results, warnings and errors render under the search form. The source menu
+  filters the current response locally. History, usage and strategy open in a
+  modal side panel. Usage and strategy load on demand, independently of the
+  initial status notification and the fallback channel-list request.
 - Recent searches are held in memory for the current session only. The UI does
   not persist queries in `localStorage` or another browser storage mechanism.
 - The interface detects Chinese browser or host locales and includes an
@@ -77,16 +84,15 @@ Then verify the UI in an MCP Apps-capable Codex build:
 3. Confirm Exa and Keenable availability is shown without any key value.
 4. Change channels, mode, and strategy; run a search and verify deduplicated
    results, provider provenance, errors, warnings, and result links.
-5. Confirm Keenable balance and usage appear when `KEENABLE_API_KEY` is set,
+5. Open **Channels & usage**. Confirm Keenable data loads on first open with `KEENABLE_API_KEY`,
    including today and the last seven UTC days, and that a regular Exa search
    key is reported as lacking Team Management permission rather than as a
    generic failure.
-6. Expand **Search strategy / 搜索策略** and confirm the read-only packaged
+6. Open **Search strategy / 搜索策略** and confirm the read-only packaged
    `SKILL.md` is shown with its source path and load time.
-7. Use refresh and confirm status, usage, strategy availability, and
-   configuration data are reloaded.
-8. Run more than one search and confirm recent searches appear for the current
-   session.
+7. Use **Refresh** in **Channels & usage** to reload status and usage. Confirm
+   the current query and filter values stay intact.
+8. Open **History** after multiple searches. Check restore, rerun and clear.
 9. Close and reopen the app, then confirm previous queries do not persist.
 10. Test a missing Exa key: the UI should report the unavailable/unconfigured
     state without exposing a secret or breaking Keenable.
@@ -106,4 +112,8 @@ npm run smoke:mcp -- "Codex plugin marketplace"
 npm run preview:console
 ```
 
-Open `http://127.0.0.1:4173/harness` for a mock MCP Apps host that exercises initialization, channel refresh, usage cards, the read-only strategy viewer, a mocked search, and result rendering. Open `http://127.0.0.1:4173/` for the no-host layout preview.
+Open `http://127.0.0.1:4173/harness?theme=dark&lang=zh` for the mock host.
+Switch to `theme=light&lang=en` for the English light theme. Add `&noSnapshot`
+for fallback initialization, `&missing` for a missing Exa key, `&partial` for a
+provider failure, or `&empty` for zero results. The mock host does not call
+providers. Open `http://127.0.0.1:4173/` for the disconnected preview.

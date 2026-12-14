@@ -50,7 +50,7 @@ codex plugin add search-channels@search-channels
 For reproducible installs, pin a release tag:
 
 ```powershell
-codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.4.2
+codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.5.0
 codex plugin add search-channels@search-channels
 ```
 
@@ -142,20 +142,22 @@ remains available from the conversation when you ask Codex:
 查看 Search Channels 控制台里的渠道状态
 ```
 
-Codex opens it with the `open_search_console` MCP tool. The sidebar and
-conversation surfaces render the same dashboard. Use **EN / 中文** to switch
-between English and Simplified Chinese. The dashboard shows whether Exa and
-Keenable are available and whether their environment-based keys are configured
-without exposing key values. It also shows live Keenable balance and 30-day
-organization usage, plus Exa team credits when `EXA_SERVICE_KEY` is available.
-The Keenable card also breaks down today and the last seven UTC days with
-queries, requests, credits, calculated USD spend, the bucket date, and refresh
-time. Usage is organization-wide rather than limited to one key. Expand
-**Search strategy** to read the packaged search-router `SKILL.md`; it is shown
-as read-only source text. You can choose channels, channel mode, and strategy;
-run searches; inspect deduplicated results and provider provenance; review errors
-and warnings; and view recent searches for the current session only. Maintainer
-details for the integration are in [docs/MCP-APP.md](docs/MCP-APP.md).
+The sidebar and `open_search_console` open the same workspace. Use **EN / 中文**
+to switch languages. Press `/` to focus the query, `Enter` to search, or
+`Shift+Enter` for a new line. Examples fill the field without submitting it.
+Choose Exa, Keenable or both, pick a search depth and open **Filters** for
+channel mode, result limit, domains, dates and objective. Use the source menu
+above results to narrow the list without another provider request.
+
+- **History** keeps the last six distinct searches in memory for this session.
+  Restore a query and its filters, or run it again.
+- **Channels & usage** shows provider availability, key status, mode mappings
+  and limits. Opening the panel loads balance and usage. Refresh updates both
+  channel status and usage. Keenable shows organization-wide totals for 30 days,
+  today and recent daily activity in UTC. Exa team credits require team access.
+- **Search strategy** shows the routing notes and read-only `SKILL.md`.
+
+Close a panel with `Esc`. Maintainer details are in [docs/MCP-APP.md](docs/MCP-APP.md).
 
 Normal searches use:
 
@@ -187,7 +189,7 @@ codex plugin marketplace upgrade search-channels
 codex plugin add search-channels@search-channels
 ```
 
-Restart Codex after the version changes. Tags such as `v0.4.2` also produce a
+Restart Codex after the version changes. Tags such as `v0.5.0` also produce a
 downloadable release ZIP and SHA-256 checksum through GitHub Actions.
 
 ## Architecture
@@ -216,6 +218,8 @@ downloadable release ZIP and SHA-256 checksum through GitHub Actions.
 │   └── icon-dark.svg
 ├── ui/
 │   ├── search-console.html
+│   ├── console.css
+│   ├── console.js and supporting modules
 │   └── console-harness.html
 └── plugins/search-channels/
     ├── plugin.json
@@ -262,11 +266,11 @@ Release steps are documented in [docs/PUBLISHING.md](docs/PUBLISHING.md). In
 short:
 
 ```powershell
-npm run bump-version -- 0.4.2
+npm run bump-version -- 0.5.0
 npm run check
 git add .
-git commit -m "release v0.4.2"
-git tag v0.4.2
+git commit -m "release v0.5.0"
+git tag v0.5.0
 git push origin main --tags
 ```
 

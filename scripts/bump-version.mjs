@@ -39,18 +39,12 @@ await writeFile(
 );
 updates.push("src/version.ts");
 
-for (const relativePath of ["ui/search-console.html", "ui/console-harness.html"]) {
-  const path = join(root, relativePath);
-  const source = await readFile(path, "utf8").catch(() => undefined);
-  if (source === undefined) continue;
-  const next = source
-    .replace(/const VISUAL_VERSION = "[^"]+";/, `const VISUAL_VERSION = "${requested}";`)
-    .replace(/version: "\d+\.\d+\.\d+(?:-[^"]+)?",(?=\r?\n\s+generated_at:)/, `version: "${requested}",`)
-    .replace(/(<span class="version-label" id="version-label">)v[^<]+(<\/span>)/, `$1v${requested}$2`)
-    .replace(/(<code id="footer-version">)v[^<]+(<\/code>)/, `$1v${requested}$2`);
-  if (next === source) continue;
-  await writeFile(path, next, "utf8");
-  updates.push(relativePath);
+const harness = "ui/console-harness.html";
+const template = await readFile(harness, "utf8");
+const next = template.replace(/version: "\d+\.\d+\.\d+(?:-[^"]+)?",(?=\r?\n\s+generated_at:)/, `version: "${requested}",`);
+if (next !== template) {
+  await writeFile(harness, next, "utf8");
+  updates.push(harness);
 }
 
 console.log(`Updated version to ${requested} in:`);

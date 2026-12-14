@@ -1,5 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
+import { renderConsole } from "./console.mjs";
 
 const root = process.cwd();
 const pluginRoot = join(root, "plugins", "search-channels");
@@ -111,15 +112,9 @@ if (
   throw new Error("Bundled server does not expose the Search Console MCP App sidebar entrypoint.");
 }
 
-const sourceConsoleHtml = await readFile(join(root, "ui", "search-console.html"), "utf8");
-if (!sourceConsoleHtml.includes(`const VISUAL_VERSION = "${version}";`)) {
-  throw new Error("Search Console visual version does not match package.json.");
-}
+const sourceConsoleHtml = await renderConsole();
 if (!sourceConsoleHtml.includes(`id="version-label">v${version}<`)) {
-  throw new Error("Search Console header version label is stale.");
-}
-if (!sourceConsoleHtml.includes(`id="footer-version">v${version}<`)) {
-  throw new Error("Search Console footer version label is stale.");
+  throw new Error("Search Console version label is stale.");
 }
 const consoleHtml = await readFile(join(pluginRoot, "ui/search-console.html"), "utf8");
 for (const requiredSnippet of [

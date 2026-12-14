@@ -1,8 +1,8 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { renderConsole } from "./console.mjs";
 
-const consolePath = fileURLToPath(new URL("../ui/search-console.html", import.meta.url));
 const harnessPath = fileURLToPath(new URL("../ui/console-harness.html", import.meta.url));
 const port = Number(process.env.PORT ?? 4173);
 const host = process.env.HOST ?? "127.0.0.1";
@@ -16,7 +16,7 @@ const server = createServer(async (request, response) => {
   }
 
   try {
-    const html = await readFile(url.pathname === "/harness" ? harnessPath : consolePath, "utf8");
+    const html = url.pathname === "/harness" ? await readFile(harnessPath, "utf8") : await renderConsole();
     response.writeHead(200, {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",

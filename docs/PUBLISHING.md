@@ -25,24 +25,27 @@ git status
 2. Bump all package and plugin versions with one command:
 
    ```powershell
-   npm run bump-version -- 0.4.2
+   npm run bump-version -- 0.5.0
    ```
 
 3. Run the full validation suite:
 
    ```powershell
    npm run check
-   git diff --exit-code -- plugins/search-channels/dist/server.mjs
+   # Review and stage the rebuilt plugin before checking for remaining drift.
+   git add -- plugins/search-channels/dist/server.mjs plugins/search-channels/ui
+   npm run build
+   git diff --exit-code -- plugins/search-channels/dist/server.mjs plugins/search-channels/ui
    ```
 
 4. Commit and tag:
 
    ```powershell
    git add .
-   git commit -m "release v0.4.2"
-   git tag v0.4.2
+   git commit -m "release v0.5.0"
+   git tag v0.5.0
    git push origin main
-   git push origin v0.4.2
+   git push origin v0.5.0
    ```
 
 The `Release` GitHub Actions workflow verifies that the tag matches the package
