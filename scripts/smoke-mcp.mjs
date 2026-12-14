@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const CONSOLE_URI = "ui://search-channels/console-v2.html";
+const CONSOLE_URI = "ui://search-channels/console-v3.html";
 const CONSOLE_MIME_TYPE = "text/html;profile=mcp-app";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -48,6 +48,11 @@ try {
   if (!usageTool) {
     throw new Error("get_channel_usage is not registered.");
   }
+  const activity = await client.callTool({ name: "get_search_activity", arguments: { limit: 3 } });
+  if (activity.isError || !Array.isArray(activity.structuredContent?.daily) || !Array.isArray(activity.structuredContent?.records)) {
+    throw new Error("get_search_activity returned an unexpected snapshot.");
+  }
+  console.log(`\nLocal activity: ${activity.structuredContent.total} records, ${activity.structuredContent.daily.length} UTC days`);
   const resources = await client.listResources();
   const consoleResource = resources.resources.find((resource) => resource.uri === CONSOLE_URI);
   console.log(`\nConsole resource: ${consoleResource?.name ?? "missing"}`);

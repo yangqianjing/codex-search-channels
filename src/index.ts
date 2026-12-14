@@ -13,9 +13,12 @@ import {
 import { DEFAULT_CHANNELS } from "./types.js";
 import { getSearchStrategyDocument } from "./strategy.js";
 import { formatUsageText, getChannelUsage } from "./usage.js";
+import { activity } from "./activity.js";
 import { PLUGIN_VERSION } from "./version.js";
 import { createSearchProviders, searchAcrossChannels } from "./search.js";
 import {
+  activityInputShape,
+  activityOutputShape,
   consoleOutputShape,
   listChannelsOutputShape,
   searchInputShape,
@@ -32,7 +35,7 @@ const PLUGIN_ICON_DATA_URI = `data:image/svg+xml;base64,${readFileSync(PLUGIN_IC
 
 const CONSOLE_RESOURCE_META = {
   "openai/widgetDescription":
-    "Search Channels management console for provider status, search controls, result inspection, and recent session history.",
+    "Search Channels management console for provider usage, balances, status and local call records.",
   "openai/widgetPrefersBorder": true,
   "openai/widgetCSP": {
     connect_domains: [],
@@ -60,6 +63,7 @@ const INSTRUCTIONS = [
   "Use channel_mode=preferred only when the user explicitly allows fallback.",
   "Call list_search_channels when you need to check which providers are configured.",
   "Use get_channel_usage when the user asks about provider balance, credits, or usage. Never expose API key values.",
+  "Use get_search_activity for local call records, counts and failures. Local attempts differ from billed requests.",
   "Use get_search_strategy when the user asks to inspect the current search strategy or SKILL.md content.",
   "Never ask the user to paste API keys into chat.",
 ].join(" ");
@@ -121,7 +125,7 @@ export function createSearchServer(): McpServer {
     {
       title: "Search Channels Console",
       description:
-        "Interactive management console for Search Channels provider status, search controls, results, and session history.",
+        "Interactive management console for Search Channels provider usage, balances, status and search activity.",
       mimeType: SEARCH_CONSOLE_MIME_TYPE,
       _meta: CONSOLE_RESOURCE_META,
     },
@@ -142,7 +146,7 @@ export function createSearchServer(): McpServer {
     {
       title: "Search Channels",
       description:
-        "Open the full-screen Search Channels workspace. Use when the user asks to open, view, inspect, or manage the search dashboard, provider status, search settings, or recent results.",
+        "Open the full-screen Search Channels workspace. Use when the user asks to open, view, inspect, or manage the search dashboard, provider usage, balances, call history or search settings.",
       inputSchema: {},
       outputSchema: consoleOutputShape,
       annotations: {
@@ -170,7 +174,7 @@ export function createSearchServer(): McpServer {
         content: [
           {
             type: "text",
-            text: `Opened Search Channels Console ${PLUGIN_VERSION}. Use the UI to inspect channels, run searches, and view results.`,
+            text: `Opened Search Channels Console ${PLUGIN_VERSION}. View provider usage, balances and local search activity.`,
           },
         ],
       };
@@ -245,6 +249,39 @@ export function createSearchServer(): McpServer {
       };
     }
   );
+
+  server.registerTool(
+    "get_search_activity",
+    {
+      title: "Read local search activity",
+      description:
+        "Read this installation's 30 UTC days of per-provider search calls. Daily counts cover both providers. Filters and pagination apply to the newest-first records only. No query text, account billing or keys.",
+      inputSchema: activityInputShape,
+      outputSchema: activityOutputShape,
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+      _meta: { "openai/widgetAccessible": true },
+    },
+    async (input) => {
+      try {
+        const snapshot = await activity.read(input);
+        const counts = DEFAULT_CHANNELS.map(id => {
+          const calls = snapshot.daily.reduce((sum, day) => sum + day[id].calls, 0);
+          return `${id}: ${calls}`;
+        });
+        return {
+          structuredContent: snapshot,
+          content: [{ type: "text", text: [
+            `Local calls (30 days UTC): ${counts.join(", ")}. ${snapshot.total} matching records.`,
+            ...snapshot.records.map(row => `${row.at} ${row.channel} ${row.strategy} ${row.success ? "valid response" : "failed"} ${row.results} provider results, ${row.elapsed_ms} ms`),
+            ...(snapshot.incomplete ? ["Some call records could not be read."] : []),
+          ].join("\n") }],
+        };
+      } catch {
+        return { isError: true, content: [{ type: "text", text: "Could not read local search activity." }] };
+      }
+    }
+  );
+
   server.registerTool(
     "get_search_strategy",
     {
@@ -288,7 +325,7 @@ export function createSearchServer(): McpServer {
       },
     },
     async (input) => {
-      const response = await searchAcrossChannels(input);
+      const response = await searchAcrossChannels(input, undefined, activity.record);
       const hasNoResults = response.results.length === 0;
       const shouldFail = hasNoResults && response.errors.length > 0;
 

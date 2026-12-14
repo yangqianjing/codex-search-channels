@@ -92,8 +92,6 @@ export function renderResults(view) {
   const summary = byId("results-summary");
   const initial = !view;
   byId("results").hidden = initial;
-  byId("return-row").hidden = initial;
-  byId("suggestions").hidden = !initial;
   byId("result-filter").hidden = true;
   area.replaceChildren();
   area.setAttribute("aria-busy", String(Boolean(view?.pending)));

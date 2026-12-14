@@ -102,6 +102,7 @@ if (!dist.startsWith("#!/usr/bin/env node")) throw new Error("Bundled server has
 
 if (
   !dist.includes("open_search_console") ||
+  !dist.includes("get_search_activity") ||
   !dist.includes("get_channel_usage") ||
   !dist.includes("get_search_strategy") ||
   !dist.includes("text/html;profile=mcp-app") ||
@@ -124,6 +125,7 @@ for (const requiredSnippet of [
   "search_web",
   "list_search_channels",
   "get_channel_usage",
+  "get_search_activity",
   "get_search_strategy",
   "strategy-panel",
   "usage-today",

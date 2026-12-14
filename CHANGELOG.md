@@ -5,6 +5,22 @@ versioning.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-14
+
+### Added
+
+- Open Search Channels on a provider dashboard with Exa and Keenable status,
+  local call counts, success rates, balances and 7/30-day usage charts.
+- Browse paginated plugin calls by provider and outcome with `get_search_activity`.
+  The server keeps 30 UTC days of call metadata without queries or results.
+- Inspect Keenable organization requests, credits and estimated spend by day
+  separately from this installation's calls.
+
+### Changed
+
+- Moved manual search and its in-memory query history to a separate view.
+  Opening the dashboard reads usage and never submits a search.
+
 ## [0.5.0] - 2026-12-14
 
 ### Changed

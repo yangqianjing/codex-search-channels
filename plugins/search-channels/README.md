@@ -3,14 +3,19 @@
 Route web searches across Exa and Keenable from Codex. The plugin queries both
 channels by default, honors explicit channel choices, keeps strict and preferred
 fallback semantics, and returns one deduplicated evidence set with provenance.
-It also includes the Search Channels Console, an interactive MCP App dashboard
-for status, search controls, result inspection, read-only `SKILL.md` visibility,
-daily usage, and session-only recent searches.
 
-Use `/` to focus the search field, `Enter` to submit, and `Shift+Enter` for a
-new line. **Filters** holds channel mode, result limit, domains, dates and
-objective. Open **History**, **Channels & usage** or **Search strategy** in the
-header for details. Use `Esc` to return to your query.
+## Provider dashboard
+
+Open Search Channels to compare Exa and Keenable availability, local call counts,
+success rates, balances and 7/30-day usage trends. **Local plugin** shows calls
+from this installation, with filters for provider, status and UTC date.
+**Keenable organization** shows requests, credits and estimated USD spend across
+all organization keys. Exa can return an authorized team balance, but the plugin
+cannot backfill Exa account history. Refreshing does not submit a search.
+
+Choose **Manual search** or press `/` to open the search form. **History** keeps
+six recent queries in memory for the current session. **Provider details** and
+**Search strategy** explain permissions, modes and routing rules.
 
 ## Install from the GitHub marketplace
 
@@ -26,7 +31,7 @@ Restart Codex after installation.
 - Node.js 20 or newer available on `PATH`.
 - `EXA_API_KEY` for Exa.
 - `EXA_SERVICE_KEY` is optional and only needed for Exa Team Management
-  balance and usage.
+  balance.
 - `KEENABLE_API_KEY` is recommended. Without it, Keenable uses its public
   endpoint and cannot show balance or usage.
 
@@ -50,6 +55,8 @@ bundled MCP process through `.mcp.json`. Never store keys in this directory.
 - `get_channel_usage`: read Keenable balance and 30-day organization usage,
   including today and recent UTC daily queries and spend,
   and Exa team credits when an Exa service key is available.
+- `get_search_activity` returns 30 UTC days of local per-provider counts and
+  paginated call records.
 - `get_search_strategy`: return the packaged search-router `SKILL.md` as
   read-only strategy documentation.
 - `search_web`: search selected channels with `strict` or `preferred` behavior,
@@ -59,3 +66,9 @@ bundled MCP process through `.mcp.json`. Never store keys in this directory.
 
 Search queries and filters are sent to the selected search providers. API keys
 are read from environment variables and are never exposed as tool output.
+
+The server stores local call metadata in `search-channels/usage` under
+`CODEX_HOME` (default `~/.codex`). Each attempted provider adds one record
+with UTC time, provider, requested strategy, outcome, result count and latency.
+No query, result content or key is logged. The next search prunes expired
+files outside the 30-day window.

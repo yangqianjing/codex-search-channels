@@ -105,7 +105,7 @@ code, kbd { font-family: var(--mono); }
   gap: 12px;
 }
 .app-bar, .subheading, .drawer-heading, .return-row, .filter-footer, .form-meta { justify-content: space-between; }
-.app-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; padding: 14px var(--gutter); border-bottom: 1px solid var(--border); }
+.app-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; padding: 11px max(var(--gutter), (100% - 1180px) / 2); border-bottom: 1px solid var(--border); background: var(--surface); }
 .brand { min-width: 0; gap: 11px; font-size: 1.125rem; font-weight: 650; letter-spacing: -.04em; }
 .brand-mark { width: 32px; height: 32px; flex: none; }
 #connection { display: inline-flex; gap: 7px; align-items: center; margin-left: 6px; font-size: .8125rem; color: var(--quiet); font-weight: 400; letter-spacing: 0; }
@@ -118,18 +118,12 @@ code, kbd { font-family: var(--mono); }
 .languages button { font-size: .8125rem; min-height: 28px; padding-inline: 10px; border-radius: 7px; }
 .languages [aria-pressed="true"] { color: var(--text); background: var(--surface); box-shadow: 0 1px 3px #0002; font-weight: 600; }
 
-/* A pair of signal traces converges above the composer on the start screen. */
-main { width: min(880px, 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: clamp(20px, 12vh - 42px, 144px) calc(112px + env(safe-area-inset-bottom)); }
-.intro { display: grid; justify-items: center; text-align: center; margin-bottom: 34px; }
-#signal { width: min(100%, 86vh); height: auto; display: block; overflow: visible; }
-.intro h1 { margin-top: 12px; font-size: clamp(1.75rem, 4vw, 2.625rem); line-height: 1.3; font-weight: 600; letter-spacing: -.045em; text-wrap: balance; }
-:lang(zh) .intro h1 { letter-spacing: .015em; padding-left: .5em; }
-main:has(:is(#results, #advanced-panel):not([hidden])) { padding-top: 26px; }
-main:has(:is(#results, #advanced-panel):not([hidden])) .intro { display: none; }
-main:has(#advanced-panel:not([hidden])) #suggestions { display: none; }
+main { width: min(1180px, 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: 26px calc(112px + env(safe-area-inset-bottom)); }
+#manual { max-width: 880px; margin-inline: auto; }
+.return-row h1 { margin-right: auto; }
 .return-row { margin: 0 0 14px; }
 .return-row h1 { font-size: 1.375rem; font-weight: 600; letter-spacing: -.025em; }
-#host-banner, #form-validation, .issue, #usage-feedback {
+#host-banner, #form-validation, .issue, #usage-feedback, #dashboard-feedback {
   margin: 12px 0;
   border-radius: 10px;
   padding: 12px 16px;
@@ -182,12 +176,6 @@ select option { color: var(--text); background: var(--surface); }
 .form-meta { margin: 12px 8px 0; color: var(--quiet); font-size: .8125rem; flex-wrap: wrap; gap: 6px; }
 #channel-note[data-warn] { color: var(--warn); }
 #query-count:not(:empty) { margin-right: 10px; }
-#suggestions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 38px; }
-.suggestion { border: 1px solid var(--border); border-radius: 12px; gap: 10px; color: var(--muted); min-height: 46px; padding-inline: 16px; background: color-mix(in srgb, var(--surface) 45%, transparent); }
-.suggestion .icon { color: var(--accent); }
-.suggestion:nth-child(2) .icon { color: var(--good); }
-.suggestion:nth-child(3) .icon { color: var(--keenable); }
-.suggestion:hover:enabled { border-color: var(--outline); background: var(--surface); }
 
 #advanced-panel { border: 1px solid var(--border); border-radius: 18px; margin-top: 12px; padding: 22px; background: var(--surface); }
 .filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -312,11 +300,143 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
 .history-actions button { min-height: 34px; font-size: .8125rem; }
 #toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); background: var(--text); padding: 10px 16px; border-radius: 10px; color: var(--surface); font-size: .875rem; text-align: center; max-width: 90vw; pointer-events: none; }
 
-@media (max-width: 940px) {
+/* Provider overview and usage reports */
+.app-actions > button[aria-pressed="true"] { background: var(--tint); color: var(--accent); font-weight: 600; }
+.page-head, .report-head, .provider-heading, .account-info, .report-foot, #pagination, #record-filters, #legend, .series, .record-source, .availability, .segment, .success, .failure { display: flex; align-items: center; gap: 8px; }
+.page-head { flex-wrap: wrap; margin-bottom: 18px; }
+.page-head h1 { font-size: 1.625rem; line-height: 1.3; letter-spacing: -.035em; font-weight: 650; margin-right: auto; }
+:lang(zh) .page-head h1 { letter-spacing: .02em; }
+.page-head button { min-height: 36px; font-size: .8125rem; background: var(--surface); }
+#last-sync, #legend, #record-count, .report-foot, .account-info, .provider-stats dt { color: var(--quiet); font-size: .8125rem; }
+#last-sync { margin-right: 8px; }
+#first-use { margin: 10px 2px 0; font-size: .8125rem; color: var(--muted); }
+#providers { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+.provider, .report { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; box-shadow: 0 2px 5px #0f193204; min-width: 0; }
+.provider { display: flex; flex-direction: column; padding: 18px 22px 0; }
+.provider-heading { gap: 10px; }
+.provider-heading h2 { font-size: 1.125rem; }
+.badge { display: grid; place-items: center; background: color-mix(in srgb, var(--provider) 13%, transparent); color: var(--provider); width: 34px; height: 34px; border-radius: 10px; }
+.badge .icon { width: 22px; height: 22px; }
+.availability { font-size: .8125rem; margin-left: auto; color: var(--quiet); }
+.availability::before, .series::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50%; flex: none; }
+.availability[data-available="true"], .success { color: var(--good); }
+.availability[data-available="false"], .failure { color: var(--bad); }
+.provider-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)) minmax(0,1.12fr); gap: 12px; margin: 17px 0; }
+.provider-stats dd { margin: 4px 0 0; font-weight: 600; font-size: clamp(1.125rem, 1.9vw, 1.5rem); line-height: 1.3; letter-spacing: -.035em; }
+.provider-stats dt { color: var(--muted); }
+.account-info { flex-wrap: wrap; gap: 4px 12px; min-height: 46px; margin-top: auto; padding-block: 10px; border-top: 1px solid var(--border); }
+.account-info .icon { color: var(--provider); width: 16px; height: 16px; margin-right: -5px; }
+.account-info strong, .series b { color: var(--text); font-weight: 600; }
+.account-info > span:only-of-type { flex: 1; }
+.report { margin-top: 16px; }
+.report-head { flex-wrap: wrap; padding: 16px 22px; gap: 10px 14px; }
+.report-head h2 { font-size: 1rem; }
+.segment { border-radius: 9px; background: var(--soft); padding: 3px; gap: 2px; }
+.segment button { min-height: 28px; border-radius: 7px; font-size: .8125rem; padding: 0 11px; color: var(--muted); }
+.segment button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px #0002; font-weight: 600; }
+.period, #record-filters, #pagination { margin-left: auto; }
+#legend { padding: 0 22px; gap: 6px 20px; flex-wrap: wrap; }
+.series::before { border-radius: 3px; width: 10px; height: 10px; background: var(--provider); }
+.chart-unit { margin-left: auto; }
+#trend { padding: 18px 26px 40px 56px; }
+.plot { height: clamp(116px, 16vh, 175px); position: relative; display: flex; }
+.gridline { position: absolute; width: 100%; height: 1px; border-top: 1px dashed var(--border); pointer-events: none; }
+.gridline:first-child { border-top-style: solid; }
+.gridline span, .tick { position: absolute; font-size: .75rem; color: var(--quiet); white-space: nowrap; }
+.gridline span { right: calc(100% + 10px); top: 0; transform: translateY(-50%); }
+.day-bars { flex: 1; min-width: 0; position: relative; display: flex; align-items: end; justify-content: center; gap: min(5px, 5%); border-radius: 5px; }
+.day-bars:is(:hover,:focus) { background: color-mix(in srgb,var(--soft) 65%,transparent); z-index: 1; }
+.bar { width: min(23px,32%); border-radius: 4px 4px 0 0; background: var(--provider); }
+:root[data-theme="dark"] .bar { background: color-mix(in srgb, var(--provider) 90%, var(--primary)); }
+[data-period="30"] .bar { border-radius: 2px 2px 0 0; }
+.tick { top: calc(100% + 8px); left: 50%; transform: translateX(-50%); }
+[data-period="30"] .tick.first { left: 0; transform: none; }
+[data-period="30"] .tick.last { left: auto; right: 0; transform: none; }
+.chart-tip { position: absolute; display: none; left: 50%; top: 4px; transform: translateX(var(--x)); max-width: calc(100vw - 132px); width: max-content; color: var(--surface); background: var(--text); border-radius: 7px; padding: 7px 10px; font-size: .75rem; box-shadow: var(--shadow); pointer-events: none; }
+.day-bars:is(:hover,:focus) .chart-tip { display: block; }
+.report-empty { text-align: center; padding: 36px 12px; color: var(--quiet); font-size: .875rem; }
+#trend:has(.report-empty) { padding: 0 16px; }
+#record-filters select { min-height: 32px; width: auto; padding: 4px 8px; border: 1px solid var(--outline); border-radius: 7px; font-size: .8125rem; background: var(--surface); }
+.records-table { border-collapse: collapse; width: 100%; text-align: left; font-size: .875rem; }
+.records-table :is(td, th) { padding: 10px 22px; border-bottom: 1px solid var(--border); font-weight: 400; }
+.records-table th { font-size: .8125rem; color: var(--muted); background: color-mix(in srgb,var(--soft) 65%, transparent); border-top: 1px solid var(--border); padding-block: 8px; }
+.records-table :is(td,th):nth-last-child(-n+2), .records-table.org :is(td,th):not(:first-child) { text-align: right; }
+.records-table tr:hover td { background: color-mix(in srgb,var(--hover) 40%, transparent); }
+.record-source { white-space: nowrap; flex-wrap: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.record-source .icon { width: 16px; height: 16px; }
+.success, .failure { gap: 5px; font-size: .8125rem; }
+.report-foot { padding: 12px 22px; gap: 12px; flex-wrap: wrap; }
+#pagination .icon-button { width: 32px; min-height: 32px; }
+#page { min-width: 52px; text-align: center; }
+@media (max-width: 1100px) {
+  .provider-stats { gap: 10px; }
+  .provider { padding-inline: 16px; }
+  .provider-stats dt { font-size: .75rem; }
+  :lang(en) .provider-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .records-table :is(td, th) { padding-inline: 12px; }
+}
+@media (max-width: 850px) {
+  .provider-stats { grid-template-columns: repeat(2, minmax(0,1fr)); margin-block: 12px; }
+  #providers { gap: 12px; }
+  .report-head, #legend, .report-foot { padding-inline: 16px; }
+  #last-sync { display: none; }
+  .report-head { gap: 8px; }
+  #record-filters { flex-wrap: wrap; }
+}
+@media (max-width: 705px) {
+  main { padding-top: 18px; }
+  #providers { grid-template-columns: minmax(0,1fr); }
+  .provider-stats, :lang(en) .provider-stats { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .account-info { min-height: 40px; }
+  .page-head h1 { font-size: 1.375rem; }
+  .page-head button { padding-inline: 8px; gap: 4px; }
+  .page-head { gap: 6px; margin-bottom: 14px; }
+  .report { margin-top: 12px; }
+  .report-head { padding-block: 14px; }
+  .segment button { padding-inline: 8px; }
+  #record-filters { margin-left: 0; flex: 1 0 100%; }
+  #record-filters select { flex: 1; padding-inline: 4px; min-width: 0; }
+  .records-table, .records-table tbody { display: block; }
+  .records-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .records-table tr { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; border-top: 1px solid var(--border); padding: 12px 16px; }
+  .records-table.org tr { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .records-table tr td { display: flex; align-items: start; flex-direction: column; gap: 2px; padding: 0; border: none; font-size: .8125rem; }
+  .records-table td::before { content: attr(data-label); color: var(--quiet); font-size: .75rem; }
+  .report-foot { border-top: 1px solid var(--border); }
+  #trend { padding-left: 44px; padding-right: 20px; }
+}
+@media (max-width: 550px) {
+  .report-head h2 { width: 100%; }
+  #records-title { width: auto; }
+  .tick.dense { display: none; }
+  .chart-unit { width: 100%; }
+  #sync span { display: none; }
+  #sync { min-width: 36px; }
+  :lang(en) .provider-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .return-row { flex-wrap: wrap; gap: 4px; }
+  .return-row .plain { padding: 4px; gap: 4px; font-size: .8125rem; }
+  .return-row h1 { font-size: 1.125rem; }
+  .records-table.org tr { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .records-table.local tr { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .records-table.local tr td:first-child, .records-table.local tr td:nth-child(2) { grid-column: span 2; }
+  .records-table.local tr td:nth-child(2) { align-items: flex-end; }
+  .records-table.local tr td:is(:first-child,:nth-child(2))::before { display: none; }
+  .records-table.org tr td:first-child { grid-column: span 2; }
+}
+@media (max-width: 460px) {
+  .provider-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .segment:not(.period) { order: 2; width: 100%; }
+  .segment:not(.period) button { flex: 1 0 auto; }
+  .report-head h2 { width: auto; }
+  #usage-toggle span { display: none; }
+  .account-info { column-gap: 7px; font-size: .75rem; }
+  .provider { padding-top: 14px; }
+  .record-source { gap: 4px; }
+}
+@media (min-width: 621px) and (max-width: 850px) {
   .app-actions > button span { display: none; }
   .app-actions > button { padding: 0; min-width: 40px; }
   .languages { margin-left: 6px; }
-  .intro h1 { font-size: 2.125rem; }
 }
 @media (max-width: 740px) {
   .toolbar { gap: 8px; }
@@ -326,8 +446,6 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
   #connection-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #connection { margin: 0; }
   #query-help { display: none; }
-  #suggestions { gap: 8px; }
-  .suggestion { padding-inline: 12px; }
 }
 @media (max-width: 650px) {
   .app-bar { gap: 6px; padding-block: 10px; }
@@ -338,8 +456,6 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
   .languages button { padding-inline: 7px; }
   .app-actions > button { min-width: 36px; }
   .app-actions .icon { height: 17px; width: 17px; }
-  .intro { margin-bottom: 26px; }
-  .intro h1 { font-size: clamp(1.5rem, 6vw, 2rem); }
   .query-row { padding: 18px 16px; gap: 10px; }
   .query-row > .icon { width: 20px; height: 20px; }
   #search-query { font-size: 1.0625rem; }
@@ -350,13 +466,11 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
   .filter-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
   .results-bar { gap: 8px; }
   #results-summary { width: 100%; order: 1; }
-  .suggestion { min-height: 42px; font-size: .8125rem; }
-  #suggestions { margin-top: 28px; }
   .drawer-body { padding-inline: 18px; }
   .drawer-heading { padding: 10px 14px 10px 18px; }
   .usage-table { font-size: .75rem; }
 }
-@media (max-width: 450px) {
+@media (max-width: 620px) {
   .app-actions > button { padding-inline: 4px; font-size: .8125rem; }
   .app-actions > button span { display: inline; }
   .app-bar { grid-template-columns: minmax(0, 1fr) auto; }
@@ -365,34 +479,23 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
   .brand { min-height: 40px; white-space: normal; }
   .app-actions > button { gap: 5px; }
   :lang(en) .app-actions > button .icon { display: none; }
+}
+@media (max-width: 450px) {
   kbd { display: none; }
   .depth, #filters-toggle { padding-inline: 6px; }
   #search-button { padding-inline: 14px; gap: 6px; }
   #search-button .icon { display: none; }
-  #suggestions { flex-direction: column; align-items: stretch; margin-top: 24px; }
-  .suggestion { justify-content: flex-start; font-size: .875rem; border: 0; background: transparent; }
-  .suggestion::after { content: ""; width: 7px; height: 7px; border: solid var(--quiet); border-width: 1px 1px 0 0; transform: rotate(45deg); margin-left: auto; }
   .form-meta { font-size: .8125rem; margin-inline: 4px; }
   .source-line .address { max-width: 100%; }
   .usage-table th, .usage-table td { padding-inline: 2px; }
   .usage-table :is(th,td):nth-child(2) { display: none; }
 }
 @media (pointer: coarse) {
-  button, .languages button, .depth, .source > span, .filter-grid input, .history-actions button, .suggestion, .plain, .secondary, #search-button, #result-source, .icon-button, summary { min-height: 44px; min-width: 44px; }
+  button, .languages button, .depth, .source > span, .filter-grid input, .history-actions button, .plain, .secondary, #search-button, #result-source, .icon-button, summary { min-height: 44px; min-width: 44px; }
   .brand { min-height: 48px; }
+  .segment button, #record-filters select, #pagination .icon-button, .page-head button { min-height: 44px; }
   .filter-grid input:not([type="range"]), .filter-grid textarea, .filter-grid select { font-size: 1rem; }
   kbd { display: none; }
-}
-@media (max-height: 640px) {
-  main { padding-top: 22px; }
-  #signal { width: min(100%, 56vh); }
-  .intro { margin-bottom: 20px; }
-  .intro h1 { margin-top: 0; font-size: 1.875rem; }
-  #suggestions { margin-top: 18px; }
-}
-@media (max-height: 470px) {
-  .intro { display: none; }
-  main:has(:is(#results, #advanced-panel):not([hidden])) { padding-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -416,9 +519,10 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
       <symbol id="i-fast" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></symbol>
       <symbol id="i-balanced" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
       <symbol id="i-deep" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5"/></symbol>
-      <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10 0 5-5-5-5m-4-13-4 16"/></symbol>
-      <symbol id="i-trend" viewBox="0 0 24 24"><path d="m2 18 7-7 4 4 9-10m-7 0h7v7"/></symbol>
-      <symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5M12 8h.01"/></symbol>
       <symbol id="i-link" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
       <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></symbol>
       <symbol id="i-exa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 3h19l-3.4 4H3zm0 7h16l-3.4 4H3zm0 7h19l-3.4 4H3z"/></symbol>
@@ -437,8 +541,8 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
       <span id="connection" role="status"><span id="connection-status"></span></span>
     </div>
     <nav class="app-actions" data-label="Workspace">
-      <button type="button" id="history-toggle" data-panel="history" data-label="History" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n>History</span></button>
-      <button type="button" id="usage-toggle" data-panel="usage" data-label="Channels & usage" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-usage"/></svg><span data-i18n>Channels &amp; usage</span></button>
+      <button type="button" id="dashboard-toggle" data-label="Overview" aria-controls="dashboard" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-i18n>Overview</span></button>
+      <button type="button" id="manual-toggle" data-label="Manual search" aria-controls="manual" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span data-i18n>Manual search</span></button>
       <button type="button" id="strategy-toggle" data-panel="strategy" data-label="Search strategy" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n>Search strategy</span></button>
     </nav>
     <div class="languages" role="group" data-label="Language">
@@ -448,97 +552,136 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
   </header>
 
   <main id="workspace">
-    <div class="intro">
-      <svg id="signal" viewBox="0 0 880 158" aria-hidden="true" fill="none">
-        <defs>
-          <linearGradient id="sky"><stop stop-color="#379bff" stop-opacity="0"/><stop offset=".24" stop-color="#4495ff"/><stop offset=".5" stop-color="#85bcff"/><stop offset=".8" stop-color="#4a7bfd"/><stop offset="1" stop-color="#3865fe" stop-opacity="0"/></linearGradient>
-          <linearGradient id="iris"><stop stop-color="#8872ff" stop-opacity="0"/><stop offset=".27" stop-color="#8172ff"/><stop offset=".57" stop-color="#ab90ff"/><stop offset=".78" stop-color="#906cff"/><stop offset="1" stop-color="#7456ff" stop-opacity="0"/></linearGradient>
-        </defs>
-      </svg>
-      <h1 data-i18n>What are you looking for?</h1>
-    </div>
-    <div class="return-row" hidden id="return-row">
-      <h1 data-i18n>Web search</h1>
-      <button class="plain" id="new-search" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n>New search</span></button>
-    </div>
     <p id="host-banner" hidden></p>
-    <form id="search-form" autocomplete="off" novalidate>
-      <div class="composer">
-        <div class="query-row">
-          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-          <label class="sr" for="search-query" data-i18n>Search the web</label>
-          <textarea id="search-query" name="query" rows="1" spellcheck="false" maxlength="4000" autocomplete="off" data-placeholder="Enter a question or keyword…" aria-describedby="query-help form-validation" aria-keyshortcuts="/"></textarea>
-          <kbd id="shortcut" aria-hidden="true">/</kbd>
-          <button type="button" class="icon-button" data-label="Clear query" id="clear-query" hidden><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-        </div>
-        <div class="toolbar">
-          <fieldset class="sources">
-            <legend class="sr" data-i18n>Search channels</legend>
-            <label class="source" data-channel="exa">
-              <input class="sr" type="checkbox" name="channels" id="channel-exa" value="exa" checked>
-              <span><svg class="icon mark" aria-hidden="true"><use href="#i-exa"/></svg>Exa<svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></span>
-            </label>
-            <label class="source" data-channel="keenable">
-              <input class="sr" type="checkbox" name="channels" id="channel-keenable" value="keenable" checked>
-              <span><svg class="icon mark" aria-hidden="true"><use href="#i-keenable"/></svg>Keenable<svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></span>
-            </label>
-          </fieldset>
-          <div class="options">
-            <label class="depth">
-              <span class="sr" data-i18n>Search depth</span>
-              <svg class="icon" aria-hidden="true"><use id="depth-icon" href="#i-balanced"/></svg>
-              <span id="depth-text" aria-hidden="true"></span>
-              <svg class="icon small" aria-hidden="true"><use href="#i-down"/></svg>
-              <select name="strategy" id="strategy" data-label="Search depth">
-                <option value="fast" data-i18n>Fast</option>
-                <option value="balanced" selected data-i18n>Balanced</option>
-                <option value="deep" data-i18n>Deep</option>
-              </select>
-            </label>
-            <button type="button" class="plain" id="filters-toggle" aria-expanded="false" aria-controls="advanced-panel">
-              <svg class="icon" aria-hidden="true"><use href="#i-filters"/></svg><span data-i18n>Filters</span><span id="filter-count" hidden></span>
-            </button>
-          </div>
-          <button type="submit" class="primary" id="search-button" disabled><span id="search-button-text" data-i18n>Search</span><svg class="icon" aria-hidden="true"><use href="#i-enter"/></svg></button>
-        </div>
+    <section id="dashboard" aria-labelledby="dashboard-title">
+      <div class="page-head">
+        <h1 id="dashboard-title" data-i18n>Provider dashboard</h1>
+        <span id="last-sync" role="status"></span>
+        <button type="button" class="secondary" id="usage-toggle" data-panel="usage" data-label="Provider details" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-filters"/></svg><span data-i18n>Provider details</span></button>
+        <button type="button" class="secondary" id="sync" data-label="Refresh" disabled><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n>Refresh</span></button>
       </div>
-      <section id="advanced-panel" hidden aria-labelledby="filters-toggle">
-        <div class="filter-grid">
-          <div>
-            <label for="channel-mode" data-i18n>Channel mode</label>
-            <select id="channel-mode" name="channel_mode"><option value="strict" data-i18n>Strict</option><option value="preferred" data-i18n>Preferred</option></select>
-            <p class="hint" id="mode-note"></p>
+      <p id="dashboard-feedback" role="status" hidden></p>
+      <div id="providers"></div>
+      <p id="first-use" hidden data-i18n>Local counts start with this version. Earlier account activity is not included.</p>
+      <section class="report" aria-labelledby="trend-title">
+        <div class="report-head">
+          <h2 id="trend-title" data-i18n>Usage trends</h2>
+          <div class="segment" role="group" data-label="Data source">
+            <button id="local-scope" type="button" aria-pressed="true" data-i18n>Local plugin</button>
+            <button id="org-scope" type="button" aria-pressed="false" data-i18n>Keenable organization</button>
           </div>
-          <div>
-            <label for="max-results"><span data-i18n>Maximum results</span><output for="max-results" id="max-results-output">8</output></label>
-            <input id="max-results" type="range" min="1" max="20" step="1" value="8" name="max_results">
-            <p class="hint" data-i18n>After duplicate URLs are merged.</p>
+          <div class="segment period" role="group" data-label="Chart period">
+            <button id="week" type="button" aria-pressed="true" data-i18n>7 days</button>
+            <button id="month" type="button" aria-pressed="false" data-i18n>30 days</button>
           </div>
-          <div><label for="include-domains" data-i18n>Include domains</label><input type="text" id="include-domains" name="include_domains" placeholder="example.com, docs.example.org" autocomplete="off"></div>
-          <div><label for="exclude-domains" data-i18n>Exclude domains</label><input type="text" id="exclude-domains" name="exclude_domains" placeholder="example.org" autocomplete="off"></div>
-          <div><label for="published-after" data-i18n>Published from</label><input type="date" id="published-after" name="published_after"></div>
-          <div><label for="published-before" data-i18n>Published through</label><input type="date" id="published-before" name="published_before"></div>
-          <div class="full"><label for="objective"><span data-i18n>Search objective</span><span class="hint" id="objective-count"></span></label><textarea rows="2" name="objective" maxlength="1000" id="objective" data-placeholder="Optional. What should the sources establish?"></textarea></div>
         </div>
-        <div class="filter-footer">
-          <button class="plain" type="button" id="reset-filters" data-i18n>Reset filters</button>
-          <button class="secondary" type="button" id="done-filters" data-i18n>Done</button>
+        <div id="legend"></div>
+        <div id="trend"></div>
+      </section>
+      <section class="report" id="records" aria-labelledby="records-title">
+        <div class="report-head">
+          <h2 id="records-title" tabindex="-1"></h2>
+          <span id="record-count" role="status"></span>
+          <div id="record-filters">
+            <select id="source-filter" data-label="Filter by provider"><option value="" data-i18n>All providers</option><option value="exa">Exa</option><option value="keenable">Keenable</option></select>
+            <select id="outcome-filter" data-label="Filter by status"><option value="" data-i18n>All statuses</option><option value="success" data-i18n>Success</option><option value="failure" data-i18n>Failed</option></select>
+            <select id="date-filter" data-label="Filter by date"></select>
+          </div>
+        </div>
+        <div id="record-list"></div>
+        <div class="report-foot">
+          <span id="scope-note"></span>
+          <div id="pagination">
+            <button class="icon-button secondary" id="prev" data-label="Previous page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+            <span id="page"></span>
+            <button class="icon-button secondary" id="next" data-label="Next page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+          </div>
         </div>
       </section>
-      <p id="form-validation" role="alert" hidden></p>
-      <div class="form-meta">
-        <span id="channel-note" role="status"></span>
-        <span id="query-help"><span id="query-count"></span> <span data-i18n>Shift + Enter for a new line</span></span>
+    </section>
+    <section id="manual" hidden aria-labelledby="manual-title">
+      <div class="return-row">
+        <h1 id="manual-title" data-i18n>Manual search</h1>
+        <button type="button" id="history-toggle" data-panel="history" data-label="History" aria-haspopup="dialog" class="plain"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n>History</span></button>
+        <button class="plain" id="new-search" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n>New search</span></button>
       </div>
-    </form>
-    <section id="suggestions" data-label="Try a search"></section>
-    <section id="results" hidden aria-labelledby="results-heading">
-      <div class="results-bar">
-        <h2 id="results-heading" data-i18n>Results</h2>
-        <span id="results-summary" role="status" aria-atomic="true"></span>
-        <label id="result-filter" hidden><span class="sr" data-i18n>Filter results by source</span><select id="result-source"></select></label>
-      </div>
-      <div id="results-area"></div>
+      <form id="search-form" autocomplete="off" novalidate>
+        <div class="composer">
+          <div class="query-row">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <label class="sr" for="search-query" data-i18n>Search the web</label>
+            <textarea id="search-query" name="query" rows="1" spellcheck="false" maxlength="4000" autocomplete="off" data-placeholder="Enter a question or keyword…" aria-describedby="query-help form-validation" aria-keyshortcuts="/"></textarea>
+            <kbd id="shortcut" aria-hidden="true">/</kbd>
+            <button type="button" class="icon-button" data-label="Clear query" id="clear-query" hidden><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="toolbar">
+            <fieldset class="sources">
+              <legend class="sr" data-i18n>Search channels</legend>
+              <label class="source" data-channel="exa">
+                <input class="sr" type="checkbox" name="channels" id="channel-exa" value="exa" checked>
+                <span><svg class="icon mark" aria-hidden="true"><use href="#i-exa"/></svg>Exa<svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></span>
+              </label>
+              <label class="source" data-channel="keenable">
+                <input class="sr" type="checkbox" name="channels" id="channel-keenable" value="keenable" checked>
+                <span><svg class="icon mark" aria-hidden="true"><use href="#i-keenable"/></svg>Keenable<svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></span>
+              </label>
+            </fieldset>
+            <div class="options">
+              <label class="depth">
+                <span class="sr" data-i18n>Search depth</span>
+                <svg class="icon" aria-hidden="true"><use id="depth-icon" href="#i-balanced"/></svg>
+                <span id="depth-text" aria-hidden="true"></span>
+                <svg class="icon small" aria-hidden="true"><use href="#i-down"/></svg>
+                <select name="strategy" id="strategy" data-label="Search depth">
+                  <option value="fast" data-i18n>Fast</option>
+                  <option value="balanced" selected data-i18n>Balanced</option>
+                  <option value="deep" data-i18n>Deep</option>
+                </select>
+              </label>
+              <button type="button" class="plain" id="filters-toggle" aria-expanded="false" aria-controls="advanced-panel">
+                <svg class="icon" aria-hidden="true"><use href="#i-filters"/></svg><span data-i18n>Filters</span><span id="filter-count" hidden></span>
+              </button>
+            </div>
+            <button type="submit" class="primary" id="search-button" disabled><span id="search-button-text" data-i18n>Search</span><svg class="icon" aria-hidden="true"><use href="#i-enter"/></svg></button>
+          </div>
+        </div>
+        <section id="advanced-panel" hidden aria-labelledby="filters-toggle">
+          <div class="filter-grid">
+            <div>
+              <label for="channel-mode" data-i18n>Channel mode</label>
+              <select id="channel-mode" name="channel_mode"><option value="strict" data-i18n>Strict</option><option value="preferred" data-i18n>Preferred</option></select>
+              <p class="hint" id="mode-note"></p>
+            </div>
+            <div>
+              <label for="max-results"><span data-i18n>Maximum results</span><output for="max-results" id="max-results-output">8</output></label>
+              <input id="max-results" type="range" min="1" max="20" step="1" value="8" name="max_results">
+              <p class="hint" data-i18n>After duplicate URLs are merged.</p>
+            </div>
+            <div><label for="include-domains" data-i18n>Include domains</label><input type="text" id="include-domains" name="include_domains" placeholder="example.com, docs.example.org" autocomplete="off"></div>
+            <div><label for="exclude-domains" data-i18n>Exclude domains</label><input type="text" id="exclude-domains" name="exclude_domains" placeholder="example.org" autocomplete="off"></div>
+            <div><label for="published-after" data-i18n>Published from</label><input type="date" id="published-after" name="published_after"></div>
+            <div><label for="published-before" data-i18n>Published through</label><input type="date" id="published-before" name="published_before"></div>
+            <div class="full"><label for="objective"><span data-i18n>Search objective</span><span class="hint" id="objective-count"></span></label><textarea rows="2" name="objective" maxlength="1000" id="objective" data-placeholder="Optional. What should the sources establish?"></textarea></div>
+          </div>
+          <div class="filter-footer">
+            <button class="plain" type="button" id="reset-filters" data-i18n>Reset filters</button>
+            <button class="secondary" type="button" id="done-filters" data-i18n>Done</button>
+          </div>
+        </section>
+        <p id="form-validation" role="alert" hidden></p>
+        <div class="form-meta">
+          <span id="channel-note" role="status"></span>
+          <span id="query-help"><span id="query-count"></span> <span data-i18n>Shift + Enter for a new line</span></span>
+        </div>
+      </form>
+      <section id="results" hidden aria-labelledby="results-heading">
+        <div class="results-bar">
+          <h2 id="results-heading" data-i18n>Results</h2>
+          <span id="results-summary" role="status" aria-atomic="true"></span>
+          <label id="result-filter" hidden><span class="sr" data-i18n>Filter results by source</span><select id="result-source"></select></label>
+        </div>
+        <div id="results-area"></div>
+      </section>
     </section>
   </main>
 
@@ -557,7 +700,7 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
           <div class="subheading"><span id="snapshot-time"></span><button type="button" id="refresh-button" class="plain"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n>Refresh</span></button></div>
           <p id="usage-feedback" role="status" hidden></p>
           <div id="channel-grid"></div>
-          <p class="privacy"><span data-i18n>Keys stay in the Codex environment.</span> <span class="version-label" id="version-label">v0.5.0</span></p>
+          <p class="privacy"><span data-i18n>Keys stay in the Codex environment.</span> <span class="version-label" id="version-label">v0.6.0</span></p>
         </section>
         <section id="strategy-panel" hidden>
           <details id="guidance-panel"><summary data-i18n>Routing rules</summary><ul id="guidance-list"></ul></details>
@@ -675,6 +818,7 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
       }
       break;
     }
+    if (Array.isArray(current?.records) && Array.isArray(current?.daily)) return current;
     if (current && typeof current === "object" && Array.isArray(current.results)) return current;
     if (current && typeof current === "object" && Array.isArray(current.channels)) return current;
     if (current && typeof current === "object" && Array.isArray(current.content)) {
@@ -729,9 +873,67 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     "Connected": "已连接",
     "Offline": "未连接",
     "Preview": "预览",
-    "Preview only. Open Search Channels in Codex to run searches.": "当前为预览模式。请在 Codex 中打开 Search Channels 进行搜索。",
+    "Open Search Channels in Codex to load usage and call records.": "当前为预览模式。请在 Codex 中打开 Search Channels 查看用量和调用记录。",
     "Connection failed. Reopen Search Channels in Codex.": "连接失败，请在 Codex 中重新打开 Search Channels。",
-    "What are you looking for?": "今天想查点什么？",
+    "Overview": "用量概览",
+    "Provider dashboard": "搜索源管理",
+    "Manual search": "手动搜索",
+    "Provider details": "搜索源详情",
+    "Data source": "数据范围",
+    "Local plugin": "本机插件",
+    "Keenable organization": "Keenable 组织",
+    "Local calls · 30d": "30 天本机调用",
+    "Calls today · local": "今日本机调用",
+    "Local counts start with this version. Earlier account activity is not included.": "本机调用从本版启用后开始统计，不含升级前的账号用量。",
+    "Success · 30 days": "30 天成功率",
+    "Team balance": "团队余额",
+    "Org balance": "组织余额",
+    "Org · 30 days": "组织近 30 天",
+    "{n} requests": "{n} 次请求",
+    "{n} credits": "{n} 积分",
+    "Est. {cost}": "约 {cost}",
+    "Exa reports team balance only. Calls are counted locally.": "Exa 仅返回团队余额，调用次数由本机记录。",
+    "Team balance requires EXA_SERVICE_KEY.": "查看团队余额需要 EXA_SERVICE_KEY。",
+    "Usage trends": "用量趋势",
+    "Chart period": "图表时间范围",
+    "7 days": "近 7 天",
+    "30 days": "近 30 天",
+    "Organization requests": "组织请求次数",
+    "Local calls": "本机调用次数",
+    "No organization usage available.": "暂无组织用量数据，请在搜索源详情中查看权限。",
+    "Local records unavailable.": "暂时无法读取本机记录。",
+    "No requests in this period.": "这段时间内没有组织请求。",
+    "No local calls in this period.": "这段时间内没有本机调用。",
+    "Call records": "调用记录",
+    "Daily organization usage": "组织每日用量",
+    "{n} records": "共 {n} 条",
+    "All providers": "全部搜索源",
+    "All statuses": "全部状态",
+    "All dates": "全部日期",
+    "Filter by provider": "按搜索源筛选",
+    "Filter by status": "按状态筛选",
+    "Filter by date": "按日期筛选",
+    "Success": "成功",
+    "Failed": "失败",
+    "Time": "调用时间",
+    "Provider": "搜索源",
+    "Strategy": "搜索策略",
+    "Status": "状态",
+    "Results returned": "结果数",
+    "Latency": "耗时",
+    "Fetch": "抓取",
+    "Select": "筛选",
+    "Extract": "提取",
+    "Est. cost": "估算费用",
+    "Previous page": "上一页",
+    "Next page": "下一页",
+    "No matching calls.": "没有符合筛选条件的调用记录。",
+    "New plugin searches will appear here.": "安装此版本后，通过聊天或手动搜索发起的调用会显示在这里。",
+    "30 days · All organization keys. Estimated at $0.004 per credit.": "近 30 天 · 涵盖组织的全部密钥，费用按每积分 0.004 美元估算。",
+    "30 days · One record per provider call. Queries and results are never saved.": "近 30 天 · 每个搜索源单独计次，记录中不含搜索词和结果内容。",
+    "Some call records could not be read.": "部分调用记录无法读取，统计可能不完整。",
+    "Could not read local search activity.": "无法读取本机调用记录。",
+    "Could not save the local call record.": "无法保存本机调用记录。",
     "Enter a question or keyword…": "输入问题或关键词…",
     "Web search": "网页搜索",
     "New search": "新搜索",
@@ -773,13 +975,6 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     "Up to {count} results": "最多 {count} 条",
     "Unavailable": "不可用",
     "Strict search requires all selected channels.": "严格模式要求所选渠道均可用。",
-    "Try a search": "试试这些搜索",
-    "Find API docs": "查找 API 文档",
-    "Find the official Web Audio API documentation and examples for visualizing frequency data.": "查找 Web Audio API 官方文档和音频频谱可视化示例。",
-    "Explore AI research": "追踪 AI 研究进展",
-    "What are the latest advances in open-source multimodal models? Include the original papers.": "开源多模态模型最近有哪些新进展？请提供原始论文。",
-    "Compare databases": "对比数据库方案",
-    "Compare SQLite and PostgreSQL for a small team's local-first app.": "对比 SQLite 和 PostgreSQL，哪个更适合小团队的本地优先应用？",
     "Results": "搜索结果",
     "{count} results": "{count} 条结果",
     "1 result": "1 条结果",
@@ -912,22 +1107,22 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     };
   }
   function normalizeUsageDay(raw) {
-    if (!raw || typeof raw !== "object" || typeof raw.date !== "string") return null;
-    const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+    if (!raw || typeof raw.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date) || !Number.isFinite(Date.parse(raw.date))) return null;
+    const number2 = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
     return {
       date: raw.date,
-      search: number(raw.search),
-      fetch: number(raw.fetch),
-      select: number(raw.select),
-      extract: number(raw.extract),
-      requests: number(raw.requests),
-      credits: number(raw.credits),
-      cost_usd: number(raw.cost_usd)
+      search: number2(raw.search),
+      fetch: number2(raw.fetch),
+      select: number2(raw.select),
+      extract: number2(raw.extract),
+      requests: number2(raw.requests),
+      credits: number2(raw.credits),
+      cost_usd: number2(raw.cost_usd)
     };
   }
   function normalizeUsage(raw) {
     if (!raw || typeof raw !== "object" || !CHANNEL_ORDER.includes(raw.id)) return null;
-    const balance = raw.balance && typeof raw.balance === "object" ? {
+    const balance = raw.balance && typeof raw.balance === "object" && raw.balance.amount != null ? {
       amount: Number(raw.balance.amount),
       amount_text: typeof raw.balance.amount_text === "string" ? raw.balance.amount_text : String(raw.balance.amount ?? ""),
       currency: typeof raw.balance.currency === "string" ? raw.balance.currency.toLowerCase() : "usd"
@@ -1013,6 +1208,23 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
       return source === "both" ? channels.length > 1 : channels.includes(source);
     });
   }
+  function localTotals(daily, id) {
+    if (!daily?.length) return {};
+    const calls = daily.reduce((sum, day) => sum + day[id].calls, 0);
+    const successes = daily.reduce((sum, day) => sum + day[id].successes, 0);
+    return { calls, today: daily.at(-1)[id].calls, rate: calls ? successes / calls : void 0 };
+  }
+  function chartData(daily, usage, scope, period) {
+    if (scope === "org") {
+      const available = usage?.daily || [];
+      const today = usage?.today;
+      const end = today?.date ?? available.at(-1)?.date;
+      if (!end || !available.length) return [];
+      const start = new Date(Date.parse(end) - (period - 1) * 864e5).toISOString().slice(0, 10);
+      return available.filter((day) => day.date >= start && day.date <= end).map((day) => ({ date: day.date, values: [day.requests] }));
+    }
+    return (daily || []).slice(-period).map((day) => ({ date: day.date, values: CHANNEL_ORDER.map((id) => day[id].calls) }));
+  }
 
   // view.js
   var byId = (id) => document.getElementById(id);
@@ -1055,21 +1267,6 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
       hourCycle: "h23",
       ...utc ? { timeZone: "UTC", second: "2-digit" } : {}
     });
-  }
-  function drawSignal() {
-    const signal = byId("signal");
-    for (const color of ["sky", "iris"]) {
-      for (let i = 0; i < 23; i++) {
-        const a = i / 22;
-        const path = document.createElementNS(SVG, "path");
-        const curve = color === "sky" ? `M0 84 C150 ${97 - 50 * a} 196 ${160 - 75 * a} 302 ${108 - 66 * a} S416 ${-24 + 222 * a} 538 ${72 + 48 * a} S696 ${22 + 68 * a} 880 86` : `M0 80 C132 ${68 + 64 * a} 232 ${4 + 49 * a} 344 ${62 + 48 * a} S478 ${196 - 225 * a} 598 ${110 - 57 * a} S738 ${85 + 48 * a} 880 82`;
-        path.setAttribute("d", curve);
-        path.setAttribute("stroke", `url(#${color})`);
-        path.setAttribute("stroke-width", i === 0 ? "1.45" : "0.95");
-        path.setAttribute("opacity", i === 0 ? ".96" : String(0.3 + 0.42 * a));
-        signal.append(path);
-      }
-    }
   }
 
   // panels.js
@@ -1213,6 +1410,208 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     }
   }
 
+  // dashboard.js
+  var PAGE_SIZE = 8;
+  var number = (value) => Number.isFinite(value) ? value.toLocaleString(document.documentElement.lang) : "—";
+  var money = (amount, currency = "usd") => Number.isFinite(amount) && /^[a-z]{3}$/i.test(currency) ? amount.toLocaleString("en-US", { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 4 }) : "—";
+  var stamp = (date) => date.slice(5, 10).replace("-", "/");
+  var toggle = (id, on) => byId(id).setAttribute("aria-pressed", String(on));
+  function overview(state2, id) {
+    const channel = state2.channels.get(id);
+    const account = state2.usage.get(id);
+    const totals = localTotals(state2.activity?.daily, id);
+    const card = el("article", "provider");
+    card.dataset.channel = id;
+    const head = el("div", "provider-heading");
+    const badge = el("span", "badge");
+    badge.append(icon(id));
+    const status = channel.available == null ? "Waiting for Codex" : !channel.available ? "Unavailable" : channel.auth_mode === "public" ? "Shared public access" : "Available";
+    const availability = el("span", "availability", translate(status));
+    availability.dataset.available = String(channel.available);
+    head.append(badge, el("h2", "", channelName(id)), availability);
+    const stats = el("dl", "provider-stats");
+    const metrics = [
+      ["Local calls · 30d", number(totals.calls)],
+      ["Calls today · local", number(totals.today)],
+      ["Success · 30 days", totals.rate == null ? "—" : `${+(totals.rate * 100).toFixed(1)}%`],
+      [id === "exa" ? "Team balance" : "Org balance", money(account?.balance?.amount, account?.balance?.currency)]
+    ];
+    for (const [label, value] of metrics) {
+      const metric = el("div");
+      metric.append(el("dt", "", translate(label)), el("dd", "", value));
+      stats.append(metric);
+    }
+    const note = el("div", "account-info");
+    const usage = account?.usage;
+    if (id === "keenable" && usage) {
+      note.append(
+        icon("usage"),
+        el("span", "", translate("Org · 30 days")),
+        el("strong", "", translate("{n} requests", { n: number(usage.requests) })),
+        el("span", "", translate("{n} credits", { n: number(usage.credits) })),
+        el("span", "", translate("Est. {cost}", { cost: money(usage.cost_usd) }))
+      );
+    } else {
+      const message = !account ? state2.usageLoading ? "Loading…" : "Usage unavailable" : id === "exa" && account.balance ? "Exa reports team balance only. Calls are counted locally." : id === "exa" && (channel.configured === false || account.status === "not_configured") ? "EXA_API_KEY is not configured in the environment available to Codex." : id === "exa" && account.status === "permission_required" ? "Team balance requires EXA_SERVICE_KEY." : account.status === "not_configured" ? "Set KEENABLE_API_KEY to load organization balance and usage." : account.status === "permission_required" ? "Permission required" : id === "exa" ? "Balance unavailable" : "Keenable usage history could not be loaded.";
+      note.append(icon("info"), el("span", "", translate(message)));
+    }
+    card.append(head, stats, note);
+    return card;
+  }
+  function renderTrend(state2, org, usage) {
+    const { period } = state2;
+    toggle("local-scope", !org);
+    toggle("org-scope", org);
+    toggle("week", period === 7);
+    toggle("month", period === 30);
+    const points = chartData(state2.activity?.daily, usage, org ? "org" : "local", period);
+    const legend = byId("legend");
+    const chart = byId("trend");
+    legend.replaceChildren();
+    chart.replaceChildren();
+    if (!points.length) {
+      const loading = org ? state2.usageLoading : state2.activityLoading;
+      chart.append(el("p", "report-empty", translate(loading ? "Loading…" : org ? "No organization usage available." : "Local records unavailable.")));
+      return;
+    }
+    const ids = org ? ["keenable"] : CHANNEL_ORDER;
+    for (const [index, id] of ids.entries()) {
+      const item = el("span", "series", channelName(id));
+      item.dataset.channel = id;
+      const count = points.reduce((sum, point) => sum + point.values[index], 0);
+      item.append(el("b", "", number(count)));
+      legend.append(item);
+    }
+    legend.append(el("span", "chart-unit", `${translate(org ? "Organization requests" : "Local calls")} · UTC`));
+    const max = Math.max(...points.flatMap((point) => point.values));
+    if (!max) {
+      chart.append(el("p", "report-empty", translate(org ? "No requests in this period." : "No local calls in this period.")));
+      return;
+    }
+    const step = Math.ceil(max / 4);
+    const plot = el("div", "plot");
+    plot.dataset.period = period;
+    for (let i = 0; i <= 4; i++) {
+      const grid = el("div", "gridline");
+      grid.style.bottom = `${i * 25}%`;
+      grid.append(el("span", "", number(step * i)));
+      plot.append(grid);
+    }
+    for (const [index, { date, values }] of points.entries()) {
+      const group = el("div", "day-bars");
+      const label = `${date} UTC · ${values.map((value, i) => `${channelName(ids[i])} ${number(value)}`).join(" · ")}`;
+      group.tabIndex = index === points.length - 1 ? 0 : -1;
+      group.setAttribute("role", "img");
+      group.setAttribute("aria-label", label);
+      group.onkeydown = (event) => {
+        if (!["ArrowRight", "ArrowLeft"].includes(event.key)) return;
+        const next = event.key === "ArrowRight" ? group.nextElementSibling : group.previousElementSibling;
+        if (next?.classList.contains("day-bars")) {
+          event.preventDefault();
+          group.tabIndex = -1;
+          next.tabIndex = 0;
+          next.focus();
+        }
+      };
+      const tip = el("span", "chart-tip", label);
+      const x = (index + 0.5) / points.length;
+      tip.style.setProperty("--x", `${-100 * x}%`);
+      group.append(tip);
+      values.forEach((value, i) => {
+        const bar = el("span", "bar");
+        bar.dataset.channel = ids[i];
+        bar.style.height = `${100 * value / (step * 4)}%`;
+        if (value) bar.style.minHeight = "2px";
+        group.append(bar);
+      });
+      const tick = el("span", "tick", stamp(date));
+      if (points.length > 8 && index !== points.length - 1 && (index % 5 || index > points.length - 5)) tick.hidden = true;
+      if (index && index !== points.length - 1 && (points.length > 8 ? index % 10 : index % 2)) tick.classList.add("dense");
+      if (!index) tick.classList.add("first");
+      if (index === points.length - 1) tick.classList.add("last");
+      group.append(tick);
+      plot.append(group);
+    }
+    chart.append(plot);
+  }
+  function rowsTable(org, rows) {
+    const table = el("table", `records-table ${org ? "org" : "local"}`);
+    table.setAttribute("aria-labelledby", "records-title");
+    const header = table.createTHead().insertRow();
+    const columns = org ? ["Date", "Queries", "Fetch", "Select", "Extract", "Requests", "Credits", "Est. cost"] : ["Time", "Provider", "Strategy", "Status", "Results returned", "Latency"];
+    columns.forEach((key, index) => header.append(el("th", "", translate(key) + (!index ? " (UTC)" : ""))));
+    const body = table.createTBody();
+    for (const record of rows) {
+      const row = body.insertRow();
+      if (org) {
+        for (const value of [record.date, ...["search", "fetch", "select", "extract", "requests", "credits"].map((key) => number(record[key])), money(record.cost_usd)]) {
+          row.insertCell().textContent = value;
+        }
+      } else {
+        const { at, channel, strategy, success, elapsed_ms: ms } = record;
+        const time = row.insertCell();
+        time.textContent = `${stamp(at)} ${formatTime(at, true)}`;
+        time.title = at;
+        const source = el("span", "record-source", channelName(channel));
+        source.dataset.channel = channel;
+        source.prepend(icon(channel, "mark"));
+        row.insertCell().append(source);
+        row.insertCell().textContent = modeLabel(strategy);
+        const status = el("span", success ? "success" : "failure", translate(success ? "Success" : "Failed"));
+        status.prepend(icon(success ? "check" : "x", "small"));
+        row.insertCell().append(status);
+        row.insertCell().textContent = success ? number(record.results) : "—";
+        row.insertCell().textContent = ms < 1e3 ? `${ms} ms` : `${(ms / 1e3).toFixed(2)} s`;
+      }
+      for (const [index, cell] of [...row.cells].entries()) cell.dataset.label = header.cells[index].textContent;
+    }
+    return table;
+  }
+  function renderRecords(state2, org, usage) {
+    const dates = byId("date-filter");
+    const filter = dates.value;
+    dates.replaceChildren(new Option(translate("All dates"), ""), ...(state2.activity?.daily || []).slice().reverse().map(({ date }) => new Option(date, date)));
+    if (filter && [...dates.options].some((option) => option.value === filter)) dates.value = filter;
+    byId("records-title").textContent = translate(org ? "Daily organization usage" : "Call records");
+    byId("record-filters").hidden = org;
+    const offset = org ? state2.orgOffset : state2.offset;
+    const all = org ? (usage?.daily || []).slice().reverse() : [];
+    const rows = org ? all.slice(offset, offset + PAGE_SIZE) : state2.activity?.records || [];
+    const total = org ? all.length : state2.activity?.total;
+    const loading = org ? state2.usageLoading : state2.activityLoading;
+    const list = byId("record-list");
+    list.setAttribute("aria-busy", String(!!loading));
+    byId("record-count").textContent = total == null || org && !usage ? "" : translate("{n} records", { n: number(total) });
+    const missing = org ? "No organization usage available." : !state2.activity ? "Local records unavailable." : !state2.activity.daily.some((day) => day.exa.calls || day.keenable.calls) ? "New plugin searches will appear here." : "No matching calls.";
+    list.replaceChildren(rows.length ? rowsTable(org, rows) : el("p", "report-empty", translate(loading ? "Loading…" : missing)));
+    byId("scope-note").textContent = translate(org ? "30 days · All organization keys. Estimated at $0.004 per credit." : "30 days · One record per provider call. Queries and results are never saved.");
+    byId("pagination").hidden = !(total > PAGE_SIZE);
+    byId("page").textContent = `${1 + offset / PAGE_SIZE} / ${Math.ceil((total || 0) / PAGE_SIZE)}`;
+    byId("prev").disabled = loading || !offset;
+    byId("next").disabled = loading || offset + PAGE_SIZE >= total;
+  }
+  function renderDashboard(state2) {
+    const loading = Boolean(state2.refreshing || state2.usageLoading || state2.activityLoading);
+    const latest = state2.usageAt || state2.activity?.generated_at || state2.statusAt;
+    byId("sync").disabled = loading || state2.connection !== "Connected";
+    byId("sync").setAttribute("aria-busy", String(loading));
+    byId("last-sync").textContent = loading ? translate("Loading…") : latest ? translate("Updated {time}", { time: `${formatTime(latest, true)} UTC` }) : translate("Waiting for Codex");
+    const feedback = byId("dashboard-feedback");
+    feedback.textContent = [
+      state2.catalogError,
+      state2.usageError,
+      state2.activityError,
+      state2.activity?.incomplete && "Some call records could not be read."
+    ].filter(Boolean).map((message) => translate(message)).join(" ");
+    feedback.hidden = !feedback.textContent;
+    byId("providers").replaceChildren(...CHANNEL_ORDER.map((id) => overview(state2, id)));
+    const usage = state2.usage.get("keenable")?.usage;
+    const org = state2.scope === "org";
+    byId("first-use").hidden = !state2.activity || state2.activity.incomplete || state2.activity.daily.some((day) => day.exa.calls || day.keenable.calls);
+    renderTrend(state2, org, usage);
+    renderRecords(state2, org, usage);
+  }
+
   // results.js
   function link(url, text, className) {
     const node = el("a", className, text);
@@ -1300,8 +1699,6 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     const summary = byId("results-summary");
     const initial = !view;
     byId("results").hidden = initial;
-    byId("return-row").hidden = initial;
-    byId("suggestions").hidden = !initial;
     byId("result-filter").hidden = true;
     area.replaceChildren();
     area.setAttribute("aria-busy", String(Boolean(view?.pending)));
@@ -1340,6 +1737,12 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     connection: bridge.hostAvailable ? "Connecting" : "Preview",
     language: languageOf(new URLSearchParams(location.search).get("lang")) || languageOf(navigator.language) || "en",
     channels: new Map(CHANNEL_ORDER.map((id) => [id, normalizeChannel({ id })])),
+    scope: "local",
+    period: 7,
+    offset: 0,
+    orgOffset: 0,
+    activityRequestId: 0,
+    usageRequestId: 0,
     defaults,
     guidance: [],
     descriptions: {},
@@ -1351,6 +1754,7 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     return readConfig(new FormData(form));
   }
   function resizeQuery() {
+    if (byId("manual").hidden) return;
     byId("shortcut").hidden = !!query.value;
     byId("clear-query").hidden = !query.value;
     query.style.height = "auto";
@@ -1423,23 +1827,23 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     field.setAttribute("aria-invalid", "true");
     field.focus();
   }
-  function renderSuggestions() {
-    const examples = [
-      ["code", "Find API docs", "Find the official Web Audio API documentation and examples for visualizing frequency data."],
-      ["trend", "Explore AI research", "What are the latest advances in open-source multimodal models? Include the original papers."],
-      ["compare", "Compare databases", "Compare SQLite and PostgreSQL for a small team's local-first app."]
-    ];
-    byId("suggestions").replaceChildren(...examples.map(([symbol, label, example]) => {
-      const button = action(label, "suggestion", () => {
-        query.value = translate(example);
-        query.dispatchEvent(new Event("input", { bubbles: true }));
-        query.focus();
-        query.select();
-      });
-      button.title = translate(example);
-      button.prepend(icon(symbol));
-      return button;
-    }));
+  function showPage(manual) {
+    byId("dashboard").hidden = manual;
+    byId("manual").hidden = !manual;
+    byId("dashboard-toggle").setAttribute("aria-pressed", String(!manual));
+    byId("manual-toggle").setAttribute("aria-pressed", String(manual));
+    window.scrollTo(0, 0);
+    if (manual) {
+      resizeQuery();
+      query.focus();
+    } else {
+      renderDashboard(state);
+      void refreshActivity();
+      if (state.searchCompleted) {
+        state.searchCompleted = false;
+        void refreshUsage();
+      }
+    }
   }
   function setConnection(connection) {
     state.connection = connection;
@@ -1448,7 +1852,7 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     byId("connection").title = translate(connection);
     const banner = byId("host-banner");
     banner.hidden = connection === "Connected" || connection === "Connecting";
-    banner.textContent = translate(connection === "Preview" ? "Preview only. Open Search Channels in Codex to run searches." : "Connection failed. Reopen Search Channels in Codex.");
+    banner.textContent = translate(connection === "Preview" ? "Open Search Channels in Codex to load usage and call records." : "Connection failed. Reopen Search Channels in Codex.");
     syncForm();
   }
   function applyLanguage() {
@@ -1460,7 +1864,6 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
       const error = validate(config());
       if (error) byId("form-validation").textContent = translate(error[1]);
     }
-    renderSuggestions();
     renderResults(state.view);
     renderPanel();
   }
@@ -1514,22 +1917,73 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     }
   }
   async function refreshUsage() {
-    if (state.usageLoading || state.connection !== "Connected") return;
+    if (state.connection !== "Connected") return;
+    const id = ++state.usageRequestId;
     state.usageLoading = true;
     state.usageError = "";
     renderPanel();
     try {
       const { data } = await callTool("get_channel_usage");
+      if (id !== state.usageRequestId) return;
       const channels = data.channels.map(normalizeUsage).filter(Boolean);
       if (!channels.length) throw new Error();
       state.usage = new Map(channels.map((item) => [item.id, item]));
       state.usageAt = data.generated_at || (/* @__PURE__ */ new Date()).toISOString();
+      state.orgOffset = 0;
+      chooseScope();
     } catch {
+      if (id !== state.usageRequestId) return;
       state.usageError = "Could not load usage.";
+      state.usageAt = "";
+      state.usage.clear();
     } finally {
-      state.usageLoading = false;
-      renderPanel();
+      if (id === state.usageRequestId) {
+        state.usageLoading = false;
+        renderPanel();
+      }
     }
+  }
+  function chooseScope() {
+    if (state.scopeChosen || !state.activity && !state.activityError || !state.usageAt) return;
+    const hasCalls = state.activity?.daily.some((day) => day.exa.calls || day.keenable.calls);
+    if (!hasCalls && state.usage.get("keenable")?.usage?.daily.length) state.scope = "org";
+    state.scopeChosen = true;
+  }
+  async function refreshActivity(offset = 0) {
+    if (state.connection !== "Connected") return;
+    const id = ++state.activityRequestId;
+    const args = { offset, limit: PAGE_SIZE };
+    for (const [key, field] of [["channel", "source-filter"], ["outcome", "outcome-filter"], ["date", "date-filter"]]) {
+      if (byId(field).value) args[key] = byId(field).value;
+    }
+    state.activityLoading = true;
+    state.activityError = "";
+    renderPanel();
+    try {
+      const { data } = await callTool("get_search_activity", args);
+      if (id !== state.activityRequestId) return;
+      if (!Array.isArray(data.records) || !Array.isArray(data.daily) || !Number.isInteger(data.total)) throw new Error();
+      const expiredDate = args.date && !data.daily.some((day) => day.date === args.date);
+      if (expiredDate) byId("date-filter").value = "";
+      if (expiredDate || offset && offset >= data.total) return refreshActivity();
+      state.activity = data;
+      state.offset = offset;
+    } catch {
+      if (id !== state.activityRequestId) return;
+      state.activityError = "Could not read local search activity.";
+      state.activity = null;
+    } finally {
+      if (id === state.activityRequestId) {
+        state.activityLoading = false;
+        chooseScope();
+        renderPanel();
+      }
+    }
+  }
+  function syncDashboard() {
+    void refreshChannels();
+    void refreshUsage();
+    void refreshActivity();
   }
   async function loadStrategy() {
     if (state.strategyLoading || state.connection !== "Connected") return;
@@ -1548,6 +2002,7 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     }
   }
   function renderPanel() {
+    if (!byId("dashboard").hidden) renderDashboard(state);
     if (!drawer.open) return;
     byId("drawer-title").textContent = translate(byId(`${state.panel}-toggle`).dataset.label);
     if (state.panel === "usage") renderChannels(state);
@@ -1556,7 +2011,7 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
   }
   function loadPanel() {
     if (!drawer.open) return;
-    if (state.panel === "usage" && (!state.usageAt || state.usageError)) void refreshUsage();
+    if (state.panel === "usage" && !state.usageLoading && (!state.usageAt || state.usageError)) void refreshUsage();
     if (state.panel === "strategy" && !state.strategyDoc) void loadStrategy();
     renderPanel();
   }
@@ -1607,6 +2062,10 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
       if (!isSearchPayload(data)) throw new Error("The host returned an unexpected response.");
       entry.count = data.results.length;
       setView({ data, failed, source: "all" });
+      if (byId("manual").hidden) {
+        void refreshActivity();
+        void refreshUsage();
+      } else state.searchCompleted = true;
     } catch (error2) {
       setView({ data: { errors: [{ message: error2.message }] }, failed: true, source: "all" });
     }
@@ -1617,6 +2076,8 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
       const result = await bridge.initialize();
       applyHostContext(result);
       setConnection("Connected");
+      void refreshActivity();
+      void refreshUsage();
       loadPanel();
       setTimeout(() => {
         if (!state.statusAt) void refreshChannels();
@@ -1631,7 +2092,10 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     onToolResult(raw) {
       const data = extractStructuredContent(raw);
       if (isConsolePayload(data) || isListPayload(data)) updateCatalog(data);
-      if (isSearchPayload(data) && !state.view?.pending) setView({ data, failed: extractIsError(raw), source: "all" });
+      if (isSearchPayload(data) && !state.view?.pending) {
+        setView({ data, failed: extractIsError(raw), source: "all" });
+        if (!byId("dashboard").hidden) void refreshActivity();
+      }
     }
   });
   form.addEventListener("submit", (event) => {
@@ -1654,8 +2118,8 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     if (drawer.open || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.key === "/" && !event.target.matches("input, textarea, select")) {
       event.preventDefault();
-      query.focus();
-    } else if (event.key === "Escape" && !filters.hidden) {
+      showPage(true);
+    } else if (event.key === "Escape" && !byId("manual").hidden && !filters.hidden) {
       setFilters(false);
       byId("filters-toggle").focus();
     }
@@ -1695,10 +2159,38 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
     state.history = [];
     renderPanel();
   };
-  byId("refresh-button").onclick = () => {
-    void refreshChannels();
-    void refreshUsage();
-  };
+  byId("refresh-button").onclick = syncDashboard;
+  byId("sync").onclick = syncDashboard;
+  byId("dashboard-toggle").onclick = () => showPage(false);
+  byId("manual-toggle").onclick = () => showPage(true);
+  for (const [id, period] of [["week", 7], ["month", 30]]) {
+    byId(id).onclick = () => {
+      state.period = period;
+      renderDashboard(state);
+    };
+  }
+  for (const scope of ["local", "org"]) {
+    byId(`${scope}-scope`).onclick = () => {
+      state.scopeChosen = true;
+      state.scope = scope;
+      renderDashboard(state);
+    };
+  }
+  for (const id of ["source-filter", "outcome-filter", "date-filter"]) {
+    byId(id).onchange = () => {
+      void refreshActivity();
+    };
+  }
+  for (const [id, direction] of [["prev", -1], ["next", 1]]) {
+    byId(id).onclick = async () => {
+      if (state.scope === "org") {
+        state.orgOffset += direction * PAGE_SIZE;
+        renderDashboard(state);
+      } else await refreshActivity(state.offset + direction * PAGE_SIZE);
+      byId("records-title").focus({ preventScroll: true });
+      byId("records").scrollIntoView({ block: "nearest" });
+    };
+  }
   byId("retry-strategy").onclick = loadStrategy;
   for (const lang of ["en", "zh"]) {
     byId(`language-${lang}`).onclick = () => {
@@ -1709,7 +2201,6 @@ summary { font-size: .875rem; padding-block: 8px; color: var(--text); }
   }
   systemTheme.addEventListener("change", () => applyHostContext({}));
   window.addEventListener("resize", resizeQuery);
-  drawSignal();
   applyHostContext({});
   applyLanguage();
   void initialize();

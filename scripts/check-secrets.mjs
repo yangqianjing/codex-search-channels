@@ -29,7 +29,7 @@ const patterns = [
   {
     name: "Populated API key assignment",
     expression:
-      /(?:EXA|KEENABLE)_API_KEY[^\r\n]{0,50}?(?:=|:)\s*["']([a-z0-9_-]{20,})["']/gi,
+      /(?:EXA_API_KEY|KEENABLE_API_KEY|EXA_SERVICE_KEY)[^\r\n]{0,50}?(?:=|:)\s*["']([a-z0-9_-]{20,})["']/gi,
   },
   {
     name: "Private key block",

@@ -5,8 +5,9 @@ import {
 import { languageOf, translate as t, translatePage } from "./i18n.js";
 import { catalogDefaults, CHANNEL_ORDER, defaults, normalizeChannel, normalizeUsage, readConfig, validate } from "./model.js";
 import { renderChannels, renderHistory, renderStrategy } from "./panels.js";
+import { PAGE_SIZE, renderDashboard } from "./dashboard.js";
 import { renderResults } from "./results.js";
-import { action, byId, channelName, drawSignal, icon, modeLabel } from "./view.js";
+import { byId, channelName, modeLabel } from "./view.js";
 
 const form = byId("search-form");
 const query = byId("search-query");
@@ -18,6 +19,7 @@ const state = {
   connection: bridge.hostAvailable ? "Connecting" : "Preview",
   language: languageOf(new URLSearchParams(location.search).get("lang")) || languageOf(navigator.language) || "en",
   channels: new Map(CHANNEL_ORDER.map(id => [id, normalizeChannel({ id })])),
+  scope: "local", period: 7, offset: 0, orgOffset: 0, activityRequestId: 0, usageRequestId: 0,
   defaults, guidance: [], descriptions: {}, usage: new Map(), history: [], view: null
 };
 
@@ -26,6 +28,7 @@ function config() {
 }
 
 function resizeQuery() {
+  if (byId("manual").hidden) return;
   byId("shortcut").hidden = !!query.value;
   byId("clear-query").hidden = !query.value;
   query.style.height = "auto";
@@ -105,23 +108,23 @@ function showError([name, message]) {
   field.focus();
 }
 
-function renderSuggestions() {
-  const examples = [
-    ["code", "Find API docs", "Find the official Web Audio API documentation and examples for visualizing frequency data."],
-    ["trend", "Explore AI research", "What are the latest advances in open-source multimodal models? Include the original papers."],
-    ["compare", "Compare databases", "Compare SQLite and PostgreSQL for a small team's local-first app."]
-  ];
-  byId("suggestions").replaceChildren(...examples.map(([symbol, label, example]) => {
-    const button = action(label, "suggestion", () => {
-      query.value = t(example);
-      query.dispatchEvent(new Event("input", { bubbles: true }));
-      query.focus();
-      query.select();
-    });
-    button.title = t(example);
-    button.prepend(icon(symbol));
-    return button;
-  }));
+function showPage(manual) {
+  byId("dashboard").hidden = manual;
+  byId("manual").hidden = !manual;
+  byId("dashboard-toggle").setAttribute("aria-pressed", String(!manual));
+  byId("manual-toggle").setAttribute("aria-pressed", String(manual));
+  window.scrollTo(0, 0);
+  if (manual) {
+    resizeQuery();
+    query.focus();
+  } else {
+    renderDashboard(state);
+    void refreshActivity();
+    if (state.searchCompleted) {
+      state.searchCompleted = false;
+      void refreshUsage();
+    }
+  }
 }
 
 function setConnection(connection) {
@@ -131,7 +134,7 @@ function setConnection(connection) {
   byId("connection").title = t(connection);
   const banner = byId("host-banner");
   banner.hidden = connection === "Connected" || connection === "Connecting";
-  banner.textContent = t(connection === "Preview" ? "Preview only. Open Search Channels in Codex to run searches." : "Connection failed. Reopen Search Channels in Codex.");
+  banner.textContent = t(connection === "Preview" ? "Open Search Channels in Codex to load usage and call records." : "Connection failed. Reopen Search Channels in Codex.");
   syncForm();
 }
 
@@ -144,7 +147,6 @@ function applyLanguage() {
     const error = validate(config());
     if (error) byId("form-validation").textContent = t(error[1]);
   }
-  renderSuggestions();
   renderResults(state.view);
   renderPanel();
 }
@@ -203,22 +205,76 @@ async function refreshChannels() {
 }
 
 async function refreshUsage() {
-  if (state.usageLoading || state.connection !== "Connected") return;
+  if (state.connection !== "Connected") return;
+  const id = ++state.usageRequestId;
   state.usageLoading = true;
   state.usageError = "";
   renderPanel();
   try {
     const { data } = await callTool("get_channel_usage");
+    if (id !== state.usageRequestId) return;
     const channels = data.channels.map(normalizeUsage).filter(Boolean);
     if (!channels.length) throw new Error();
     state.usage = new Map(channels.map(item => [item.id, item]));
     state.usageAt = data.generated_at || new Date().toISOString();
+    state.orgOffset = 0;
+    chooseScope();
   } catch {
+    if (id !== state.usageRequestId) return;
     state.usageError = "Could not load usage.";
+    state.usageAt = "";
+    state.usage.clear();
   } finally {
-    state.usageLoading = false;
-    renderPanel();
+    if (id === state.usageRequestId) {
+      state.usageLoading = false;
+      renderPanel();
+    }
   }
+}
+
+function chooseScope() {
+  if (state.scopeChosen || (!state.activity && !state.activityError) || !state.usageAt) return;
+  const hasCalls = state.activity?.daily.some(day => day.exa.calls || day.keenable.calls);
+  if (!hasCalls && state.usage.get("keenable")?.usage?.daily.length) state.scope = "org";
+  state.scopeChosen = true;
+}
+
+async function refreshActivity(offset = 0) {
+  if (state.connection !== "Connected") return;
+  const id = ++state.activityRequestId;
+  const args = { offset, limit: PAGE_SIZE };
+  for (const [key, field] of [["channel", "source-filter"], ["outcome", "outcome-filter"], ["date", "date-filter"]]) {
+    if (byId(field).value) args[key] = byId(field).value;
+  }
+  state.activityLoading = true;
+  state.activityError = "";
+  renderPanel();
+  try {
+    const { data } = await callTool("get_search_activity", args);
+    if (id !== state.activityRequestId) return;
+    if (!Array.isArray(data.records) || !Array.isArray(data.daily) || !Number.isInteger(data.total)) throw new Error();
+    const expiredDate = args.date && !data.daily.some(day => day.date === args.date);
+    if (expiredDate) byId("date-filter").value = "";
+    if (expiredDate || (offset && offset >= data.total)) return refreshActivity();
+    state.activity = data;
+    state.offset = offset;
+  } catch {
+    if (id !== state.activityRequestId) return;
+    state.activityError = "Could not read local search activity.";
+    state.activity = null;
+  } finally {
+    if (id === state.activityRequestId) {
+      state.activityLoading = false;
+      chooseScope();
+      renderPanel();
+    }
+  }
+}
+
+function syncDashboard() {
+  void refreshChannels();
+  void refreshUsage();
+  void refreshActivity();
 }
 
 async function loadStrategy() {
@@ -239,6 +295,7 @@ async function loadStrategy() {
 }
 
 function renderPanel() {
+  if (!byId("dashboard").hidden) renderDashboard(state);
   if (!drawer.open) return;
   byId("drawer-title").textContent = t(byId(`${state.panel}-toggle`).dataset.label);
   if (state.panel === "usage") renderChannels(state);
@@ -248,7 +305,7 @@ function renderPanel() {
 
 function loadPanel() {
   if (!drawer.open) return;
-  if (state.panel === "usage" && (!state.usageAt || state.usageError)) void refreshUsage();
+  if (state.panel === "usage" && !state.usageLoading && (!state.usageAt || state.usageError)) void refreshUsage();
   if (state.panel === "strategy" && !state.strategyDoc) void loadStrategy();
   renderPanel();
 }
@@ -301,6 +358,10 @@ async function executeSearch() {
     if (!isSearchPayload(data)) throw new Error("The host returned an unexpected response.");
     entry.count = data.results.length;
     setView({ data, failed, source: "all" });
+    if (byId("manual").hidden) {
+      void refreshActivity();
+      void refreshUsage();
+    } else state.searchCompleted = true;
   } catch (error) {
     setView({ data: { errors: [{ message: error.message }] }, failed: true, source: "all" });
   }
@@ -312,6 +373,8 @@ async function initialize() {
     const result = await bridge.initialize();
     applyHostContext(result);
     setConnection("Connected");
+    void refreshActivity();
+    void refreshUsage();
     loadPanel();
     // Some sidebar hosts initialize without sending the open-tool payload.
     setTimeout(() => { if (!state.statusAt) void refreshChannels(); }, 450);
@@ -326,7 +389,10 @@ bridge.setHandlers({
   onToolResult(raw) {
     const data = extractStructuredContent(raw);
     if (isConsolePayload(data) || isListPayload(data)) updateCatalog(data);
-    if (isSearchPayload(data) && !state.view?.pending) setView({ data, failed: extractIsError(raw), source: "all" });
+    if (isSearchPayload(data) && !state.view?.pending) {
+      setView({ data, failed: extractIsError(raw), source: "all" });
+      if (!byId("dashboard").hidden) void refreshActivity();
+    }
   }
 });
 
@@ -347,8 +413,8 @@ document.addEventListener("keydown", event => {
   if (drawer.open || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
   if (event.key === "/" && !event.target.matches("input, textarea, select")) {
     event.preventDefault();
-    query.focus();
-  } else if (event.key === "Escape" && !filters.hidden) {
+    showPage(true);
+  } else if (event.key === "Escape" && !byId("manual").hidden && !filters.hidden) {
     setFilters(false);
     byId("filters-toggle").focus();
   }
@@ -380,7 +446,33 @@ for (const button of document.querySelectorAll("[data-panel]")) button.onclick =
 byId("close-drawer").onclick = () => drawer.close();
 drawer.addEventListener("click", event => { if (event.target === drawer) drawer.close(); });
 byId("clear-history").onclick = () => { state.history = []; renderPanel(); };
-byId("refresh-button").onclick = () => { void refreshChannels(); void refreshUsage(); };
+byId("refresh-button").onclick = syncDashboard;
+byId("sync").onclick = syncDashboard;
+byId("dashboard-toggle").onclick = () => showPage(false);
+byId("manual-toggle").onclick = () => showPage(true);
+for (const [id, period] of [["week", 7], ["month", 30]]) {
+  byId(id).onclick = () => { state.period = period; renderDashboard(state); };
+}
+for (const scope of ["local", "org"]) {
+  byId(`${scope}-scope`).onclick = () => {
+    state.scopeChosen = true;
+    state.scope = scope;
+    renderDashboard(state);
+  };
+}
+for (const id of ["source-filter", "outcome-filter", "date-filter"]) {
+  byId(id).onchange = () => { void refreshActivity(); };
+}
+for (const [id, direction] of [["prev", -1], ["next", 1]]) {
+  byId(id).onclick = async () => {
+    if (state.scope === "org") {
+      state.orgOffset += direction * PAGE_SIZE;
+      renderDashboard(state);
+    } else await refreshActivity(state.offset + direction * PAGE_SIZE);
+    byId("records-title").focus({ preventScroll: true });
+    byId("records").scrollIntoView({ block: "nearest" });
+  };
+}
 byId("retry-strategy").onclick = loadStrategy;
 for (const lang of ["en", "zh"]) {
   byId(`language-${lang}`).onclick = () => {
@@ -391,7 +483,6 @@ for (const lang of ["en", "zh"]) {
 }
 systemTheme.addEventListener("change", () => applyHostContext({}));
 window.addEventListener("resize", resizeQuery);
-drawSignal();
 applyHostContext({});
 applyLanguage();
 void initialize();

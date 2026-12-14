@@ -44,22 +44,3 @@ export function formatTime(value, utc = false) {
     ...(utc ? { timeZone: "UTC", second: "2-digit" } : {})
   });
 }
-
-// Two families of curves represent the channels. Draw once, with no animation loop.
-export function drawSignal() {
-  const signal = byId("signal");
-  for (const color of ["sky", "iris"]) {
-    for (let i = 0; i < 23; i++) {
-      const a = i / 22;
-      const path = document.createElementNS(SVG, "path");
-      const curve = color === "sky"
-        ? `M0 84 C150 ${97 - 50*a} 196 ${160 - 75*a} 302 ${108 - 66*a} S416 ${-24 + 222*a} 538 ${72 + 48*a} S696 ${22 + 68*a} 880 86`
-        : `M0 80 C132 ${68 + 64*a} 232 ${4 + 49*a} 344 ${62 + 48*a} S478 ${196 - 225*a} 598 ${110 - 57*a} S738 ${85 + 48*a} 880 82`;
-      path.setAttribute("d", curve);
-      path.setAttribute("stroke", `url(#${color})`);
-      path.setAttribute("stroke-width", i === 0 ? "1.45" : "0.95");
-      path.setAttribute("opacity", i === 0 ? ".96" : String(.3 + .42 * a));
-      signal.append(path);
-    }
-  }
-}

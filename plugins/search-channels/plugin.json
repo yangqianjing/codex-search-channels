@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "search-channels",
-  "version": "0.5.0",
-  "description": "Route web searches across Exa and Keenable from a bilingual full-screen Codex sidebar workspace with explicit channel selection, search strategies, strict/preferred fallback, and normalized results.",
+  "version": "0.6.0",
+  "description": "Manage Exa and Keenable usage from a bilingual Codex sidebar dashboard. Review local call history, organization usage, balances, and trends, then search with explicit source selection.",
   "license": "MIT",
   "keywords": [
     "web-search",
@@ -25,15 +25,15 @@
       "requires_local_executor": true,
       "interface": {
         "displayName": "Search Channels",
-        "shortDescription": "Dual-channel web search for Codex",
-        "longDescription": "Open a full-screen search workspace from the Codex sidebar. Route searches across Exa and Keenable, choose strict or preferred channel behavior, inspect provider health, and review deduplicated results with source provenance. The interface supports English and Simplified Chinese.",
+        "shortDescription": "Search activity and provider usage",
+        "longDescription": "Track Exa and Keenable calls, balances, daily trends and organization usage from the Codex sidebar. Route searches across Exa and Keenable, choose strict or preferred channel behavior, inspect provider health, and review deduplicated results with source provenance. The interface supports English and Simplified Chinese.",
         "developerName": "Search Channels contributors",
         "category": "Productivity",
         "capabilities": [
           "Interactive",
           "Read"
         ],
-        "defaultPrompt": "Open Search Channels and search the web using my selected channel strategy.",
+        "defaultPrompt": "Open the Search Channels dashboard to review provider usage and call history.",
         "websiteURL": "https://github.com/yangqianjing/codex-search-channels",
         "logo": "./assets/icon.svg",
         "logoDark": "./assets/icon-dark.svg",

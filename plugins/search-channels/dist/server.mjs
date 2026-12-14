@@ -7014,7 +7014,7 @@ var require_formats = __commonJS({
       return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
     }
     var DATE = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
-    var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    var DAYS2 = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     function date5(str) {
       const matches = DATE.exec(str);
       if (!matches)
@@ -7022,7 +7022,7 @@ var require_formats = __commonJS({
       const year = +matches[1];
       const month = +matches[2];
       const day = +matches[3];
-      return month >= 1 && month <= 12 && day >= 1 && day <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
+      return month >= 1 && month <= 12 && day >= 1 && day <= (month === 2 && isLeapYear(year) ? 29 : DAYS2[month]);
     }
     function compareDate(d1, d2) {
       if (!(d1 && d2))
@@ -7257,7 +7257,7 @@ var require_dist = __commonJS({
 
 // src/index.ts
 import { readFileSync } from "node:fs";
-import { readFile as readFile2 } from "node:fs/promises";
+import { readFile as readFile3 } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 // node_modules/zod/v3/helpers/util.js
@@ -36860,7 +36860,7 @@ async function requestJson(request) {
 }
 
 // src/version.ts
-var PLUGIN_VERSION = "0.5.0";
+var PLUGIN_VERSION = "0.6.0";
 
 // src/providers/exa.ts
 var EXA_SEARCH_URL = "https://api.exa.ai/search";
@@ -37201,7 +37201,7 @@ function createFailureResponse(params) {
     elapsed_ms: Date.now() - params.startedAt
   };
 }
-async function searchAcrossChannels(rawInput, providers = createSearchProviders()) {
+async function searchAcrossChannels(rawInput, providers = createSearchProviders(), record2) {
   const startedAt = Date.now();
   const input2 = { ...rawInput, query: rawInput.query.trim() };
   if (!input2.query) {
@@ -37287,12 +37287,35 @@ async function searchAcrossChannels(rawInput, providers = createSearchProviders(
     }
   }
   const initialCandidates = requested.filter((channel2) => !unavailable.includes(channel2)).map((channel2) => byId.get(channel2)).filter((provider) => Boolean(provider));
-  const settled = await Promise.allSettled(
-    initialCandidates.map(async (provider) => {
-      attempted.push(provider.id);
-      return provider.search(normalizedInput, { maxResults, strategy: strategy2 });
-    })
-  );
+  async function attempt(provider) {
+    attempted.push(provider.id);
+    const start = Date.now();
+    let results2;
+    try {
+      const response = await provider.search(normalizedInput, { maxResults, strategy: strategy2 });
+      results2 = response.results.length;
+      return response;
+    } finally {
+      const end = Date.now();
+      try {
+        await record2?.({
+          at: new Date(start).toISOString(),
+          channel: provider.id,
+          strategy: strategy2,
+          success: results2 !== void 0,
+          results: results2 ?? 0,
+          elapsed_ms: Math.max(0, end - start)
+        });
+      } catch {
+        warnings.push({
+          channel: provider.id,
+          code: "activity_write_failed",
+          message: "Could not save the local call record."
+        });
+      }
+    }
+  }
+  const settled = await Promise.allSettled(initialCandidates.map(attempt));
   for (let index = 0; index < settled.length; index += 1) {
     const result = settled[index];
     const provider = initialCandidates[index];
@@ -37312,12 +37335,7 @@ async function searchAcrossChannels(rawInput, providers = createSearchProviders(
         code: "fallback_used",
         message: `Primary selection returned no results. Fallback channels: ${fallbackCandidates.map((provider) => provider.id).join(", ")}.`
       });
-      const fallbackSettled = await Promise.allSettled(
-        fallbackCandidates.map(async (provider) => {
-          attempted.push(provider.id);
-          return provider.search(normalizedInput, { maxResults, strategy: strategy2 });
-        })
-      );
+      const fallbackSettled = await Promise.allSettled(fallbackCandidates.map(attempt));
       for (let index = 0; index < fallbackSettled.length; index += 1) {
         const result = fallbackSettled[index];
         const provider = fallbackCandidates[index];
@@ -37358,7 +37376,7 @@ async function searchAcrossChannels(rawInput, providers = createSearchProviders(
 }
 
 // src/console.ts
-var SEARCH_CONSOLE_URI = "ui://search-channels/console-v2.html";
+var SEARCH_CONSOLE_URI = "ui://search-channels/console-v3.html";
 var SEARCH_CONSOLE_MIME_TYPE = "text/html;profile=mcp-app";
 var STRATEGY_DESCRIPTIONS = {
   fast: "Latency-sensitive lookup, such as current facts or quick documentation checks.",
@@ -37636,6 +37654,11 @@ function formatUsageText(snapshot) {
   return lines.join("\n");
 }
 
+// src/activity.ts
+import { appendFile, mkdir, readFile as readFile2, readdir, unlink } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
 // src/schemas.ts
 var channel = external_exports.enum(CHANNEL_IDS);
 var strategy = external_exports.enum(SEARCH_STRATEGIES);
@@ -37726,6 +37749,29 @@ var listChannelsOutputShape = {
   }),
   guidance: external_exports.array(external_exports.string())
 };
+var activityRecordSchema = external_exports.object({
+  at: external_exports.iso.datetime(),
+  channel,
+  strategy,
+  success: external_exports.boolean(),
+  results: external_exports.number().int().nonnegative(),
+  elapsed_ms: external_exports.number().int().nonnegative()
+});
+var activityInputShape = {
+  channel: channel.optional().describe("Filter call records by provider."),
+  outcome: external_exports.enum(["success", "failure"]).optional(),
+  date: external_exports.iso.date().optional().describe("UTC date of the calls (YYYY-MM-DD)."),
+  offset: external_exports.number().int().nonnegative().optional(),
+  limit: external_exports.number().int().min(1).max(50).optional().describe("Page size, default 10.")
+};
+var dailyCounts = external_exports.object({ calls: external_exports.number(), successes: external_exports.number() });
+var activityOutputShape = {
+  generated_at: external_exports.string(),
+  incomplete: external_exports.boolean(),
+  daily: external_exports.array(external_exports.object({ date: external_exports.string(), exa: dailyCounts, keenable: dailyCounts })),
+  total: external_exports.number(),
+  records: external_exports.array(activityRecordSchema)
+};
 var usageBalanceSchema = external_exports.object({
   amount: external_exports.number(),
   amount_text: external_exports.string(),
@@ -37796,13 +37842,100 @@ var consoleOutputShape = {
   guidance: external_exports.array(external_exports.string())
 };
 
+// src/activity.ts
+var DAYS = 30;
+var dayAt = (now, ago) => new Date(now - ago * 864e5).toISOString().slice(0, 10);
+var logName = (date5) => `calls-${date5}.jsonl`;
+function createActivityStore(directory, clock = Date.now) {
+  let lastPruned = "";
+  async function record2(call) {
+    const safe = activityRecordSchema.parse(call);
+    const now = clock();
+    const today = dayAt(now, 0);
+    const oldest = dayAt(now, DAYS - 1);
+    const date5 = safe.at.slice(0, 10);
+    if (date5 < oldest || date5 > today) return;
+    await mkdir(directory, { recursive: true, mode: 448 });
+    await appendFile(join(directory, logName(date5)), `
+${JSON.stringify(safe)}
+`, { mode: 384 });
+    if (lastPruned === today) return;
+    lastPruned = today;
+    try {
+      for (const file2 of await readdir(directory, { withFileTypes: true })) {
+        if (file2.isFile() && /^calls-\d{4}-\d{2}-\d{2}\.jsonl$/.test(file2.name) && file2.name < logName(oldest)) {
+          await unlink(join(directory, file2.name)).catch((error62) => {
+            if (error62.code !== "ENOENT") throw error62;
+          });
+        }
+      }
+    } catch {
+      lastPruned = "";
+    }
+  }
+  async function read(filter = {}) {
+    const now = clock();
+    const daily = Array.from({ length: DAYS }, (_, index) => ({
+      date: dayAt(now, DAYS - 1 - index),
+      exa: { calls: 0, successes: 0 },
+      keenable: { calls: 0, successes: 0 }
+    }));
+    const records = [];
+    const { limit = 10, offset = 0 } = filter;
+    let total = 0;
+    let incomplete = false;
+    const files = await readdir(directory, { withFileTypes: true }).catch((error62) => {
+      if (error62.code === "ENOENT") return [];
+      throw error62;
+    });
+    const names = new Set(files.filter((file2) => file2.isFile()).map((file2) => file2.name));
+    for (const day of [...daily].reverse()) {
+      const file2 = logName(day.date);
+      if (!names.has(file2)) continue;
+      const lines = (await readFile2(join(directory, file2), "utf8")).split("\n");
+      const matches = [];
+      for (const line of lines) {
+        if (!line) continue;
+        let row;
+        try {
+          row = activityRecordSchema.parse(JSON.parse(line));
+        } catch {
+          incomplete = true;
+          continue;
+        }
+        if (row.at.slice(0, 10) !== day.date) {
+          incomplete = true;
+          continue;
+        }
+        day[row.channel].calls++;
+        if (row.success) day[row.channel].successes++;
+        if (filter.channel && filter.channel !== row.channel) continue;
+        if (filter.date && filter.date !== day.date) continue;
+        if (filter.outcome && filter.outcome === "success" !== row.success) continue;
+        matches.push(row);
+      }
+      if (records.length < limit && total + matches.length > offset) {
+        matches.sort((a, b) => b.at.localeCompare(a.at));
+        const from = Math.max(0, offset - total);
+        records.push(...matches.slice(from, from + limit - records.length));
+      }
+      total += matches.length;
+    }
+    return { generated_at: new Date(now).toISOString(), incomplete, daily, total, records };
+  }
+  return { read, record: record2 };
+}
+var activity = createActivityStore(
+  join(process.env.CODEX_HOME || join(homedir(), ".codex"), "search-channels", "usage")
+);
+
 // src/index.ts
 var SERVER_NAME = "search-channels";
 var CONSOLE_HTML_URL = new URL("../ui/search-console.html", import.meta.url);
 var PLUGIN_ICON_URL = new URL("../assets/icon.svg", import.meta.url);
 var PLUGIN_ICON_DATA_URI = `data:image/svg+xml;base64,${readFileSync(PLUGIN_ICON_URL).toString("base64")}`;
 var CONSOLE_RESOURCE_META = {
-  "openai/widgetDescription": "Search Channels management console for provider status, search controls, result inspection, and recent session history.",
+  "openai/widgetDescription": "Search Channels management console for provider usage, balances, status and local call records.",
   "openai/widgetPrefersBorder": true,
   "openai/widgetCSP": {
     connect_domains: [],
@@ -37829,6 +37962,7 @@ var INSTRUCTIONS = [
   "Use channel_mode=preferred only when the user explicitly allows fallback.",
   "Call list_search_channels when you need to check which providers are configured.",
   "Use get_channel_usage when the user asks about provider balance, credits, or usage. Never expose API key values.",
+  "Use get_search_activity for local call records, counts and failures. Local attempts differ from billed requests.",
   "Use get_search_strategy when the user asks to inspect the current search strategy or SKILL.md content.",
   "Never ask the user to paste API keys into chat."
 ].join(" ");
@@ -37865,7 +37999,7 @@ function formatSearchText(response) {
   return lines.join("\n").trim();
 }
 async function readConsoleHtml() {
-  return readFile2(CONSOLE_HTML_URL, "utf8");
+  return readFile3(CONSOLE_HTML_URL, "utf8");
 }
 function createSearchServer() {
   const server = new McpServer(
@@ -37881,7 +38015,7 @@ function createSearchServer() {
     SEARCH_CONSOLE_URI,
     {
       title: "Search Channels Console",
-      description: "Interactive management console for Search Channels provider status, search controls, results, and session history.",
+      description: "Interactive management console for Search Channels provider usage, balances, status and search activity.",
       mimeType: SEARCH_CONSOLE_MIME_TYPE,
       _meta: CONSOLE_RESOURCE_META
     },
@@ -37900,7 +38034,7 @@ function createSearchServer() {
     "open_search_console",
     {
       title: "Search Channels",
-      description: "Open the full-screen Search Channels workspace. Use when the user asks to open, view, inspect, or manage the search dashboard, provider status, search settings, or recent results.",
+      description: "Open the full-screen Search Channels workspace. Use when the user asks to open, view, inspect, or manage the search dashboard, provider usage, balances, call history or search settings.",
       inputSchema: {},
       outputSchema: consoleOutputShape,
       annotations: {
@@ -37928,7 +38062,7 @@ function createSearchServer() {
         content: [
           {
             type: "text",
-            text: `Opened Search Channels Console ${PLUGIN_VERSION}. Use the UI to inspect channels, run searches, and view results.`
+            text: `Opened Search Channels Console ${PLUGIN_VERSION}. View provider usage, balances and local search activity.`
           }
         ]
       };
@@ -37997,6 +38131,36 @@ function createSearchServer() {
     }
   );
   server.registerTool(
+    "get_search_activity",
+    {
+      title: "Read local search activity",
+      description: "Read this installation's 30 UTC days of per-provider search calls. Daily counts cover both providers. Filters and pagination apply to the newest-first records only. No query text, account billing or keys.",
+      inputSchema: activityInputShape,
+      outputSchema: activityOutputShape,
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+      _meta: { "openai/widgetAccessible": true }
+    },
+    async (input2) => {
+      try {
+        const snapshot = await activity.read(input2);
+        const counts = DEFAULT_CHANNELS.map((id) => {
+          const calls = snapshot.daily.reduce((sum, day) => sum + day[id].calls, 0);
+          return `${id}: ${calls}`;
+        });
+        return {
+          structuredContent: snapshot,
+          content: [{ type: "text", text: [
+            `Local calls (30 days UTC): ${counts.join(", ")}. ${snapshot.total} matching records.`,
+            ...snapshot.records.map((row) => `${row.at} ${row.channel} ${row.strategy} ${row.success ? "valid response" : "failed"} ${row.results} provider results, ${row.elapsed_ms} ms`),
+            ...snapshot.incomplete ? ["Some call records could not be read."] : []
+          ].join("\n") }]
+        };
+      } catch {
+        return { isError: true, content: [{ type: "text", text: "Could not read local search activity." }] };
+      }
+    }
+  );
+  server.registerTool(
     "get_search_strategy",
     {
       title: "Read the search strategy",
@@ -38037,7 +38201,7 @@ function createSearchServer() {
       }
     },
     async (input2) => {
-      const response = await searchAcrossChannels(input2);
+      const response = await searchAcrossChannels(input2, void 0, activity.record);
       const hasNoResults = response.results.length === 0;
       const shouldFail = hasNoResults && response.errors.length > 0;
       return {

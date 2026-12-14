@@ -35,7 +35,7 @@
       displayMode: "fullscreen"
     };
     const consoleState = {
-      version: "0.5.0",
+      version: "0.6.0",
       generated_at: new Date().toISOString(),
       defaults: {
         channels: ["exa", "keenable"],
@@ -85,47 +85,60 @@
     };
 
     const utcDay = daysAgo => new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
+    const orgDaily = Array.from({ length: 30 }, (_, i) => {
+      const search = [8, 23, 9, 31, 12, 19, 14, 17, 32, 15, 5][i % 11];
+      const fetch = i % 3;
+      const requests = search + fetch;
+      return { date: utcDay(29 - i), search, fetch, select: 0, extract: 0, requests, credits: requests, cost_usd: requests * 0.004 };
+    });
+    const requests = orgDaily.reduce((sum, day) => sum + day.requests, 0);
     const usagePayload = {
-      generated_at: new Date().toISOString(),
-      period_days: 30,
+      generated_at: new Date().toISOString(), period_days: 30,
       channels: [
-        {
-          id: "exa",
-          label: "Exa",
-          configured: true,
-          status: "permission_required",
-          source_url: "https://admin-api.exa.ai/team-management/credits",
-          error: { code: "authentication_failed", message: "Unauthorized", status: 401 }
-        },
-        {
-          id: "keenable",
-          label: "Keenable",
-          configured: true,
-          status: "ok",
-          balance: { amount: 399.88, amount_text: "399.88", currency: "usd" },
+        { id: "exa", label: "Exa", configured: !params.has("missing"),
+          status: params.has("missing") ? "not_configured" : "permission_required" },
+        { id: "keenable", label: "Keenable", configured: true, status: "ok",
+          balance: { amount: 87.66, amount_text: "87.66", currency: "usd" },
           usage: {
-            period_days: 30,
-            requests: 34,
-            credits: 34,
-            cost_usd: 0.136,
-            timezone: "UTC",
-            today: { date: utcDay(0), search: 12, fetch: 0, select: 0, extract: 0, requests: 12, credits: 12, cost_usd: 0.048 },
-            daily: Array.from({ length: 7 }, (_, index) => ({
-              date: utcDay(6 - index),
-              search: [0, 0, 2, 16, 0, 4, 12][index],
-              fetch: 0,
-              select: 0,
-              extract: 0,
-              requests: [0, 0, 2, 16, 0, 4, 12][index],
-              credits: [0, 0, 2, 16, 0, 4, 12][index],
-              cost_usd: [0, 0, 2, 16, 0, 4, 12][index] * 0.004
-            }))
+            period_days: 30, requests, credits: requests, cost_usd: requests * 0.004,
+            timezone: "UTC", today: orgDaily.at(-1), daily: orgDaily
           },
-          source_url: "https://api.keenable.ai/v1/billing",
           note: "Usage totals use UTC daily buckets and cover the whole Keenable organization, not only this key."
         }
       ]
     };
+    if (params.has("noUsage")) usagePayload.channels[1] = { id: "keenable", status: "not_configured" };
+    // Synthetic call metadata for the development harness only.
+    const calls = [];
+    const days = Array.from({ length: 30 }, (_, index) => utcDay(29 - index));
+    if (!params.has("fresh")) {
+      days.forEach((date, index) => {
+        const start = Date.parse(date);
+        const end = Math.min(start + 86400000, Date.now());
+        ["exa", "keenable"].forEach((channel, j) => {
+          const count = [14, 21, 12, 25, 16, 32, 19, 11, 23][index % 9] - j * (3 + index % 6);
+          for (let i = 0; i < count; i++) {
+            calls.push({ at: new Date(end - Math.round((end - start) * ((i + .2 + .1 * j) / count))).toISOString(),
+              channel, success: (i + 1) % 12 !== 0, results: [8, 5, 10, 6][(i + j) % 4],
+              strategy: ["balanced", "fast", "balanced", "deep"][i % 4], elapsed_ms: 420 + (i * 231 + j * 373) % 937 });
+          }
+        });
+      });
+      calls.sort((a, b) => b.at.localeCompare(a.at));
+    }
+    function mockActivity({ offset, limit, channel, date, outcome }) {
+      const daily = days.map(date => {
+        const summarize = id => {
+          const rows = calls.filter(call => call.channel === id && call.at.startsWith(date));
+          return { calls: rows.length, successes: rows.filter(row => row.success).length };
+        };
+        return { date, exa: summarize("exa"), keenable: summarize("keenable") };
+      });
+      const matching = calls.filter(row => (!channel || row.channel === channel)
+        && (!date || row.at.startsWith(date)) && (!outcome || row.success === (outcome === "success")));
+      return { generated_at: new Date().toISOString(), incomplete: false, daily,
+        total: matching.length, records: matching.slice(offset, offset + limit) };
+    }
 
     const strategyPayload = {
       title: "Search Router",
@@ -215,6 +228,9 @@
           respond(message.id, { content: [{ type: "text", text: "Channel status loaded" }], structuredContent: listPayload });
         } else if (name === "get_channel_usage") {
           respond(message.id, { content: [{ type: "text", text: "Usage loaded" }], structuredContent: usagePayload });
+        } else if (name === "get_search_activity") {
+          const data = mockActivity(message.params.arguments);
+          respond(message.id, params.has("unreadable") ? { isError: true } : { structuredContent: data });
         } else if (name === "get_search_strategy") {
           respond(message.id, { content: [{ type: "text", text: strategyPayload.content }], structuredContent: strategyPayload });
         } else if (name === "search_web") {
@@ -224,6 +240,11 @@
             .filter(item => item.channels.some(id => channels.includes(id)))
             .slice(0, input.max_results)
             .map(item => ({ ...item, channels: item.channels.filter(id => channels.includes(id)) }));
+          for (const channel of input.channels) {
+            const success = channels.includes(channel);
+            calls.unshift({ at: new Date().toISOString(), channel, success, results: success && !params.has("empty") ? results.length : 0,
+              strategy: input.strategy, elapsed_ms: 842 });
+          }
           const payload = {
             ...searchPayload, query: input.query, request: input, channels_used: channels,
             results: params.has("empty") ? [] : results,

@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { activity } from "./activity.js";
 import { searchAcrossChannels } from "./search.js";
 import {
   CHANNEL_IDS,
@@ -90,6 +91,6 @@ const input: SearchInput = {
   ...(stringValue(parsed.values.objective) ? { objective: stringValue(parsed.values.objective) } : {}),
 };
 
-const response = await searchAcrossChannels(input);
+const response = await searchAcrossChannels(input, undefined, activity.record);
 console.log(JSON.stringify(response, null, 2));
 if (response.results.length === 0) process.exitCode = 1;

@@ -35,7 +35,7 @@ plugins/search-channels/
 ## Install a pinned release
 
 ```powershell
-codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.5.0
+codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.6.0
 codex plugin add search-channels@search-channels
 ```
 
@@ -63,7 +63,7 @@ Close and reopen Codex completely after changing keys.
 
 Keenable can work without `KEENABLE_API_KEY` through its public endpoint, subject
 to shared rate limits. Exa requires `EXA_API_KEY`. A normal Keenable key is
-enough for balance and usage. Exa team balance/usage requires the optional
+enough for balance and usage. Exa team balance requires the optional
 `EXA_SERVICE_KEY` from the Team Management service keys page.
 
 ## Make Search Channels the preferred global search
@@ -124,10 +124,12 @@ Expected behavior:
   Console through MCP Apps.
 - The `EN / 中文` control switches the entire interface between English and
   Simplified Chinese.
-- The search field is visible immediately. **Filters** opens search options.
-  Results show provider attribution, errors and warnings. **Channels & usage**
-  shows provider availability, authentication status and usage on demand.
-- Recent searches are kept for the current session only.
+- The provider dashboard loads local activity, balances and account usage
+  automatically. Switch between local calls and Keenable organization history.
+- Local records start after upgrading and cover the last 30 UTC days. Each
+  record contains only call metadata. See [SECURITY.md](../SECURITY.md).
+- **Manual search** opens the form and session-only query history. **Provider
+  details** shows permissions and strategy mappings.
 - Key values are never shown in the UI.
 - The sidebar icon and plugin logo identify the entry without opening a chat.
 

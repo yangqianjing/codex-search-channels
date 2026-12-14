@@ -149,6 +149,32 @@ export const listChannelsOutputShape = {
   guidance: z.array(z.string()),
 } as const;
 
+export const activityRecordSchema = z.object({
+  at: z.iso.datetime(),
+  channel,
+  strategy,
+  success: z.boolean(),
+  results: z.number().int().nonnegative(),
+  elapsed_ms: z.number().int().nonnegative(),
+});
+
+export const activityInputShape = {
+  channel: channel.optional().describe("Filter call records by provider."),
+  outcome: z.enum(["success", "failure"]).optional(),
+  date: z.iso.date().optional().describe("UTC date of the calls (YYYY-MM-DD)."),
+  offset: z.number().int().nonnegative().optional(),
+  limit: z.number().int().min(1).max(50).optional().describe("Page size, default 10."),
+} as const;
+
+const dailyCounts = z.object({ calls: z.number(), successes: z.number() });
+export const activityOutputShape = {
+  generated_at: z.string(),
+  incomplete: z.boolean(),
+  daily: z.array(z.object({ date: z.string(), exa: dailyCounts, keenable: dailyCounts })),
+  total: z.number(),
+  records: z.array(activityRecordSchema),
+} as const;
+
 const usageBalanceSchema = z.object({
   amount: z.number(),
   amount_text: z.string(),

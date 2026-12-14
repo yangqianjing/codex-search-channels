@@ -25,9 +25,15 @@ the user asks which search providers are configured.
 When the user asks about provider balance, credits, spend, or usage, call
 `get_channel_usage` and report only the fields returned by the API. Keenable
 supports organization-wide balance and 30-day usage with a normal API key. Exa
-team credits and per-key usage require the Team Management API and an
-`EXA_SERVICE_KEY`; a regular `EXA_API_KEY` may return a permission error. Never
+team credits require Team Management permission (`EXA_SERVICE_KEY`). The
+current integration cannot retrieve historical Exa account usage. Never
 invent a balance when a provider cannot expose it, and never print key values.
+
+For local search history, failures or per-provider call counts, use
+`get_search_activity`. It reports 30 UTC days of metadata from this installation.
+Count each attempted provider separately and distinguish these counts from
+organization billing. Never add the two data sources together.
+
 ## Default dual-channel behavior
 
 1. Unless the user explicitly restricts the search to one channel, call

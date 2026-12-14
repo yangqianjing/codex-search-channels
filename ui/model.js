@@ -21,7 +21,7 @@ export function normalizeChannel(raw) {
 }
 
 function normalizeUsageDay(raw) {
-  if (!raw || typeof raw !== "object" || typeof raw.date !== "string") return null;
+  if (!raw || typeof raw.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date) || !Number.isFinite(Date.parse(raw.date))) return null;
   const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
   return {
     date: raw.date,
@@ -37,7 +37,7 @@ function normalizeUsageDay(raw) {
 
 export function normalizeUsage(raw) {
   if (!raw || typeof raw !== "object" || !CHANNEL_ORDER.includes(raw.id)) return null;
-  const balance = raw.balance && typeof raw.balance === "object"
+  const balance = raw.balance && typeof raw.balance === "object" && raw.balance.amount != null
     ? {
         amount: Number(raw.balance.amount),
         amount_text: typeof raw.balance.amount_text === "string" ? raw.balance.amount_text : String(raw.balance.amount ?? ""),
@@ -137,4 +137,24 @@ export function filterResults(results, source) {
     const channels = resultChannels(result);
     return source === "both" ? channels.length > 1 : channels.includes(source);
   });
+}
+
+export function localTotals(daily, id) {
+  if (!daily?.length) return {};
+  const calls = daily.reduce((sum, day) => sum + day[id].calls, 0);
+  const successes = daily.reduce((sum, day) => sum + day[id].successes, 0);
+  return { calls, today: daily.at(-1)[id].calls, rate: calls ? successes / calls : undefined };
+}
+
+export function chartData(daily, usage, scope, period) {
+  if (scope === "org") {
+    const available = usage?.daily || [];
+    const today = usage?.today;
+    const end = today?.date ?? available.at(-1)?.date;
+    if (!end || !available.length) return [];
+    const start = new Date(Date.parse(end) - (period - 1) * 86_400_000).toISOString().slice(0, 10);
+    return available.filter(day => day.date >= start && day.date <= end)
+      .map(day => ({ date: day.date, values: [day.requests] }));
+  }
+  return (daily || []).slice(-period).map(day => ({ date: day.date, values: CHANNEL_ORDER.map(id => day[id].calls) }));
 }

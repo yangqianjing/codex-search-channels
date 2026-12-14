@@ -114,6 +114,7 @@ export function extractStructuredContent(raw) {
     }
     break;
   }
+  if (Array.isArray(current?.records) && Array.isArray(current?.daily)) return current;
   if (current && typeof current === "object" && Array.isArray(current.results)) return current;
   if (current && typeof current === "object" && Array.isArray(current.channels)) return current;
   if (current && typeof current === "object" && Array.isArray(current.content)) {

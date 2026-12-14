@@ -5,6 +5,7 @@
 This project uses user-level environment variables:
 
 - `EXA_API_KEY`
+- `EXA_SERVICE_KEY` (optional team balance)
 - `KEENABLE_API_KEY`
 
 Never commit a populated `.env` file, paste a key into an issue, or include a key
@@ -34,3 +35,15 @@ MCP tools.
 
 The bundled MCP server writes diagnostic logs only to stderr so the stdio protocol
 stream remains valid.
+
+## Local call records
+
+The server and CLI append one record per attempted provider to
+`search-channels/usage/calls-YYYY-MM-DD.jsonl` under `CODEX_HOME` (default
+`~/.codex`). Records contain the start time in UTC, channel, requested
+strategy, success flag, result count and elapsed milliseconds. Queries,
+domains, URLs, snippets, error messages and credentials are excluded. The
+read-only `get_search_activity` tool can report these records across sessions
+sharing that directory. It reads the last 30 UTC days. The first write on a
+new UTC day removes expired daily logs. Inactive installations may still have
+older files until the next write.

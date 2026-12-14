@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import type { ActivityRecord } from "../src/activity.js";
 import { searchAcrossChannels } from "../src/search.js";
 import type {
   ChannelId,
@@ -143,4 +144,53 @@ test("defaults to both Exa and Keenable", async () => {
   assert.deepEqual(response.channels_used, ["exa", "keenable"]);
   assert.equal(exa.calls, 1);
   assert.equal(keenable.calls, 1);
+});
+
+test("search records every attempted provider but never skipped sources", async () => {
+  const exa = fakeProvider({ id: "exa", results: [{ title: "E", url: "https://e.example", snippet: "E" }] });
+  const keenable = fakeProvider({ id: "keenable", rejects: true });
+  const records: ActivityRecord[] = [];
+  const response = await searchAcrossChannels({ query: "private phrase" }, [exa, keenable], async record => {
+    records.push(record);
+  });
+  assert.deepEqual(records.map(record => [record.channel, record.success, record.results]), [
+    ["exa", true, 1], ["keenable", false, 0],
+  ]);
+  assert.ok(records.every(record => record.elapsed_ms >= 0 && record.strategy === "balanced"));
+  assert.equal(JSON.stringify(records).includes("private phrase"), false);
+  assert.deepEqual(response.channels_attempted, ["exa", "keenable"]);
+});
+
+test("preflight failures do not record a provider call", async () => {
+  const exa = fakeProvider({ id: "exa", available: false });
+  const keenable = fakeProvider({ id: "keenable", available: true });
+  const records: ActivityRecord[] = [];
+  const response = await searchAcrossChannels({ query: "test", channels: ["exa"], channel_mode: "strict" },
+    [exa, keenable], async record => { records.push(record); });
+  assert.deepEqual(records, []);
+  assert.deepEqual(response.channels_attempted, []);
+});
+
+test("an empty primary and a successful fallback are each recorded once", async () => {
+  const providers = [
+    fakeProvider({ id: "exa" }),
+    fakeProvider({ id: "keenable", results: [{ title: "item", url: "https://example.test/", snippet: "item" }] }),
+  ];
+  const records: ActivityRecord[] = [];
+  await searchAcrossChannels({ query: "test", channels: ["exa"], channel_mode: "preferred" },
+    providers, async record => { records.push(record); });
+  assert.deepEqual(records.map(row => [row.channel, row.success, row.results]), [
+    ["exa", true, 0], ["keenable", true, 1],
+  ]);
+});
+
+test("failed logging cannot turn a successful search into a provider failure", async () => {
+  const provider = fakeProvider({ id: "exa" });
+  const response = await searchAcrossChannels({ query: "test", channels: ["exa"] }, [provider], async () => {
+    throw new Error("private storage path");
+  });
+  assert.deepEqual(response.channels_used, ["exa"]);
+  assert.deepEqual(response.errors, []);
+  assert.equal(response.warnings[0]?.code, "activity_write_failed");
+  assert.doesNotMatch(JSON.stringify(response.warnings), /private storage path/);
 });

@@ -1,8 +1,9 @@
 # Search Channels Console MCP App
 
-The Search Channels Console is an interactive MCP App dashboard for checking
-channel availability, configuring search inputs, running searches, and
-inspecting the normalized evidence returned by the plugin.
+The Search Channels Console opens on a provider-management dashboard for Exa and
+Keenable status, balances, available provider usage, daily trends, and local
+search-call records. Manual search is a separate view, and opening the dashboard
+does not issue billable search requests.
 
 ## Architecture
 
@@ -18,21 +19,25 @@ inspecting the normalized evidence returned by the plugin.
   `npm run build` to regenerate `plugins/search-channels/ui/search-console.html`.
   The preview server uses the same renderer on each request.
 - The UI uses the MCP Apps bridge to call the existing `list_search_channels`,
-  `get_channel_usage`, `get_search_strategy`, and `search_web` tools. It does
-  not use a separate HTTP API or provider-specific client.
+  `get_channel_usage`, `get_search_activity`, `get_search_strategy`, and
+  `search_web` tools. It does not use a separate HTTP API or provider-specific
+  client.
 - `list_search_channels` supplies availability, authentication mode, and
-  key-configured state. `get_channel_usage` reads Keenable balance and 30-day
-  organization usage, and explicitly reports when Exa team usage requires an
-  `EXA_SERVICE_KEY`. The usage payload includes today and up to seven recent
-  UTC daily buckets with search, fetch, select, extract, request, credit, and
-  calculated USD spend values. Keenable usage is organization-wide.
-  `get_search_strategy` returns the packaged, read-only `SKILL.md` as structured
-  text. `search_web` performs all channel routing, deduplication, provenance
-  assignment, and error/warning reporting.
-- Results, warnings and errors render under the search form. The source menu
-  filters the current response locally. History, usage and strategy open in a
-  modal side panel. Usage and strategy load on demand, independently of the
-  initial status notification and the fallback channel-list request.
+  key-configured state. `get_channel_usage` reads Keenable balance and
+  organization-wide 30-day UTC usage and reports Exa Team Management permission
+  limits. `get_search_activity` returns this plugin installation's 30 UTC days
+  of provider-attempt counts, success counts and paginated details. These are
+  local plugin calls. Each provider counts separately for one dual-source
+  request. Billing uses the provider’s own accounting.
+  `get_search_strategy` returns the packaged read-only `SKILL.md`. `search_web`
+  performs channel routing, deduplication, provenance assignment, and
+  error/warning reporting.
+- Daily trend charts compare local provider calls or show Keenable organization's
+  daily request counts, with date, provider, status, result and latency details.
+  The organization table includes search/fetch/select/extract counts, requests,
+  credits, and estimated USD spend. Refresh updates channel status, account
+  usage, and local activity without running a search. Manual search, session-only
+  query history, and the strategy panel remain available as separate controls.
 - Recent searches are held in memory for the current session only. The UI does
   not persist queries in `localStorage` or another browser storage mechanism.
 - The interface detects Chinese browser or host locales and includes an
@@ -47,7 +52,16 @@ inspecting the normalized evidence returned by the plugin.
   Windows environment helper or user-level environment variables, then restart
   Codex.
 - Search queries and filters are sent only to the channels selected for that
-  search. They are not written to repository files or persistent UI storage.
+  search. Queries and results are not written to repository files or browser
+  storage. Per-call metadata (UTC timestamp, provider, strategy, success, result
+  count and latency) is kept for 30 days under
+  `CODEX_HOME/search-channels/usage`, or `~/.codex/search-channels/usage` when
+  `CODEX_HOME` is unset. Other Codex tools and installations with a different
+  data directory do not contribute to the local counts.
+- Keenable account history covers every key in its organization. Exa can return
+  a team credit balance when
+  authorized but cannot show historical per-call or daily account usage. The
+  local ledger supplies this plugin's Exa call history.
 - The UI must use the MCP Apps bridge for tool calls and must not introduce a
   second provider transport with different credential handling.
 
@@ -57,8 +71,8 @@ Rendering the console requires an MCP Apps-capable Codex host with support for
 OpenAI global UI entrypoints. Current Codex desktop builds expose those
 entrypoints as sidebar apps. If the host cannot render MCP Apps or ignores the
 global entrypoint, use the normal `open_search_console`,
-`list_search_channels`, `get_channel_usage`, `get_search_strategy`, and
-`search_web` tool calls from the conversation instead.
+`list_search_channels`, `get_channel_usage`, `get_search_activity`,
+`get_search_strategy`, and `search_web` tool calls from the conversation instead.
 The search tools remain independent of the UI, so channel routing and evidence
 aggregation do not depend on the console being open.
 
@@ -72,33 +86,25 @@ npm run check
 
 Then verify the UI in an MCP Apps-capable Codex build:
 
-1. Fully restart Codex, then click the **Search Channels** entry in the global
-   sidebar and confirm the fullscreen web workspace opens directly. If the app is
-   initially under the sidebar's **More / ⋯** menu, select it and use Codex's pin
-   control to add its icon to the left rail. Ask
-   `打开 Search Channels 控制台` as a fallback and confirm Codex calls
-   `open_search_console` when needed.
-2. Switch between `EN` and `中文` and confirm labels, placeholders, result
-   metadata, errors, warnings, history, and accessibility labels update without
-   reloading or losing form values.
-3. Confirm Exa and Keenable availability is shown without any key value.
-4. Change channels, mode, and strategy; run a search and verify deduplicated
-   results, provider provenance, errors, warnings, and result links.
-5. Open **Channels & usage**. Confirm Keenable data loads on first open with `KEENABLE_API_KEY`,
-   including today and the last seven UTC days, and that a regular Exa search
-   key is reported as lacking Team Management permission rather than as a
-   generic failure.
-6. Open **Search strategy / 搜索策略** and confirm the read-only packaged
-   `SKILL.md` is shown with its source path and load time.
-7. Use **Refresh** in **Channels & usage** to reload status and usage. Confirm
-   the current query and filter values stay intact.
-8. Open **History** after multiple searches. Check restore, rerun and clear.
-9. Close and reopen the app, then confirm previous queries do not persist.
-10. Test a missing Exa key: the UI should report the unavailable/unconfigured
-    state without exposing a secret or breaking Keenable.
-11. On a host without MCP Apps rendering, verify `list_search_channels`,
-    `get_channel_usage`, `get_search_strategy`, and `search_web` still work
-    through ordinary MCP tool calls.
+1. Fully restart Codex and open **Search Channels**. Verify the provider
+   dashboard, Exa and Keenable cards, chart, call table, and manual-search tab.
+2. Switch between `EN` and `中文`; verify labels and accessibility names update.
+3. Refresh the dashboard and verify it issues no `search_web` requests.
+4. Switch between local-plugin activity and Keenable organization usage. Confirm
+   their data scopes and UTC date labels are distinct.
+5. Use the channel, outcome, and date filters, then verify newest-first
+   pagination of local call records.
+6. Run a search through each provider. Confirm each attempted provider adds one
+   local call, including failed provider attempts, without saving queries.
+7. Confirm an Exa search key can be valid for search while team-balance access
+   remains unavailable until Exa Team Management permissions are available.
+8. Use **Manual search**, open **History**, and verify restore, rerun, and clear.
+   Session query history should not persist after closing the app.
+9. Open **Provider details** to inspect modes and authentication details, and
+   **Search strategy** for the packaged read-only document.
+10. In the development harness, test the light/dark, narrow-screen, empty, and
+    missing-usage states. The harness data is synthetic and is not production
+    usage data.
 
 For the bundled MCP server, also run:
 
@@ -115,5 +121,7 @@ npm run preview:console
 Open `http://127.0.0.1:4173/harness?theme=dark&lang=zh` for the mock host.
 Switch to `theme=light&lang=en` for the English light theme. Add `&noSnapshot`
 for fallback initialization, `&missing` for a missing Exa key, `&partial` for a
-provider failure, or `&empty` for zero results. The mock host does not call
+provider failure, `&empty` for zero search results, `&fresh` for an empty local
+ledger, `&unreadable` for a failed activity read or `&noUsage` for missing
+account usage. The mock host does not call
 providers. Open `http://127.0.0.1:4173/` for the disconnected preview.

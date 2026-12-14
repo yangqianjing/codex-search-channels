@@ -55,7 +55,7 @@ test("console state exposes defaults and channel status without secrets", () => 
 
 test("search console resource uses the MCP Apps MIME type and versioned URI", () => {
   assert.equal(SEARCH_CONSOLE_MIME_TYPE, "text/html;profile=mcp-app");
-  assert.equal(SEARCH_CONSOLE_URI, "ui://search-channels/console-v2.html");
+  assert.equal(SEARCH_CONSOLE_URI, "ui://search-channels/console-v3.html");
 });
 
 test("console HTML has a valid bridge and no external or persistent storage", async () => {
@@ -73,11 +73,15 @@ test("console HTML has a valid bridge and no external or persistent storage", as
     "tools/call",
     'id="language-en"',
     'id="language-zh"',
+    'id="dashboard"',
+    'id="manual" hidden',
+    'id="record-filters"',
     'id="search-query"',
     'id="filters-toggle"',
     'id="drawer"',
     'id="result-source"',
     "get_channel_usage",
+    "get_search_activity",
     "get_search_strategy",
     "data-i18n",
     "Search Channels 控制台",
@@ -153,4 +157,23 @@ test("console accepts partial results and recognizes errors in nested host respo
   assert.equal(extractIsError(raw), true);
   assert.equal(isSearchPayload(extractStructuredContent(raw)), true);
   assert.deepEqual(extractStructuredContent({ result: { content: [{ type: "text", text: JSON.stringify(payload) }] } }), payload);
+});
+
+test("dashboard keeps local success and attempt counts separate from organization requests", async () => {
+  const { chartData, localTotals } = await model;
+  const daily = Array.from({ length: 8 }, (_, i) => ({
+    date: `2026-12-${10 + i}`, exa: { calls: i, successes: i ? i - 1 : 0 }, keenable: { calls: 0, successes: 0 },
+  }));
+  const usage = { daily: Array.from({ length: 30 }, (_, index) => ({
+    date: new Date(Date.parse("2026-12-17") - (29 - index) * 86_400_000).toISOString().slice(0, 10), requests: 33,
+  })) };
+  assert.deepEqual(localTotals(daily, "exa"), { calls: 28, today: 7, rate: 21 / 28 });
+  assert.equal(localTotals(daily, "keenable").rate, undefined);
+  assert.deepEqual(localTotals(null, "exa"), {});
+  assert.deepEqual(chartData(daily, usage, "local", 7)[0], { date: "2026-12-11", values: [1, 0] });
+  assert.equal(chartData(daily, usage, "org", 7).length, 7);
+  assert.deepEqual(chartData(daily, usage, "org", 30)[0], { date: "2026-11-18", values: [33] });
+  const sparse = { daily: [usage.daily[0], usage.daily[29]] };
+  assert.deepEqual(chartData(daily, sparse, "org", 7), [{ date: "2026-12-17", values: [33] }]);
+  assert.deepEqual(chartData(daily, null, "org", 7), []);
 });

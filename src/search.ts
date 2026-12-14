@@ -13,6 +13,7 @@ import {
   type SearchStrategy,
   type SearchWarning,
 } from "./types.js";
+import type { ActivityRecord } from "./activity.js";
 import { ExaProvider } from "./providers/exa.js";
 import { KeenableProvider } from "./providers/keenable.js";
 import { ProviderError, toSearchError } from "./errors.js";
@@ -90,7 +91,8 @@ function createFailureResponse(params: {
 
 export async function searchAcrossChannels(
   rawInput: SearchInput,
-  providers: SearchProvider[] = createSearchProviders()
+  providers: SearchProvider[] = createSearchProviders(),
+  record?: (call: ActivityRecord) => Promise<void>
 ): Promise<SearchResponse> {
   const startedAt = Date.now();
   const input: SearchInput = { ...rawInput, query: rawInput.query.trim() };
@@ -188,12 +190,32 @@ export async function searchAcrossChannels(
     .map((channel) => byId.get(channel))
     .filter((provider): provider is SearchProvider => Boolean(provider));
 
-  const settled = await Promise.allSettled(
-    initialCandidates.map(async (provider) => {
-      attempted.push(provider.id);
-      return provider.search(normalizedInput, { maxResults, strategy });
-    })
-  );
+  // Count provider invocations, including fallback and empty responses, once each.
+  async function attempt(provider: SearchProvider) {
+    attempted.push(provider.id);
+    const start = Date.now();
+    let results: number | undefined;
+    try {
+      const response = await provider.search(normalizedInput, { maxResults, strategy });
+      results = response.results.length;
+      return response;
+    } finally {
+      const end = Date.now();
+      try {
+        await record?.({
+          at: new Date(start).toISOString(), channel: provider.id, strategy,
+          success: results !== undefined, results: results ?? 0, elapsed_ms: Math.max(0, end - start),
+        });
+      } catch {
+        warnings.push({
+          channel: provider.id, code: "activity_write_failed",
+          message: "Could not save the local call record.",
+        });
+      }
+    }
+  }
+
+  const settled = await Promise.allSettled(initialCandidates.map(attempt));
 
   for (let index = 0; index < settled.length; index += 1) {
     const result = settled[index];
@@ -222,12 +244,7 @@ export async function searchAcrossChannels(
           .join(", ")}.`,
       });
 
-      const fallbackSettled = await Promise.allSettled(
-        fallbackCandidates.map(async (provider) => {
-          attempted.push(provider.id);
-          return provider.search(normalizedInput, { maxResults, strategy });
-        })
-      );
+      const fallbackSettled = await Promise.allSettled(fallbackCandidates.map(attempt));
 
       for (let index = 0; index < fallbackSettled.length; index += 1) {
         const result = fallbackSettled[index];

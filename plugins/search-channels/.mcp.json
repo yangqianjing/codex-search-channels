@@ -6,6 +6,7 @@
       "args": ["./dist/server.mjs"],
       "cwd": ".",
       "env_vars": [
+        "CODEX_HOME",
         "EXA_API_KEY",
         "EXA_SERVICE_KEY",
         "KEENABLE_API_KEY",

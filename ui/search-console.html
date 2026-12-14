@@ -24,9 +24,10 @@
       <symbol id="i-fast" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></symbol>
       <symbol id="i-balanced" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
       <symbol id="i-deep" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5"/></symbol>
-      <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10 0 5-5-5-5m-4-13-4 16"/></symbol>
-      <symbol id="i-trend" viewBox="0 0 24 24"><path d="m2 18 7-7 4 4 9-10m-7 0h7v7"/></symbol>
-      <symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5M12 8h.01"/></symbol>
       <symbol id="i-link" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
       <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></symbol>
       <symbol id="i-exa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 3h19l-3.4 4H3zm0 7h16l-3.4 4H3zm0 7h19l-3.4 4H3z"/></symbol>
@@ -45,8 +46,8 @@
       <span id="connection" role="status"><span id="connection-status"></span></span>
     </div>
     <nav class="app-actions" data-label="Workspace">
-      <button type="button" id="history-toggle" data-panel="history" data-label="History" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n>History</span></button>
-      <button type="button" id="usage-toggle" data-panel="usage" data-label="Channels & usage" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-usage"/></svg><span data-i18n>Channels &amp; usage</span></button>
+      <button type="button" id="dashboard-toggle" data-label="Overview" aria-controls="dashboard" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-i18n>Overview</span></button>
+      <button type="button" id="manual-toggle" data-label="Manual search" aria-controls="manual" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span data-i18n>Manual search</span></button>
       <button type="button" id="strategy-toggle" data-panel="strategy" data-label="Search strategy" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n>Search strategy</span></button>
     </nav>
     <div class="languages" role="group" data-label="Language">
@@ -56,97 +57,136 @@
   </header>
 
   <main id="workspace">
-    <div class="intro">
-      <svg id="signal" viewBox="0 0 880 158" aria-hidden="true" fill="none">
-        <defs>
-          <linearGradient id="sky"><stop stop-color="#379bff" stop-opacity="0"/><stop offset=".24" stop-color="#4495ff"/><stop offset=".5" stop-color="#85bcff"/><stop offset=".8" stop-color="#4a7bfd"/><stop offset="1" stop-color="#3865fe" stop-opacity="0"/></linearGradient>
-          <linearGradient id="iris"><stop stop-color="#8872ff" stop-opacity="0"/><stop offset=".27" stop-color="#8172ff"/><stop offset=".57" stop-color="#ab90ff"/><stop offset=".78" stop-color="#906cff"/><stop offset="1" stop-color="#7456ff" stop-opacity="0"/></linearGradient>
-        </defs>
-      </svg>
-      <h1 data-i18n>What are you looking for?</h1>
-    </div>
-    <div class="return-row" hidden id="return-row">
-      <h1 data-i18n>Web search</h1>
-      <button class="plain" id="new-search" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n>New search</span></button>
-    </div>
     <p id="host-banner" hidden></p>
-    <form id="search-form" autocomplete="off" novalidate>
-      <div class="composer">
-        <div class="query-row">
-          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-          <label class="sr" for="search-query" data-i18n>Search the web</label>
-          <textarea id="search-query" name="query" rows="1" spellcheck="false" maxlength="4000" autocomplete="off" data-placeholder="Enter a question or keyword…" aria-describedby="query-help form-validation" aria-keyshortcuts="/"></textarea>
-          <kbd id="shortcut" aria-hidden="true">/</kbd>
-          <button type="button" class="icon-button" data-label="Clear query" id="clear-query" hidden><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-        </div>
-        <div class="toolbar">
-          <fieldset class="sources">
-            <legend class="sr" data-i18n>Search channels</legend>
-            <label class="source" data-channel="exa">
-              <input class="sr" type="checkbox" name="channels" id="channel-exa" value="exa" checked>
-              <span><svg class="icon mark" aria-hidden="true"><use href="#i-exa"/></svg>Exa<svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></span>
-            </label>
-            <label class="source" data-channel="keenable">
-              <input class="sr" type="checkbox" name="channels" id="channel-keenable" value="keenable" checked>
-              <span><svg class="icon mark" aria-hidden="true"><use href="#i-keenable"/></svg>Keenable<svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></span>
-            </label>
-          </fieldset>
-          <div class="options">
-            <label class="depth">
-              <span class="sr" data-i18n>Search depth</span>
-              <svg class="icon" aria-hidden="true"><use id="depth-icon" href="#i-balanced"/></svg>
-              <span id="depth-text" aria-hidden="true"></span>
-              <svg class="icon small" aria-hidden="true"><use href="#i-down"/></svg>
-              <select name="strategy" id="strategy" data-label="Search depth">
-                <option value="fast" data-i18n>Fast</option>
-                <option value="balanced" selected data-i18n>Balanced</option>
-                <option value="deep" data-i18n>Deep</option>
-              </select>
-            </label>
-            <button type="button" class="plain" id="filters-toggle" aria-expanded="false" aria-controls="advanced-panel">
-              <svg class="icon" aria-hidden="true"><use href="#i-filters"/></svg><span data-i18n>Filters</span><span id="filter-count" hidden></span>
-            </button>
-          </div>
-          <button type="submit" class="primary" id="search-button" disabled><span id="search-button-text" data-i18n>Search</span><svg class="icon" aria-hidden="true"><use href="#i-enter"/></svg></button>
-        </div>
+    <section id="dashboard" aria-labelledby="dashboard-title">
+      <div class="page-head">
+        <h1 id="dashboard-title" data-i18n>Provider dashboard</h1>
+        <span id="last-sync" role="status"></span>
+        <button type="button" class="secondary" id="usage-toggle" data-panel="usage" data-label="Provider details" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-filters"/></svg><span data-i18n>Provider details</span></button>
+        <button type="button" class="secondary" id="sync" data-label="Refresh" disabled><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n>Refresh</span></button>
       </div>
-      <section id="advanced-panel" hidden aria-labelledby="filters-toggle">
-        <div class="filter-grid">
-          <div>
-            <label for="channel-mode" data-i18n>Channel mode</label>
-            <select id="channel-mode" name="channel_mode"><option value="strict" data-i18n>Strict</option><option value="preferred" data-i18n>Preferred</option></select>
-            <p class="hint" id="mode-note"></p>
+      <p id="dashboard-feedback" role="status" hidden></p>
+      <div id="providers"></div>
+      <p id="first-use" hidden data-i18n>Local counts start with this version. Earlier account activity is not included.</p>
+      <section class="report" aria-labelledby="trend-title">
+        <div class="report-head">
+          <h2 id="trend-title" data-i18n>Usage trends</h2>
+          <div class="segment" role="group" data-label="Data source">
+            <button id="local-scope" type="button" aria-pressed="true" data-i18n>Local plugin</button>
+            <button id="org-scope" type="button" aria-pressed="false" data-i18n>Keenable organization</button>
           </div>
-          <div>
-            <label for="max-results"><span data-i18n>Maximum results</span><output for="max-results" id="max-results-output">8</output></label>
-            <input id="max-results" type="range" min="1" max="20" step="1" value="8" name="max_results">
-            <p class="hint" data-i18n>After duplicate URLs are merged.</p>
+          <div class="segment period" role="group" data-label="Chart period">
+            <button id="week" type="button" aria-pressed="true" data-i18n>7 days</button>
+            <button id="month" type="button" aria-pressed="false" data-i18n>30 days</button>
           </div>
-          <div><label for="include-domains" data-i18n>Include domains</label><input type="text" id="include-domains" name="include_domains" placeholder="example.com, docs.example.org" autocomplete="off"></div>
-          <div><label for="exclude-domains" data-i18n>Exclude domains</label><input type="text" id="exclude-domains" name="exclude_domains" placeholder="example.org" autocomplete="off"></div>
-          <div><label for="published-after" data-i18n>Published from</label><input type="date" id="published-after" name="published_after"></div>
-          <div><label for="published-before" data-i18n>Published through</label><input type="date" id="published-before" name="published_before"></div>
-          <div class="full"><label for="objective"><span data-i18n>Search objective</span><span class="hint" id="objective-count"></span></label><textarea rows="2" name="objective" maxlength="1000" id="objective" data-placeholder="Optional. What should the sources establish?"></textarea></div>
         </div>
-        <div class="filter-footer">
-          <button class="plain" type="button" id="reset-filters" data-i18n>Reset filters</button>
-          <button class="secondary" type="button" id="done-filters" data-i18n>Done</button>
+        <div id="legend"></div>
+        <div id="trend"></div>
+      </section>
+      <section class="report" id="records" aria-labelledby="records-title">
+        <div class="report-head">
+          <h2 id="records-title" tabindex="-1"></h2>
+          <span id="record-count" role="status"></span>
+          <div id="record-filters">
+            <select id="source-filter" data-label="Filter by provider"><option value="" data-i18n>All providers</option><option value="exa">Exa</option><option value="keenable">Keenable</option></select>
+            <select id="outcome-filter" data-label="Filter by status"><option value="" data-i18n>All statuses</option><option value="success" data-i18n>Success</option><option value="failure" data-i18n>Failed</option></select>
+            <select id="date-filter" data-label="Filter by date"></select>
+          </div>
+        </div>
+        <div id="record-list"></div>
+        <div class="report-foot">
+          <span id="scope-note"></span>
+          <div id="pagination">
+            <button class="icon-button secondary" id="prev" data-label="Previous page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+            <span id="page"></span>
+            <button class="icon-button secondary" id="next" data-label="Next page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+          </div>
         </div>
       </section>
-      <p id="form-validation" role="alert" hidden></p>
-      <div class="form-meta">
-        <span id="channel-note" role="status"></span>
-        <span id="query-help"><span id="query-count"></span> <span data-i18n>Shift + Enter for a new line</span></span>
+    </section>
+    <section id="manual" hidden aria-labelledby="manual-title">
+      <div class="return-row">
+        <h1 id="manual-title" data-i18n>Manual search</h1>
+        <button type="button" id="history-toggle" data-panel="history" data-label="History" aria-haspopup="dialog" class="plain"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n>History</span></button>
+        <button class="plain" id="new-search" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n>New search</span></button>
       </div>
-    </form>
-    <section id="suggestions" data-label="Try a search"></section>
-    <section id="results" hidden aria-labelledby="results-heading">
-      <div class="results-bar">
-        <h2 id="results-heading" data-i18n>Results</h2>
-        <span id="results-summary" role="status" aria-atomic="true"></span>
-        <label id="result-filter" hidden><span class="sr" data-i18n>Filter results by source</span><select id="result-source"></select></label>
-      </div>
-      <div id="results-area"></div>
+      <form id="search-form" autocomplete="off" novalidate>
+        <div class="composer">
+          <div class="query-row">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <label class="sr" for="search-query" data-i18n>Search the web</label>
+            <textarea id="search-query" name="query" rows="1" spellcheck="false" maxlength="4000" autocomplete="off" data-placeholder="Enter a question or keyword…" aria-describedby="query-help form-validation" aria-keyshortcuts="/"></textarea>
+            <kbd id="shortcut" aria-hidden="true">/</kbd>
+            <button type="button" class="icon-button" data-label="Clear query" id="clear-query" hidden><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="toolbar">
+            <fieldset class="sources">
+              <legend class="sr" data-i18n>Search channels</legend>
+              <label class="source" data-channel="exa">
+                <input class="sr" type="checkbox" name="channels" id="channel-exa" value="exa" checked>
+                <span><svg class="icon mark" aria-hidden="true"><use href="#i-exa"/></svg>Exa<svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></span>
+              </label>
+              <label class="source" data-channel="keenable">
+                <input class="sr" type="checkbox" name="channels" id="channel-keenable" value="keenable" checked>
+                <span><svg class="icon mark" aria-hidden="true"><use href="#i-keenable"/></svg>Keenable<svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></span>
+              </label>
+            </fieldset>
+            <div class="options">
+              <label class="depth">
+                <span class="sr" data-i18n>Search depth</span>
+                <svg class="icon" aria-hidden="true"><use id="depth-icon" href="#i-balanced"/></svg>
+                <span id="depth-text" aria-hidden="true"></span>
+                <svg class="icon small" aria-hidden="true"><use href="#i-down"/></svg>
+                <select name="strategy" id="strategy" data-label="Search depth">
+                  <option value="fast" data-i18n>Fast</option>
+                  <option value="balanced" selected data-i18n>Balanced</option>
+                  <option value="deep" data-i18n>Deep</option>
+                </select>
+              </label>
+              <button type="button" class="plain" id="filters-toggle" aria-expanded="false" aria-controls="advanced-panel">
+                <svg class="icon" aria-hidden="true"><use href="#i-filters"/></svg><span data-i18n>Filters</span><span id="filter-count" hidden></span>
+              </button>
+            </div>
+            <button type="submit" class="primary" id="search-button" disabled><span id="search-button-text" data-i18n>Search</span><svg class="icon" aria-hidden="true"><use href="#i-enter"/></svg></button>
+          </div>
+        </div>
+        <section id="advanced-panel" hidden aria-labelledby="filters-toggle">
+          <div class="filter-grid">
+            <div>
+              <label for="channel-mode" data-i18n>Channel mode</label>
+              <select id="channel-mode" name="channel_mode"><option value="strict" data-i18n>Strict</option><option value="preferred" data-i18n>Preferred</option></select>
+              <p class="hint" id="mode-note"></p>
+            </div>
+            <div>
+              <label for="max-results"><span data-i18n>Maximum results</span><output for="max-results" id="max-results-output">8</output></label>
+              <input id="max-results" type="range" min="1" max="20" step="1" value="8" name="max_results">
+              <p class="hint" data-i18n>After duplicate URLs are merged.</p>
+            </div>
+            <div><label for="include-domains" data-i18n>Include domains</label><input type="text" id="include-domains" name="include_domains" placeholder="example.com, docs.example.org" autocomplete="off"></div>
+            <div><label for="exclude-domains" data-i18n>Exclude domains</label><input type="text" id="exclude-domains" name="exclude_domains" placeholder="example.org" autocomplete="off"></div>
+            <div><label for="published-after" data-i18n>Published from</label><input type="date" id="published-after" name="published_after"></div>
+            <div><label for="published-before" data-i18n>Published through</label><input type="date" id="published-before" name="published_before"></div>
+            <div class="full"><label for="objective"><span data-i18n>Search objective</span><span class="hint" id="objective-count"></span></label><textarea rows="2" name="objective" maxlength="1000" id="objective" data-placeholder="Optional. What should the sources establish?"></textarea></div>
+          </div>
+          <div class="filter-footer">
+            <button class="plain" type="button" id="reset-filters" data-i18n>Reset filters</button>
+            <button class="secondary" type="button" id="done-filters" data-i18n>Done</button>
+          </div>
+        </section>
+        <p id="form-validation" role="alert" hidden></p>
+        <div class="form-meta">
+          <span id="channel-note" role="status"></span>
+          <span id="query-help"><span id="query-count"></span> <span data-i18n>Shift + Enter for a new line</span></span>
+        </div>
+      </form>
+      <section id="results" hidden aria-labelledby="results-heading">
+        <div class="results-bar">
+          <h2 id="results-heading" data-i18n>Results</h2>
+          <span id="results-summary" role="status" aria-atomic="true"></span>
+          <label id="result-filter" hidden><span class="sr" data-i18n>Filter results by source</span><select id="result-source"></select></label>
+        </div>
+        <div id="results-area"></div>
+      </section>
     </section>
   </main>
 

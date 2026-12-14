@@ -21,14 +21,15 @@ one cited evidence set.
   entrypoint and opens a full-screen MCP App without requiring a chat prompt.
 - **English and Simplified Chinese:** switch the interface language at any time
   with the `EN / 中文` control.
-- **Search Channels Console:** an interactive dashboard for channel status,
-  search settings, result provenance, errors, warnings, and session-only recent
-  searches.
-- **Read-only strategy visibility:** expand the packaged search-router
-  `SKILL.md` directly in the console without editing repository files.
-- **Daily usage insight:** review today and the last seven UTC days of
-  Keenable queries, requests, credits, and calculated USD spend alongside the
-  organization balance.
+- **Provider management dashboard:** compare Exa and Keenable status, local call
+  counts and success rates, balances, organization usage, and daily trends.
+- **Call records:** filter this installation's provider calls by channel,
+  outcome and date. Inspect strategy, result count and latency with newest-first
+  pagination. Metadata is retained locally for 30 days without query text.
+- **Distinct usage scopes:** see Keenable organization-wide requests, credits
+  and estimated spend separately from local plugin attempts.
+- **Read-only strategy visibility:** inspect the packaged search-router
+  `SKILL.md` without editing repository files.
 - **One-command install:** Codex can install directly from this repository's
   marketplace.
 
@@ -50,7 +51,7 @@ codex plugin add search-channels@search-channels
 For reproducible installs, pin a release tag:
 
 ```powershell
-codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.5.0
+codex plugin marketplace add yangqianjing/codex-search-channels --ref v0.6.0
 codex plugin add search-channels@search-channels
 ```
 
@@ -142,19 +143,20 @@ remains available from the conversation when you ask Codex:
 查看 Search Channels 控制台里的渠道状态
 ```
 
-The sidebar and `open_search_console` open the same workspace. Use **EN / 中文**
-to switch languages. Press `/` to focus the query, `Enter` to search, or
-`Shift+Enter` for a new line. Examples fill the field without submitting it.
-Choose Exa, Keenable or both, pick a search depth and open **Filters** for
-channel mode, result limit, domains, dates and objective. Use the source menu
-above results to narrow the list without another provider request.
+The sidebar and `open_search_console` open the provider dashboard. Use **EN / 中文**
+to switch languages. The dashboard automatically loads authorized account data
+and local activity. **Refresh** updates both without running a web search.
 
-- **History** keeps the last six distinct searches in memory for this session.
-  Restore a query and its filters, or run it again.
-- **Channels & usage** shows provider availability, key status, mode mappings
-  and limits. Opening the panel loads balance and usage. Refresh updates both
-  channel status and usage. Keenable shows organization-wide totals for 30 days,
-  today and recent daily activity in UTC. Exa team credits require team access.
+- **Local plugin** compares Exa and Keenable attempts and displays the latest
+  calls. Filter by provider, outcome or UTC date. A two-provider search counts
+  once per provider, including failures. Local counts start with this version.
+- **Keenable organization** shows requests, credits and estimated cost across
+  all keys, with daily breakdowns. Exa offers a team balance to authorized
+  accounts. This integration cannot backfill Exa account history.
+- **Provider details** shows authentication status, mode mappings and limits.
+- **Manual search** or `/` opens the search form. Use **Filters** for domains,
+  dates, result limit, mode and objective. **History** keeps the last six
+  distinct queries in memory until the console closes.
 - **Search strategy** shows the routing notes and read-only `SKILL.md`.
 
 Close a panel with `Esc`. Maintainer details are in [docs/MCP-APP.md](docs/MCP-APP.md).
@@ -189,7 +191,7 @@ codex plugin marketplace upgrade search-channels
 codex plugin add search-channels@search-channels
 ```
 
-Restart Codex after the version changes. Tags such as `v0.5.0` also produce a
+Restart Codex after the version changes. Tags such as `v0.6.0` also produce a
 downloadable release ZIP and SHA-256 checksum through GitHub Actions.
 
 ## Architecture
@@ -266,12 +268,13 @@ Release steps are documented in [docs/PUBLISHING.md](docs/PUBLISHING.md). In
 short:
 
 ```powershell
-npm run bump-version -- 0.5.0
+npm run bump-version -- 0.6.0
 npm run check
-git add .
-git commit -m "release v0.5.0"
-git tag v0.5.0
-git push origin main --tags
+# Stage the reviewed release files before committing.
+git commit -m "release v0.6.0"
+git tag v0.6.0
+git push origin main
+git push origin v0.6.0
 ```
 
 ## Limitations
